@@ -24,6 +24,7 @@ from mathutils import Matrix, Quaternion, Vector
 from mathutils.bvhtree import BVHTree
 
 PARTS = ('head', 'chest', 'upperarm', 'forearm', 'thigh', 'shin', 'foot')
+EXTRA = ('own-arm', 'arm')                     # arm: the arm's own depth into the body (not charged to the sleeve)
 GROUP = {'head': 'head', 'chest': 'chest', 'shoulders': 'chest', 'belly': 'chest', 'hips': 'chest',
          'upperarm': 'upperarm', 'forearm': 'forearm', 'thigh': 'thigh', 'shin': 'shin', 'foot': 'foot'}
 FOOT_R = 0.045
@@ -199,6 +200,23 @@ class Measure:
             segs = self._segs(aid)
             out = {}
             sleeve_bvh = {}
+            # the ARM's own depth into the body (the bake's arm.R/body check): fabric riding an arm that is itself in
+            # the chest is the arm keep-out's business, not the cloth's, so a sleeve is charged only for what it adds
+            arm_pen = {}
+            J_ = self.rigs[aid].J
+            for sd_, nm_ in (('r', 'R'), ('l', 'L')):
+                ch_ = [np.array(J_[sd_ + j].matrix_world.translation) for j in ('S', 'E', 'H')]
+                worst_ = 0.0
+                for (p0, p1), rad in zip(zip(ch_, ch_[1:]), (0.035, 0.03)):
+                    for t_ in (0.5, 0.75, 1.0):
+                        pt = p0 + (p1 - p0) * t_
+                        for cn_, a_, b_, r_ in segs:
+                            if cn_.endswith(nm_) and group_of(cn_) in ('upperarm', 'forearm'):
+                                continue
+                            ab_ = b_ - a_
+                            u_ = np.clip(((pt - a_) @ ab_) / max(ab_ @ ab_, 1e-12), 0, 1)
+                            worst_ = max(worst_, r_ - np.linalg.norm(pt - (a_ + u_ * ab_)) + rad)
+                arm_pen[nm_] = worst_
             for pn, V, parts, mask in self._panel_sets(aid, dg):
                 names, D = depth_matrix(V, segs)
                 E = D - self.rest[aid][pn]              # deeper than the paper's own rest overlap
@@ -213,10 +231,18 @@ class Measure:
                         continue
                     if pn.startswith('hakama') and g in ('head', 'chest', 'upperarm', 'forearm'):
                         continue                    # the hakama is cut around the belly; arms are not its business
-                    best[g] = max(best[g], d)
+                    best[g] = max(best[g], d - (arm_pen[own] if pn.startswith('sleeve') and g in ('head', 'chest', 'thigh', 'shin') else 0.0))
                 if pn.startswith('sleeve'):
                     best['own-arm'] = ownd
+                    best['arm'] = arm_pen[own]
                 out[pn] = {k: round(v, 4) for k, v in best.items()}
+                if os.environ.get('CM_DEBUG') and max(best.values()) > float(os.environ['CM_DEBUG']):
+                    k_ = np.unravel_index(np.argmax(np.where(mask[:, None], E, -9)), E.shape)
+                    off = 0
+                    for ob_, (w_, t_) in zip(self.gar[aid][pn if pn.startswith('sleeve') else 'hakama'], parts):
+                        if off <= k_[0] < off + len(w_):
+                            print('[dbg] f%d %s %s %s vtx %d cap %s now %.3f rest %.3f world %s' % (i + 1, aid, pn, ob_.name, k_[0] - off, names[k_[1]], D[k_], self.rest[aid][pn][k_], tuple(round(x, 3) for x in V[k_[0]])))
+                        off += len(w_)
                 if pn.startswith('sleeve'):
                     vs, pl, off = [], [], 0
                     for w, tris in parts:

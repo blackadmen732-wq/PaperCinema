@@ -57,8 +57,13 @@ def plate_springs(rig):
             sd = str(e.get('pc_plate_side', 'R'))
             out.append((int(e['pc_plate']), name, max(PLATE_TIP_M, float(e['pc_plate_len'])),
                         plate_stiffness(int(e['pc_plate']), int(e['pc_plates'])), PLATE_DAMPING, PLATE_MAX_DEG,
-                        ('forearm.' + sd, 'upperarm.' + sd)))
+                        ('forearm.' + sd,)))      # the UPPER arm is not skipped: a deep elbow bend folds the plate rim into it
     return [t[1:] for t in sorted(out, key=lambda t: (t[0], t[1]))]
+
+
+def _smooth(x, lo, hi):
+    t = min(1.0, max(0.0, (x - lo) / (hi - lo)))
+    return t * t * (3.0 - 2.0 * t)
 
 
 class ClothSprings:
@@ -98,6 +103,35 @@ class ClothSprings:
         flutter = 0.12 * math.sin(2 * math.pi * t * 5.3 + ph) + 0.08 * math.sin(2 * math.pi * t * 8.9 + 2 * ph)
         side = Vector((-d.y, d.x, 0.0)) * (0.25 * math.sin(2 * math.pi * t / 2.9 + ph))
         return (d * ((1 - g) + g * gust + flutter) + side) * float(W.get('strength', 3.0))
+
+    def fall_back(self, side, hang, up=0.85):
+        """POSE-DRIVEN SLEEVE (29 Nov, Mark's rig review: a raised sleeve covers the face). `hang` is the world
+        direction the rule wants the sleeve's free edge to point (away from the forearm, sideways). Two corrections,
+        both from the arm's own pose, smooth in it:
+          raised arm: the forearm points up (axis a, a.z from 0.2 to `up`): cloth falls DOWN the arm toward the elbow,
+            a little outward (so it lies beside the forearm, not over the head or in front of the face);
+          deep elbow bend: the forearm folds back on the upper arm (a . upper-arm axis from 0.2 to -0.6): the part of
+            the hang that points INTO the upper arm is taken out, the sleeve opens away from it.
+        Returns the corrected world direction (unit)."""
+        J = self.rig.J
+        S, E, H = (J[side + k].matrix_world.translation for k in ('S', 'E', 'H'))
+        a = (H - E)
+        ua = (E - S)
+        if a.length < 1e-6 or ua.length < 1e-6:
+            return hang
+        a.normalize()
+        ua.normalize()
+        d = hang.normalized()
+        w = _smooth(a.z, 0.2, up)
+        if w > 0:
+            back = (-a + d * 0.35).normalized()
+            d = (d * (1 - w) + back * w).normalized()
+        wb = _smooth(-(a.dot(ua)), -0.2, 0.6)
+        if wb > 0:
+            into = d.dot(-ua)                           # how much of the hang points back into the upper arm
+            if into > 0:
+                d = (d + ua * into * wb).normalized()
+        return d
 
     def _aim(self, e, world_dir):
         pq = e.parent.matrix_world.to_quaternion()
@@ -153,7 +187,11 @@ class ClothSprings:
                 from mathutils import Euler
                 chain = (b.parent.matrix_world.to_quaternion()
                          @ Euler(tuple(b['pc_rest_rot']), 'YZX').to_quaternion() @ DOWN).normalized()
+                chain = self.fall_back(str(e.get('pc_plate_side', 'R')).lower(), chain)
                 self._aim(e, chain)
+                bpy.context.view_layer.update()
+            if name in ('rSleeve', 'lSleeve'):
+                self._aim(e, self.fall_back(name[0], (e.matrix_world.to_quaternion() @ DOWN).normalized()))
                 bpy.context.view_layer.update()
             root = e.matrix_world.translation.copy()
             want = (e.matrix_world.to_quaternion() @ DOWN).normalized()   # where the rule aims it now

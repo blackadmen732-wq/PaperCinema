@@ -72,6 +72,9 @@ FILM = arg('film', 'sword-mocap')
 TL = json.load(open(os.path.join(REPO, 'output', f'{FILM}.timeline.json')))
 FPS = TL['clock']['fps'] if isinstance(TL.get('clock'), dict) else 24
 FRAMES = TL['frames']
+if arg('slice'):                                  # --slice a-b: only these frames (0-based, b excluded): a quick cloth run
+    _a, _b = (int(x) for x in arg('slice').split('-'))
+    FRAMES = TL['frames'] = TL['frames'][_a:_b]
 f0, f1 = (int(x) for x in arg('frames', f'0-{len(FRAMES) - 1}').split('-'))
 STILLS = sorted({int(v) for v in arg('stills').split(',')}) if arg('stills') else None
 if STILLS:
@@ -298,7 +301,7 @@ for aid, rig in rigs.items():
 
 # every switch that changes the solved motion is part of the cache key, so a comparison run can never load
 # motion baked under other settings (and its own bake file, so the two never overwrite each other)
-_variant = ''.join(s_ for s_, on in (('-stiff', flag('stiff-cloth')), ('-nokeep', flag('no-keep-out'))) if on) + (('-' + arg('variant')) if arg('variant') else '')
+_variant = ''.join(s_ for s_, on in (('-stiff', flag('stiff-cloth')), ('-nokeep', flag('no-keep-out'))) if on) + (('-' + arg('variant')) if arg('variant') else '') + (('-s' + arg('slice')) if arg('slice') else '')
 _stamp = PB.bake_stamp(REPO, FILM, extra=[os.path.abspath(arg('set'))] if arg('set') else []) + _variant
 BAKE_PATH = os.path.join(REPO, 'output', FILM + '.bake' + _variant + '.json')
 BAKE = PB.load(BAKE_PATH, _stamp)
