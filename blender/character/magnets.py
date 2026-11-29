@@ -137,7 +137,7 @@ def _sep(g, v):
     return s.outputs['X'], s.outputs['Y'], s.outputs['Z']
 
 
-def rivet(part, target, name='pc_rivet'):
+def rivet(part, target, name='pc_rivet', verts=None):
     """Bind every vertex of `part` to the nearest triangle of `target` at the CURRENT pose (the rest pose of the
     pair) and rebuild it from that triangle's evaluated corners every frame. `part` has an identity transform."""
     from mathutils.bvhtree import BVHTree
@@ -156,6 +156,7 @@ def rivet(part, target, name='pc_rivet'):
     bvh = BVHTree.FromPolygons([tuple(p) for p in P], [tuple(pl.vertices) for pl in tme.polygons])
     ia, ib, ic, bary, off = [], [], [], [], []
     pw = part.matrix_world
+    sel = set(range(len(part.data.vertices))) if verts is None else set(verts)
     for v in part.data.vertices:
         p = pw @ v.co
         loc, nrm, pi, d = bvh.find_nearest(p)
@@ -186,14 +187,16 @@ def rivet(part, target, name='pc_rivet'):
         off.append((r.dot(t1), r.dot(t2), r.dot(n)))
     te.to_mesh_clear()
     me = part.data
-    _attr(me, 'pc_rv_a', 'INT', ia); _attr(me, 'pc_rv_b', 'INT', ib); _attr(me, 'pc_rv_c', 'INT', ic)
-    _attr(me, 'pc_rv_bary', 'FLOAT_VECTOR', bary, True); _attr(me, 'pc_rv_off', 'FLOAT_VECTOR', off, True)
+    key = name.replace(' ', '_')
+    _attr(me, key + '_a', 'INT', ia); _attr(me, key + '_b', 'INT', ib); _attr(me, key + '_c', 'INT', ic)
+    _attr(me, key + '_bary', 'FLOAT_VECTOR', bary, True); _attr(me, key + '_off', 'FLOAT_VECTOR', off, True)
+    _attr(me, key + '_sel', 'BOOLEAN', [v.index in sel for v in me.vertices])
     g, gi, go = _new_group(name + '_' + part.name)
     pos = g.nodes.new('GeometryNodeInputPosition').outputs['Position']
     tg = _object_info(g, target)
-    pa, pb, pc = (_sample(g, tg, pos, _named(g, 'pc_rv_' + k, 'INT')) for k in 'abc')
-    b0, b1, b2 = _sep(g, _named(g, 'pc_rv_bary', 'FLOAT_VECTOR'))
-    o0, o1, o2 = _sep(g, _named(g, 'pc_rv_off', 'FLOAT_VECTOR'))
+    pa, pb, pc = (_sample(g, tg, pos, _named(g, key + '_' + k, 'INT')) for k in 'abc')
+    b0, b1, b2 = _sep(g, _named(g, key + '_bary', 'FLOAT_VECTOR'))
+    o0, o1, o2 = _sep(g, _named(g, key + '_off', 'FLOAT_VECTOR'))
     t1, t2, n = _tri_frame(g, pa, pb, pc)
     base = _vm(g, 'ADD', _vm(g, 'ADD', _vm(g, 'SCALE', pa, scale=b0), _vm(g, 'SCALE', pb, scale=b1)),
                _vm(g, 'SCALE', pc, scale=b2))
@@ -202,10 +205,11 @@ def rivet(part, target, name='pc_rivet'):
     sp = g.nodes.new('GeometryNodeSetPosition')
     g.links.new(gi.outputs['Geometry'], sp.inputs['Geometry'])
     g.links.new(res, sp.inputs['Position'])
+    g.links.new(_named(g, key + '_sel', 'BOOLEAN'), sp.inputs['Selection'])
     g.links.new(sp.outputs['Geometry'], go.inputs['Geometry'])
     mod = part.modifiers.new(name, 'NODES')
     mod.node_group = g
-    add_magnet(part, {'kind': 'rivet', 'target': target.name})
+    add_magnet(part, {'kind': 'rivet', 'target': target.name, 'name': name, 'verts': None if verts is None else len(sel)})
     return mod
 
 
@@ -257,3 +261,110 @@ def stitch(part, cuff, ring_ids, pair_cuff, falloff_ids, falloff_w, near_ring, n
     add_magnet(part, {'kind': 'stitch', 'to': cuff.name, 'ring': list(ring_ids),
                       'pair': {str(k): v for k, v in pair_cuff.items()}, 'falloff': len(falloff_ids), 'k': K})
     return mod
+
+
+# --------------------------------------------------------------------------- RECIPE: the "magnets" key
+import math  # noqa: E402
+
+
+def _by_socket(objs, sock):
+    for o in objs:
+        if o.get('pc_socket') == sock and o.type == 'MESH' and not o.get('pc_magnet_cuff'):
+            return o
+    return None
+
+
+PCT = 0.97
+
+
+def _near_radius(ob, c, ax, half):
+    dg = bpy.context.evaluated_depsgraph_get()
+    e = ob.evaluated_get(dg)
+    me = e.to_mesh()
+    mw = e.matrix_world
+    rs = []
+    for v in me.vertices:
+        d = mw @ v.co - c
+        a = d.dot(ax)
+        r = (d - ax * a).length
+        if abs(a) <= half and r < 0.11:                 # nearer than the other leg / the hakama
+            rs.append(r)
+    e.to_mesh_clear()
+    rs.sort()
+    return rs[min(len(rs) - 1, int(len(rs) * PCT))] if rs else None
+
+
+def _axial_extent(ob, c, ax, near=0.22, rmax=0.11):
+    dg = bpy.context.evaluated_depsgraph_get()
+    e = ob.evaluated_get(dg)
+    me = e.to_mesh()
+    mw = e.matrix_world
+    ss = []
+    for v in me.vertices:
+        d = mw @ v.co - c
+        if d.length < near and (d - ax * d.dot(ax)).length < rmax:
+            ss.append(d.dot(ax))
+    e.to_mesh_clear()
+    return (min(ss), max(ss)) if ss else None
+
+
+def apply_recipe(ch, specs):
+    """ch = modular_builder.build() result. Each spec makes a COVER BAND over a seam, magnetised to both sides:
+      {"id": "ankle", "kind": "cover", "sides": ["L", "R"], "from": "{s}shin", "to": "{s}foot", "t": 1.0,
+       "upper": "knee.{S}", "lower": "ankle.{S}", "height": 0.09, "n": 14, "grow": 1.04, "min_r": 0.0}
+    {s} is l/r, {S} L/R; from/to are joints (the seam axis), t the fraction along it, upper/lower the PART SOCKETS
+    on each side. The top ring rivets to the upper part, the bottom ring to the lower part (both read their EVALUATED
+    triangles), so the band follows both through every bend and fills the opening. Radius = the 90th percentile of the
+    two parts' radius round the axis at the seam, times `grow` (or `min_r`). Returns the objects made."""
+    made = []
+    coll, J, objs = ch['collection'], ch['joints'], ch['objects']
+    bpy.context.view_layer.update()
+    for sp in specs:
+        if sp.get('kind', 'cover') != 'cover':
+            continue
+        for S in sp.get('sides', ['']):
+            s = S.lower()
+            fmt = lambda x: x.replace('{s}', s).replace('{S}', S)
+            ja, jb = J[fmt(sp['from'])], J[fmt(sp['to'])]
+            a, b = ja.matrix_world.translation.copy(), jb.matrix_world.translation.copy()
+            ax = (b - a).normalized()
+            c = a + (b - a) * float(sp.get('t', 1.0)) + ax * float(sp.get('shift', 0.0))
+            up, lo = _by_socket(objs, fmt(sp['upper'])), _by_socket(objs, fmt(sp['lower']))
+            if not up or not lo:
+                print(f'[magnets] {sp["id"]} {S}: no part on {fmt(sp["upper"])} / {fmt(sp["lower"])}')
+                continue
+            if sp.get('auto', True):
+                # the seam window as the seam check finds it: where both parts have paper along the axis at rest
+                # (or the space between them when they only abut), the band centred on it, a little taller than it
+                ex = [_axial_extent(up, c, ax), _axial_extent(lo, c, ax)]
+                if all(ex):
+                    w0, w1 = max(ex[0][0], ex[1][0]), min(ex[0][1], ex[1][1])
+                    if w1 < w0:
+                        w0, w1 = w1, w0
+                    c = c + ax * ((w0 + w1) / 2)
+                    sp = dict(sp, height=max(float(sp.get('height', 0.0)), (w1 - w0) + float(sp.get('overlap', 0.05))))
+            h, n = float(sp.get('height', 0.09)), int(sp.get('n', 14))
+            rs = [r for r in (_near_radius(up, c, ax, h), _near_radius(lo, c, ax, h)) if r]
+            print('[magnets] radius of the two parts at the seam (mm):', [round(x * 1000) for x in rs])
+            r = max(max(rs) * float(sp.get('grow', 1.04)) if rs else 0.05, float(sp.get('min_r', 0.0)))
+            u0 = ax.cross(Vector((1, 0, 0)) if abs(ax.x) < 0.9 else Vector((0, 1, 0))).normalized()
+            u1 = ax.cross(u0)
+            ring = lambda z: [c + ax * z + (u0 * math.cos(k * math.tau / n) + u1 * math.sin(k * math.tau / n)) * r for k in range(n)]
+            top, bot = ring(-h / 2), ring(h / 2)
+            me = bpy.data.meshes.new(f'{sp["id"]}_{S}')
+            me.from_pydata([tuple(p) for p in top + bot], [], [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)])
+            me.update()
+            ob = bpy.data.objects.new(f'{sp["id"]}_{S}_cover', me)
+            coll.objects.link(ob)
+            ob['pc_recipe'] = 'magnet_cover'
+            ob['pc_magnet_cuff'] = 1
+            ob['pc_bind'] = 'magnets'
+            mats = [m for m in lo.data.materials if m]
+            if mats:
+                ob.data.materials.append(mats[0])
+            rivet(ob, up, name='pc_rv_top', verts=range(0, n))
+            rivet(ob, lo, name='pc_rv_bot', verts=range(n, 2 * n))
+            ch['objects'].append(ob)
+            made.append(ob)
+            print(f'[magnets] {sp["id"]} {S}: radius {r*1000:.0f} mm, height {h*1000:.0f} mm, top on {up.name}, bottom on {lo.name}')
+    return made

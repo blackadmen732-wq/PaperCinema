@@ -693,6 +693,12 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
         report += lrep
     rig.pose(pose, **(pose_overrides or {}))
     rig.J['root'].location = Vector(location) + rig.J['root'].location
+    if recipe.get('magnets') and os.environ.get('PC_MAGNETS', '1') != '0':
+        # MAGNETS (blender/character/magnets.py, docs/PUPPET-STANDARD.md 3b): cover bands riveted to both sides of a seam.
+        # Bound here, in the build pose; Blender evaluates them from the keyed bones, so the bake and the replay need nothing.
+        import magnets as MG
+        bpy.context.view_layer.update()
+        MG.apply_recipe({'collection': collection, 'joints': rig.J, 'objects': built}, recipe['magnets'])
     rig.J['root'].rotation_euler.rotate_axis('Z', yaw)
     bpy.context.view_layer.update()
     rig.sync_bones()
