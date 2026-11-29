@@ -6,6 +6,12 @@
   "drop": [],
   "add": [
     {
+      "part": "ronin_legb_L"
+    },
+    {
+      "part": "ronin_legb_R"
+    },
+    {
       "part": "strap_sandal_L_t1"
     },
     {
