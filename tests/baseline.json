@@ -6,7 +6,7 @@
   },
   "fights": {
    "fight-bench": {
-    "detail": "[fight] verify PASS",
+    "detail": "[fight] film/fight-bench.json: generated keys are fresh",
     "fresh": true,
     "phrases_bad": 0,
     "phrases_ok": 7,
@@ -18,6 +18,246 @@
    "detail": "",
    "fails": [],
    "verdict": "PASS"
+  },
+  "rig": {
+   "absolute_fails": [
+    "hero neck/face : 7.7 mm see-through at frame 101.5",
+    "hero wrist/hand R: 10.2 mm see-through at frame 208.5",
+    "hero knee R: 10.1 mm see-through at frame 197.5",
+    "hero ankle/sandal R: 22.8 mm see-through at frame 198.5",
+    "hero shoulder/sleeve L: 15.2 mm see-through at frame 207.5",
+    "hero knee L: 12.4 mm see-through at frame 198.0",
+    "hero ankle/sandal L: 35.3 mm see-through at frame 264.0",
+    "target wrist/hand R: 15.3 mm see-through at frame 139.0",
+    "target knee R: 24.7 mm see-through at frame 139.0",
+    "target ankle/sandal R: 12.7 mm see-through at frame 266.5",
+    "target shoulder/sleeve L: 9.9 mm see-through at frame 139.5",
+    "target wrist/hand L: 7.7 mm see-through at frame 136.5",
+    "target ankle/sandal L: 7.5 mm see-through at frame 261.5"
+   ],
+   "ok": true,
+   "rows": [
+    {
+     "actor": "hero",
+     "frame": 101.5,
+     "gap_mm": 7.7,
+     "hole_mm": 7.7,
+     "label": "foot travel",
+     "outside": 27,
+     "recipe": "kojiro-ai2",
+     "seam": "neck/face",
+     "side": ""
+    },
+    {
+     "actor": "hero",
+     "frame": null,
+     "gap_mm": 0.0,
+     "hole_mm": 0.0,
+     "label": "",
+     "outside": 381,
+     "recipe": "kojiro-ai2",
+     "seam": "waist/hakama",
+     "side": ""
+    },
+    {
+     "actor": "hero",
+     "frame": null,
+     "gap_mm": 0.0,
+     "hole_mm": 27.5,
+     "label": "",
+     "outside": 171,
+     "recipe": "kojiro-ai2",
+     "seam": "shoulder/sleeve",
+     "side": "R"
+    },
+    {
+     "actor": "hero",
+     "frame": 208.5,
+     "gap_mm": 10.2,
+     "hole_mm": 10.2,
+     "label": "strike (shoulders+wrists)",
+     "outside": 18,
+     "recipe": "kojiro-ai2",
+     "seam": "wrist/hand",
+     "side": "R"
+    },
+    {
+     "actor": "hero",
+     "frame": 197.5,
+     "gap_mm": 10.1,
+     "hole_mm": 37.7,
+     "label": "step (thighs)",
+     "outside": 25,
+     "recipe": "kojiro-ai2",
+     "seam": "knee",
+     "side": "R"
+    },
+    {
+     "actor": "hero",
+     "frame": 198.5,
+     "gap_mm": 22.8,
+     "hole_mm": 22.8,
+     "label": "step (thighs)",
+     "outside": 6,
+     "recipe": "kojiro-ai2",
+     "seam": "ankle/sandal",
+     "side": "R"
+    },
+    {
+     "actor": "hero",
+     "frame": 207.5,
+     "gap_mm": 15.2,
+     "hole_mm": 68.3,
+     "label": "strike (shoulders+wrists)",
+     "outside": 252,
+     "recipe": "kojiro-ai2",
+     "seam": "shoulder/sleeve",
+     "side": "L"
+    },
+    {
+     "actor": "hero",
+     "frame": 197.5,
+     "gap_mm": 2.6,
+     "hole_mm": 7.7,
+     "label": "step (thighs)",
+     "outside": 4,
+     "recipe": "kojiro-ai2",
+     "seam": "wrist/hand",
+     "side": "L"
+    },
+    {
+     "actor": "hero",
+     "frame": 198.0,
+     "gap_mm": 12.4,
+     "hole_mm": 17.4,
+     "label": "step (thighs)",
+     "outside": 2,
+     "recipe": "kojiro-ai2",
+     "seam": "knee",
+     "side": "L"
+    },
+    {
+     "actor": "hero",
+     "frame": 264.0,
+     "gap_mm": 35.3,
+     "hole_mm": 37.8,
+     "label": "crouch (lowest hips)",
+     "outside": 0,
+     "recipe": "kojiro-ai2",
+     "seam": "ankle/sandal",
+     "side": "L"
+    },
+    {
+     "actor": "target",
+     "frame": 196.0,
+     "gap_mm": 2.5,
+     "hole_mm": 2.5,
+     "label": "blade contact t=6.55",
+     "outside": 74,
+     "recipe": "ronin-ai",
+     "seam": "neck/face",
+     "side": ""
+    },
+    {
+     "actor": "target",
+     "frame": null,
+     "gap_mm": 0.0,
+     "hole_mm": 0.0,
+     "label": "",
+     "outside": 236,
+     "recipe": "ronin-ai",
+     "seam": "waist/hakama",
+     "side": ""
+    },
+    {
+     "actor": "target",
+     "frame": null,
+     "gap_mm": 0.0,
+     "hole_mm": 10.0,
+     "label": "",
+     "outside": 87,
+     "recipe": "ronin-ai",
+     "seam": "shoulder/sleeve",
+     "side": "R"
+    },
+    {
+     "actor": "target",
+     "frame": 139.0,
+     "gap_mm": 15.3,
+     "hole_mm": 15.3,
+     "label": "strike (shoulders+wrists)",
+     "outside": 12,
+     "recipe": "ronin-ai",
+     "seam": "wrist/hand",
+     "side": "R"
+    },
+    {
+     "actor": "target",
+     "frame": 139.0,
+     "gap_mm": 24.7,
+     "hole_mm": 34.6,
+     "label": "strike (shoulders+wrists)",
+     "outside": 26,
+     "recipe": "ronin-ai",
+     "seam": "knee",
+     "side": "R"
+    },
+    {
+     "actor": "target",
+     "frame": 266.5,
+     "gap_mm": 12.7,
+     "hole_mm": 12.7,
+     "label": "step (thighs)",
+     "outside": 14,
+     "recipe": "ronin-ai",
+     "seam": "ankle/sandal",
+     "side": "R"
+    },
+    {
+     "actor": "target",
+     "frame": 139.5,
+     "gap_mm": 9.9,
+     "hole_mm": 17.4,
+     "label": "strike (shoulders+wrists)",
+     "outside": 572,
+     "recipe": "ronin-ai",
+     "seam": "shoulder/sleeve",
+     "side": "L"
+    },
+    {
+     "actor": "target",
+     "frame": 136.5,
+     "gap_mm": 7.7,
+     "hole_mm": 10.2,
+     "label": "blade contact t=4.52",
+     "outside": 18,
+     "recipe": "ronin-ai",
+     "seam": "wrist/hand",
+     "side": "L"
+    },
+    {
+     "actor": "target",
+     "frame": 261.5,
+     "gap_mm": 2.5,
+     "hole_mm": 7.5,
+     "label": "blade contact t=8.72",
+     "outside": 21,
+     "recipe": "ronin-ai",
+     "seam": "knee",
+     "side": "L"
+    },
+    {
+     "actor": "target",
+     "frame": 261.5,
+     "gap_mm": 7.5,
+     "hole_mm": 10.0,
+     "label": "blade contact t=8.72",
+     "outside": 5,
+     "recipe": "ronin-ai",
+     "seam": "ankle/sandal",
+     "side": "L"
+    }
+   ]
   }
  },
  "films": {

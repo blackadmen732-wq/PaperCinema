@@ -193,8 +193,50 @@ def fight_checks(want_timeline):
     return out
 
 
-def extra_checks(films, want_legs, want_timeline=False):
+RIG_RECIPES = 'hero=kojiro-ai2,target=ronin-ai'
+
+
+def rig_check():
+    """blender/bench/seam_check.py on the fight bench: every paper seam, left and right, measured on baked playback."""
+    film = 'fight-bench'
+    if not os.path.exists(os.path.join(REPO, f'output/{film}.timeline.json')):
+        rc, so, se = run(['node', 'tools/timeline.mjs', f'film/{film}.json', '--quiet'], T_TIMELINE)
+        if rc != 0:
+            return {'ok': False, 'detail': 'timeline export failed', 'rows': []}
+    if not os.path.exists(BLENDER):
+        return {'ok': False, 'detail': 'Blender not found (' + BLENDER + ')', 'rows': []}
+    import tempfile
+    js = os.path.join(tempfile.gettempdir(), 'check_all_seams.json')
+    if os.path.exists(js):
+        os.remove(js)
+    rc, so, se = run([BLENDER, '-b', '--python-exit-code', '1', '-P', 'blender/bench/seam_check.py', '--', '--film', film,
+                      '--recipes', RIG_RECIPES, '--json', js], T_BLENDER)
+    if not os.path.exists(js):
+        return {'ok': False, 'detail': 'seam_check crashed: ' + last_line(so + se), 'rows': []}
+    rows = json.load(open(js))['rows']
+    keep = ('actor', 'recipe', 'seam', 'side', 'gap_mm', 'hole_mm', 'outside', 'frame', 'label')
+    return {'ok': True, 'rows': [{k: r.get(k) for k in keep} for r in rows],
+            'absolute_fails': [f"{r['actor']} {r['seam']} {r['side']}: {r['gap_mm']} mm see-through at frame {r['frame']}" for r in rows if r['gap_mm'] > 5.0]}
+
+
+def rig_compare(cur, base):
+    fails = []
+    bm = {(r['actor'], r['seam'], r['side']): r for r in (base or {}).get('rows', [])}
+    for r in cur['rows']:
+        b = bm.get((r['actor'], r['seam'], r['side']))
+        if b is None:
+            continue
+        if r['gap_mm'] > b['gap_mm'] + 1.0:
+            fails.append(f"rig {r['actor']} {r['seam']} {r['side']}: see-through gap {b['gap_mm']} -> {r['gap_mm']} mm")
+        if r['outside'] > b['outside'] * 1.25 + 10:
+            fails.append(f"rig {r['actor']} {r['seam']} {r['side']}: triangles cutting through outside the overlap {b['outside']} -> {r['outside']}")
+    return fails
+
+
+def extra_checks(films, want_legs, want_timeline=False, want_rig=False):
     out = {}
+    if want_rig:
+        out['rig'] = rig_check()
     out['fights'] = fight_checks(want_timeline)
     rc, so, se = run(['node', 'tools/fight_reach.mjs', '--check'], T_TOOL)
     out['fight_reach'] = {'ok': rc == 0, 'detail': last_line(so + se)}
@@ -245,6 +287,7 @@ def main():
     ap.add_argument('--update-baseline', action='store_true')
     ap.add_argument('--film', action='append')
     ap.add_argument('--legs', action='store_true')
+    ap.add_argument('--rig', action='store_true', help='paper seam check on baked playback (Blender, ~1 min): blender/bench/seam_check.py')
     ap.add_argument('--timeline', action='store_true', help='export timelines and run fight.mjs --verify (slower)')
     ap.add_argument('--no-extra', action='store_true', help='skip fight_reach / motion_check')
     ap.add_argument('--json', action='store_true')
@@ -260,7 +303,7 @@ def main():
         summarize(r)
         rows.append(r)
         print(f'  checked {f}', file=sys.stderr, flush=True)
-    extra = {} if a.no_extra else extra_checks(films, a.legs, a.timeline)
+    extra = {} if a.no_extra else extra_checks(films, a.legs, a.timeline, a.rig)
 
     base = json.load(open(BASELINE)) if os.path.exists(BASELINE) else {}
     bfilms = base.get('films', {})
@@ -284,6 +327,11 @@ def main():
             efails.append(f"fight {fn}: verify {fe['verify']}: {fe['detail']}")
         if fe.get('phrases_bad', 0) > bf.get('phrases_bad', 0) and bf.get('verify'):
             efails.append(f"fight {fn}: {fe['phrases_bad']} phrase(s) without the planned contact (was {bf.get('phrases_bad', 0)})")
+    rg = extra.get('rig')
+    if rg and not rg['ok']:
+        efails.append('rig: ' + rg['detail'])
+    elif rg:
+        efails += rig_compare(rg, bextra.get('rig'))
     lg = extra.get('legs_match')
     if lg and not lg['ok']:
         efails.append('legs_match: ' + lg['detail'])
@@ -297,7 +345,7 @@ def main():
                 continue
             newf[r['film']] = {k: r[k] for k in ('valid', 'hops', 'slide', 'flagged', 'walks')}
         newe = dict(bextra)
-        newe.update({k: v for k, v in extra.items() if k not in ('legs_match', 'fights')})
+        newe.update({k: v for k, v in extra.items() if k not in ('legs_match', 'fights') and not (k == 'rig' and not v.get('ok'))})
         newe['fights'] = {fn: {**(bextra.get('fights', {}).get(fn, {})), **fe} for fn, fe in (extra.get('fights') or {}).items()}
         os.makedirs(os.path.dirname(BASELINE), exist_ok=True)
         with open(BASELINE, 'w') as fh:
@@ -312,6 +360,15 @@ def main():
     else:
         print(table(rows, bfilms))
         for k, v in extra.items():
+            if k == 'rig':
+                print('\nrig seams (fight-bench baked playback, see-through gap mm / one-sided hole mm / tris cutting outside the overlap):')
+                for r in v.get('rows', []):
+                    print(f"  {r['actor']:7} {r['seam']:16} {r['side'] or '-':2} {r['gap_mm']:6.1f} {r['hole_mm']:6.1f} {r['outside']:5}" + ('   > 5 mm' if r['gap_mm'] > 5 else ''))
+                for f in v.get('absolute_fails', []):
+                    print('  SEAM FAIL (absolute, 5 mm rule):', f)
+                if not v['ok']:
+                    print('  rig check did not run:', v['detail'])
+                continue
             if k == 'fights':
                 for fn, fe in v.items():
                     print(f"\nfight {fn}: keys {'fresh' if fe['fresh'] else 'STALE'}"
