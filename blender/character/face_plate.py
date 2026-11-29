@@ -17,11 +17,14 @@ import os
 
 import bmesh
 import bpy
+import sys
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import delaunay_2d_cdt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import face_mount  # noqa: E402
 REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
 FACES_FILE = os.path.join(REPO, 'library', 'faces.json')
 _DATA = {}
@@ -29,7 +32,7 @@ _DATA = {}
 # relief in plate widths (W = the plate's width in metres). Every face may override any of these in faces.json
 # ("relief": {...}); the numbers are the depth of the fold, in W, in front of the plate's flat.
 RELIEF = dict(nose=0.105, nose_wing=0.045, brow=0.045, socket=0.032, cheek=0.035, mouth=0.014, chin=0.024,
-              wrap=0.085, snout=0.17, board=0.010)
+              wrap=0.085, snout=0.17, board=0.012, lid=0.020, lash=0.020, lipu=0.016, lipl=0.020)
 SKIN_WORDS = ('natural', 'bleached', 'skin', 'paper')      # sheet names that are bare skin on a generated head
 
 
@@ -59,6 +62,7 @@ def measure_head(ctx):
         return None
     bm = bmesh.new()
     zmin = 9.0
+    hair_n = 0
     allz = []
     for o in heads:
         me = o.data
@@ -69,6 +73,8 @@ def measure_head(ctx):
         b.faces.ensure_lookup_table()
         for v in b.verts:
             allz.append(v.co.z)
+        hair_n += sum(1 for f in b.faces if f.material_index not in skin_idx and f.normal.y < -0.2
+                      and f.calc_center_median().z > min(v.co.z for v in b.verts) + 0.11)
         drop = [f for f in b.faces if f.material_index not in skin_idx or f.normal.y > -0.2]
         bmesh.ops.delete(b, geom=drop, context='FACES')
         tmp = bpy.data.meshes.new('_skin')
@@ -87,7 +93,7 @@ def measure_head(ctx):
     x0, x1 = band[int(0.03 * len(band))], band[int(0.97 * len(band))]
     bvh = BVHTree.FromBMesh(bm)
     out = dict(chin=lo, top=hi, x0=x0, x1=x1, cx=(x0 + x1) / 2, width=x1 - x0, bvh=bvh, head_top=max(allz),
-               head_bottom=min(allz), faces=len(bm.faces))
+               head_bottom=min(allz), faces=len(bm.faces), hair_front=hair_n > 20)
     bm.free()
     return out
 
@@ -149,34 +155,49 @@ def landmarks(e):
     return lm
 
 
-def interior_points(e, aspect):
-    """Rows of points where the folds are: brow, eye, nose bridge and tip, cheek, mouth, chin. Only inside the
-    outline, away from its edge and from the holes, so no sliver triangles."""
+def interior_points(e, aspect, mount):
+    """Where the folds are: the brow centre (a mount landmark, always a vertex), rows for brow, lids, eye, nose, cheek,
+    lips and chin, then a coarse lattice between them. Only inside the outline, away from its edge and the holes."""
     poly = e['outline']
     kind = e['kind']
     lm = landmarks(e)
-    rows = {}
+    holes = e['holes']
+    polys = [poly] + list(holes)
+    pts = [(mount['brow'][0], mount['brow'][1], 'mount')]
+
+    def ok(x, y, edge=0.06):
+        return _inside(poly, x, y) and not any(_inside(h, x, y) for h in holes) and _edge_dist(polys, x, y, 0.5) > edge
+
+    def near(x, y, r=0.035):
+        return any(math.hypot((x - q[0]) * 0.5, (y - q[1]) * aspect * 0.5) < r for q in pts)
+
+    def row(y, xs_abs):
+        for x0 in xs_abs:
+            for s_ in ((1,) if x0 == 0 else (1, -1)):
+                x = s_ * x0
+                if ok(x, y) and not near(x, y):
+                    pts.append((x, y, 'row'))
     if kind in ('full', 'fox'):
         ey, my, ny = lm['eye'], lm['mouth'], lm['nose']
-        rows = {'brow': ey - 0.07, 'eye': ey, 'bridge': ey + 0.07, 'nose': ny, 'cheek': (ny + my) / 2,
-                'mouth': my, 'chin': min(0.97, my + (1 - my) * 0.55)}
-        cols = {'brow': (0, .22, .5, .8), 'eye': (0, .45, .75), 'bridge': (0, .12, .5, .8), 'nose': (0, .13, .55),
-                'cheek': (.3, .72), 'mouth': (0, .3), 'chin': (0, .45)}
+        row(ey - 0.07, (0.0, 0.22, 0.45, 0.70))                # brow
+        row(ey - 0.025, (0.28, 0.40, 0.52, 0.62))              # upper lid
+        row(ey + 0.012, (0.28, 0.40, 0.52, 0.62))              # lower lid / slit
+        row(ey + 0.07, (0.0, 0.12, 0.5, 0.8))                  # nose bridge
+        row(ny, (0.0, 0.13, 0.26, 0.55))                       # nose tip and wings
+        row((ny + my) / 2, (0.3, 0.55, 0.78))                  # cheeks
+        row(my - 0.025, (0.0, 0.12, 0.24))                     # upper lip
+        row(my + 0.028, (0.0, 0.14, 0.24))                     # lower lip
+        row(min(0.97, my + (1 - my) * 0.55), (0.0, 0.3, 0.5))  # chin
     else:
-        rows = {'a': .25, 'b': .5, 'c': .75}
-        cols = {'a': (0, .5), 'b': (0, .5, .85), 'c': (0, .5)}
-    pts = []
-    polys = [poly] + list(e['holes'])
-    for name, y in rows.items():
-        xa, xb = _hw(poly, y)
-        hw = (xb - xa) / 2
-        mid = (xa + xb) / 2
-        for f in cols[name]:
-            for s in ((1,) if f == 0 else (1, -1)):
-                x = mid + s * f * hw
-                if _inside(poly, x, y) and not any(_inside(h, x, y) for h in e['holes']) and \
-                        _edge_dist(polys, x, y, 1.0 / max(aspect, 0.1) * 0 + 0.5) > 0.075:
-                    pts.append((x, y, name))
+        row(0.25, (0.0, 0.5))
+        row(0.5, (0.0, 0.5, 0.85))
+        row(0.75, (0.0, 0.5))
+    yy = 0.06
+    while yy < 0.97:                                           # a coarse lattice fills what the rows leave open
+        for xx in [i * 0.2 for i in range(-5, 6)]:
+            if ok(xx, yy, 0.07) and not near(xx, yy, 0.05):
+                pts.append((xx, yy, 'lat'))
+        yy += 0.09
     return pts
 
 
@@ -191,12 +212,17 @@ def height(e, rel, xn, yn, name=None):
         ax = abs(xn)
         bridge = smooth((yn - (ey - 0.02)) / max(ny - ey + 0.02, 0.05))        # the nose rises from the eye line to its tip
         tip = smooth((yn - ny + 0.03) / 0.05)
-        ridge = (1.0 - smooth(ax / (0.16 if yn < ny else 0.26))) * bridge * (1.0 - 0.7 * smooth((yn - ny) / 0.08))
+        ridge = (1.0 - smooth(ax / (0.11 if yn < ny else 0.20))) * bridge * (1.0 - 0.7 * smooth((yn - ny) / 0.08))
         h += rel['nose'] * ridge
         h += rel['nose_wing'] * gauss(ax - 0.17, 0.10) * gauss(yn - ny, 0.05)
         h += rel['brow'] * gauss(yn - (ey - 0.065), 0.045) * smooth((ax - 0.04) / 0.2) * (1 - smooth((ax - 0.75) / 0.25))
         h -= rel['socket'] * gauss(ax - 0.42, 0.20) * gauss(yn - (ey + 0.02), 0.05)
         h += rel['cheek'] * gauss(ax - 0.5, 0.22) * gauss(yn - (ey + my) / 2 - 0.02, 0.12)
+        h += rel['lid'] * gauss(ax - 0.40, 0.17) * gauss(yn - (ey - 0.022), 0.016)          # the lid folds over the eye
+        h -= rel['lash'] * gauss(ax - 0.40, 0.16) * gauss(yn - (ey + 0.012), 0.010)         # the slit under it
+        h += rel['lipu'] * gauss(xn, 0.22) * gauss(yn - (my - 0.018), 0.014)                # upper lip
+        h -= rel['lipu'] * gauss(xn, 0.26) * gauss(yn - (my + 0.004), 0.008)                # the lip line
+        h += rel['lipl'] * gauss(xn, 0.20) * gauss(yn - (my + 0.026), 0.016)                # lower lip
         h += rel['mouth'] * gauss(xn, 0.28) * gauss(yn - my, 0.04)
         h += rel['chin'] * gauss(xn, 0.3) * gauss(yn - min(0.97, my + (1 - my) * 0.6), 0.08)
         if kind == 'fox':
@@ -225,31 +251,126 @@ def _shade(e, xn, yn):
     return (a * (1 - ty) + b * ty) * 4.0
 
 
+def structured_grid(e, mount, aspect, poly):
+    """A painted face wants folds you can read, and a random Delaunay diagonal reads as noise. So a whole face is a
+    STRUCTURED grid: rows at the feature heights (brow, lid, eye, nose, lips, chin), columns as fractions of the local
+    half-width, so the first and last column ARE the outline and the rows run through the eyes and the mouth. Mirrored
+    diagonals keep it symmetric. The mount landmarks are grid vertices: brow centre (row brow, col 0), temples (row brow,
+    outer columns), chin (the bottom apex)."""
+    lm = landmarks(e)
+    ey, my, ny = lm['eye'], lm['mouth'], lm['nose']
+    yb = mount['brow'][1]
+    yc = mount['chin'][1]
+    ymin = min(p[1] for p in poly)
+    cand = [ymin + 0.003, ymin + (yb - ymin) * 0.5, yb, ey - 0.028, ey, ey + 0.016, ey + 0.07, ny - 0.07, ny, (ny + my) / 2,
+            my - 0.022, my, my + 0.03, (my + 0.03 + yc) / 2]
+    top = ymin + 0.004
+    while len(_hw(poly, top)) and _hw(poly, top)[1] - _hw(poly, top)[0] < 0.5 and top < yb - 0.05:
+        top += 0.006                                         # the first row is the first one with a real width
+    cand[0] = top
+    ys = []
+    for y in sorted(c for c in cand if ymin <= c < yc - 0.02):
+        if ys and abs(y - yb) < 1e-9 and y - ys[-1] <= 0.016:
+            ys.pop()
+        if not ys or y - ys[-1] > 0.016 or abs(y - yb) < 1e-9:
+            ys.append(y)
+    us = (-1.0, -0.8, -0.6, -0.44, -0.3, -0.16, 0.0, 0.16, 0.3, 0.44, 0.6, 0.8, 1.0)
+    vo, on_edge, rows = [], [], []
+    for y in ys:
+        xa, xb_ = _hw(poly, y)
+        mid, hw = (xa + xb_) / 2, (xb_ - xa) / 2
+        if abs(y - yb) < 1e-9:                              # the temples are the mount's own points, exactly
+            xa, xb_ = mount['temple_l'][0], mount['temple_r'][0]
+            mid, hw = (xa + xb_) / 2, (xb_ - xa) / 2
+        idx = []
+        for u in us:
+            x_ = mid + u * hw
+            if abs(y - yb) < 1e-9:                          # brow row: u = 0 is the brow centre itself, the ends the temples
+                x_ = mount['brow'][0] + u * ((mount['brow'][0] - mount['temple_l'][0]) if u < 0 else (mount['temple_r'][0] - mount['brow'][0]))
+            vo.append(Vector((x_ * 0.5, y * aspect * 0.5)))
+            on_edge.append(abs(u) == 1.0 or y == ys[0])
+            idx.append(len(vo) - 1)
+        rows.append(idx)
+    apex = len(vo)
+    vo.append(Vector((mount['chin'][0] * 0.5, yc * aspect * 0.5)))
+    on_edge.append(True)
+    fo = []
+    n = len(us)
+    for r in range(len(rows) - 1):
+        A, B = rows[r], rows[r + 1]
+        for j in range(n - 1):
+            if j < (n - 1) // 2:
+                fo += [(A[j], B[j], B[j + 1]), (A[j], B[j + 1], A[j + 1])]
+            else:
+                fo += [(A[j], B[j], A[j + 1]), (A[j + 1], B[j], B[j + 1])]
+    last = rows[-1]
+    for j in range(n - 1):
+        fo.append((last[j], apex, last[j + 1]))
+    return vo, fo, on_edge
+
+
+def _insert_on_outline(poly, pt, tol=0.02):
+    """Split the outline edge that passes through pt (a mount landmark) so pt IS an outline vertex."""
+    n = len(poly)
+    best, bi = 9.0, None
+    for i in range(n):
+        (xa, ya), (xb, yb) = poly[i], poly[(i + 1) % n]
+        dx, dy = xb - xa, yb - ya
+        L = dx * dx + dy * dy or 1e-9
+        t = max(0.0, min(1.0, ((pt[0] - xa) * dx + (pt[1] - ya) * dy) / L))
+        d = math.hypot(pt[0] - xa - t * dx, pt[1] - ya - t * dy)
+        if d < best:
+            best, bi = d, (i, t)
+    i, t = bi
+    if best > tol or t < 1e-4 or t > 1 - 1e-4:
+        return poly
+    return poly[:i + 1] + [tuple(pt)] + poly[i + 1:]
+
+
 def plate_bmesh(face_id, head, fit=None):
-    """The plate laid on `head` (measure_head), as a bmesh in rest space with UVs. Returns (bmesh, info)."""
+    """The plate laid on `head` (measure_head), as a bmesh in rest space with UVs. Returns (bmesh, info).
+
+    MOUNT (not a bounding box): the face's own mount (face_mount.mount_of: brow centre, two temples, chin, in its mesh
+    space) is mapped onto the head's socket (head['socket']): the brow centre, the temple span and the chin of the head.
+        world = socket_origin + (mesh - mesh_brow) * scale     (x: one scale from the temples; z: one from brow to chin)
+    The vertical scale may stretch the board's proportions by `stretch_max` (default 14%); past that the chin is left
+    where the stretch puts it and the report says so."""
     e = faces()[face_id]
     fit = dict(e.get('fit') or {}, **(fit or {}))
     rel = dict(RELIEF, **(e.get('relief') or {}))
     aspect = e['aspect']
-    # ---- size and place. The EYE LINE is the rig's own (docs/AI-PARTS.md: eyes at 1.61 m, chin about 0.10 m under them;
-    # every generated head is fitted to that), moved by fit.dz. The width is a share of the head's skin width, kept to a
-    # human face (0.115-0.15 m: a third of the shoulders), then made smaller if the chin would hang more than 8 mm
-    # below the head's own cut, or the crown would be passed. The plate may rise over the hairline: hair in front
-    # of it simply covers it.
-    lm = landmarks(e)
-    eye = lm.get('eye', 0.40)
-    eye_z = head['head_bottom'] + float(fit.get('eye_above_bottom', 0.10)) + float(fit.get('dz', 0.0))
-    W = min(max(float(fit.get('width', 0.85)) * head['width'], float(fit.get('min', 0.115))), float(fit.get('max', 0.15)))
-    if 'width_m' in fit:
-        W = float(fit['width_m'])
-    W = min(W, (eye_z - (head['head_bottom'] - 0.008)) / ((1.0 - eye) * aspect))
-    W = min(W, (head['head_top'] - 0.02 - eye_z) / (eye * aspect))
-    H = W * aspect
+    mount = face_mount.mount_of(e)
+    xb, yb = mount['brow']
+    xtl, xtr = mount['temple_l'][0], mount['temple_r'][0]
+    yc = mount['chin'][1]
+    # ---- the head's socket: its brow centre, temple span and chin (the rig's own eye line is 1.61 m, docs/AI-PARTS.md)
+    brow_z = head['head_bottom'] + float(fit.get('brow_above_bottom', 0.118)) + float(fit.get('dz', 0.0))
+    chin_z = head['head_bottom'] - float(fit.get('chin_below_bottom', 0.002))
+    T = float(fit.get('temple_span', min(max(0.63 * head['width'], 0.105), 0.135)))
     cx = head['cx'] + float(fit.get('dx', 0.0))
-    chin = eye_z - (1.0 - eye) * H
+    sx = T / (xtr - xtl)                                   # metres per plate x unit
+    nat = 2.0 * sx * aspect                                # metres per plate y unit if the board's proportions were kept
+    sz = (brow_z - chin_z) / (yc - yb)
+    smax = float(fit.get('stretch_max', 0.14))
+    stretch = sz / nat
+    if abs(stretch - 1.0) > smax:
+        sz = nat * (1.0 + math.copysign(smax, stretch - 1.0))
+    top_room = (head['head_top'] - 0.02 - brow_z) / max(yb, 1e-3)
+    sz = min(sz, top_room)
+    W = 2.0 * sx
+    H = sz
     lift = float(fit.get('lift', 0.006))
+    tuck = float(fit.get('tuck', 0.004)) if head.get('hair_front') else 0.0
+
+    def wx(xn):
+        return cx + (xn - xb) * sx
+
+    def wz(yn):
+        return brow_z - (yn - yb) * sz
 
     poly = [tuple(p) for p in e['outline']]
+    for k_ in ('temple_l', 'temple_r', 'chin'):
+        poly = _insert_on_outline(poly, mount[k_])
     holes = [[tuple(p) for p in h] for h in e['holes']]
     # ---- triangulate: outline (split long edges) + holes + the interior rows
     verts, edges, faces_in, info_h = [], [], [], []
@@ -268,16 +389,19 @@ def plate_bmesh(face_id, head, fit=None):
         for i in range(len(idx)):
             edges.append((idx[i], idx[(i + 1) % len(idx)]))
         return idx
-    f_out = ring(poly)
-    f_holes = [ring(h, 0.25) for h in holes]
-    interior = interior_points(e, aspect)
-    for x, y, _n in interior:
-        verts.append((x, y))
-    vin = [Vector((x * 0.5, y * aspect * 0.5)) for x, y in verts]       # x: -.5..5, y scaled so the metric is square
-    res = delaunay_2d_cdt([Vector((v.x, v.y)) for v in vin], edges, [f_out] + f_holes, 1, 1e-5)
-    vo, _eo, fo = res[0], res[1], res[2]
-    edge_idx = set(f_out) | {i for r_ in f_holes for i in r_}
-    on_edge = [any(k in edge_idx for k in res[3][i]) for i in range(len(vo))]      # the plate's cut edge (and its cut-outs)
+    if e['kind'] == 'full' and not holes:
+        vo, fo, on_edge = structured_grid(e, mount, aspect, poly)
+    else:
+        f_out = ring(poly)
+        f_holes = [ring(h, 0.25) for h in holes]
+        interior = interior_points(e, aspect, mount)
+        for x, y, _n in interior:
+            verts.append((x, y))
+        vin = [Vector((x * 0.5, y * aspect * 0.5)) for x, y in verts]       # x: -.5..5, y scaled so the metric is square
+        res = delaunay_2d_cdt([Vector((v.x, v.y)) for v in vin], edges, [f_out] + f_holes, 1, 1e-5)
+        vo, _eo, fo = res[0], res[1], res[2]
+        edge_idx = set(f_out) | {i for r_ in f_holes for i in r_}
+        on_edge = [any(k in edge_idx for k in res[3][i]) for i in range(len(vo))]      # the plate's cut edge (and its cut-outs)
     # ---- lay it on the head
     bm = bmesh.new()
     uvl = bm.loops.layers.uv.new('UVMap')
@@ -286,14 +410,16 @@ def plate_bmesh(face_id, head, fit=None):
     for vi_, v in enumerate(vo):
         xn = v.x * 2.0
         yn = v.y * 2.0 / aspect
-        X = cx + xn * W / 2.0
-        Zp = chin + (1.0 - yn) * H
+        X = wx(xn)
+        Zp = wz(yn)
         fy = front_y(head['bvh'], X, min(Zp, head['top'] - 0.004))
         if fy is None:
             fy = 0.0
         Y = fy - lift - height(e, rel, xn, yn) * W
         if on_edge[vi_]:
             Y -= float(fit.get('rim', 0.016)) * W                  # a turned-up paper rim: the edge catches light and casts a line
+            if tuck and yn <= yb + 0.02:                           # under the hair: the edge and the temple tabs go behind the shell
+                Y = fy + tuck
         out.append(bm.verts.new((X, Y, Zp)))
         out[-1].co.y = Y
     bm.verts.ensure_lookup_table()
@@ -317,8 +443,10 @@ def plate_bmesh(face_id, head, fit=None):
     for f in bm.faces:
         if f.normal.y > 0:              # the plate faces the viewer (-Y)
             f.normal_flip()
-    info = dict(face=face_id, outline_n=[list(p) for p in poly], aspect=aspect, W_=W, H_=H, chin_=chin, skin_width=head['width'], skin_top=head['top'], width=W, height=H, cx=cx, chin=chin, eye_z=eye_z,
-                tris=len(bm.faces), verts=len(bm.verts))
+    lmk = {k: [round(wx(v[0]), 5), round(wz(v[1]), 5)] for k, v in mount.items()}
+    info = dict(face=face_id, skin_width=head['width'], width=W, height=H, cx=cx, chin=wz(yc), eye_z=wz(landmarks(e).get('eye', yb + 0.07)),
+                brow_z=brow_z, sx=sx, sz=sz, xb=xb, yb=yb, stretch=round(sz / nat, 3), temple_span=T,
+                landmarks=lmk, tucked=bool(tuck), tris=len(bm.faces), verts=len(bm.verts))
     return bm, info
 
 
@@ -407,7 +535,7 @@ def recess_head(ctx, e, info, depth=0.007, shade=0.86):
     jaw edge lost, monk shell one pale surface)."""
     from part_registry import PARTS
     poly = [tuple(p) for p in e['outline']]
-    W, H, cx, chin, asp = info['width'], info['height'], info['cx'], info['chin'], e['aspect']
+    sx, sz, cx, xb, yb, brow_z = info['sx'], info['sz'], info['cx'], info['xb'], info['yb'], info['brow_z']
     pad = 0.012
     for o in ctx.objects:
         if PARTS.get(o.get('pc_recipe', ''), {}).get('slot') != 'face':
@@ -435,8 +563,7 @@ def recess_head(ctx, e, info, depth=0.007, shade=0.86):
             tinted[i] = m
             me.materials[i] = m
         for v in me.vertices:
-            xn = (v.co.x - cx) / (W / 2.0)
-            yn = 1.0 - (v.co.z - chin) / H
-            inside = _inside(poly, xn * (1 - pad / (W / 2)), yn * (1 - 0)) or _inside(poly, xn, yn)
-            if inside and v.co.y < 0.0 and abs(xn) < 1.08 and -0.04 < yn < 1.04:
+            xn = (v.co.x - cx) / sx + xb
+            yn = yb + (brow_z - v.co.z) / sz
+            if _inside(poly, xn, yn) and v.co.y < 0.0:
                 v.co.y += depth
