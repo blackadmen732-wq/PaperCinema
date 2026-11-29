@@ -69,13 +69,14 @@ a full village... make it fight good, a system for groundbreaking sound and cool
 |---|---|---|---|
 | W1 | Anime fighting styles: research -> moves, phrases, the fight camera, an anime duel rendered (docs/ANIME-FIGHTS.md) | fights | running (anime-fight) |
 | W2 | Group fights: the fight layer for 3+ fighters (two-on-one, one against many), formations, who attacks when | fights | open |
-| W3 | Fight QA: check_all runs `node tools/fight.mjs --check` and, after the timeline, `--verify` on every film with fights; a fight's camera audited | QA | given to the QA worker |
+| W3 | Fight QA + rig QA: check_all runs `node tools/fight.mjs --check` / `--verify` on every film with fights; a REPLAY test (bake, scrub out of order, compare with direct posing: an outside review, 29 Nov, claimed skinned paper drifts on playback; this branch keys the deform bones since 3aec003, the test must prove it); a per-joint SEAM check (left and right apart, coverage all round the seam, intersections outside the allowed overlap, on baked playback at the fastest frames) | QA | running (QA worker, agent/qa-2) |
 | W4 | Board parts on full characters: Ronin, Samurai, Monk, Noblewoman, Assassin, Warrior dressed from the board parts (3D, folded, faces); line-up + pose sweep | characters | after the board-part workers deliver |
 | W5 | Fabric: the layered sleeves on every recipe; the paper cloth on the free parts (headband and obi tails, sleeve ends) | fabric | open |
 | W6 | Acting: gestures (running) -> listening, speaking and reacting in dialogue, as data | acting | running (gestures) |
 | W7 | Sets for fights: bamboo forest, mountain pass, castle courtyard at night, a village street in rain; 3 cameras each | world | running (sets, world) |
 | W8 | Scene types as data: a duel at dawn, an ambush in rain, a chase through the village, a standoff on a bridge (fight layer + sets + camera director) | scenes | after W1, W7 |
 | W9 | Showcase renders of each merged feature (render helpers on demand) | renders | on demand |
+| W11 | Whole-rig import for existing rigged characters (an outside review, 29 Nov): a GLB with its nodes, skins, morph targets and clips kept (RobotExpressive, CC0, as the first test: rigid shells parented to joints + skinned hands + face morphs), a Paper Cinema actor root above it, our pose channels mapped to its joints only when driven; paperized like the library models. tools/ai_part.py asset_bmesh stays for single rigid parts | characters | open |
 | W10 | Episode 2 | film | paused (Mark: the video can wait) |
 
 ## Parallel cloud agents (Mark, 28 Nov 12:00 UTC: "more cloud agents ... multiple work at the same time"; use the 5-hour window to the end)
