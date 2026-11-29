@@ -1115,6 +1115,7 @@ def hand_paper(ctx, P, rnd):
     cuff = ctx.add(f'wrist_cuff_{sd.upper()}', cbm, [ctx.mat(cfg['material']), ctx.mat('washi_shade')],
                    thickness=cfg['wall'])
     cuff['pc_joint'] = sd + 'T'
+    cuff['pc_cuff_w'] = json.dumps(cfg['weights'])           # per vertex: 0 rides the forearm (T), 1 rides the hand (H)
     return last
 
 

@@ -146,22 +146,32 @@
   "rings": [
    [
     -0.05,
-    0.0575
+    0.068,
+    0.0
    ],
    [
-    -0.022,
-    0.0575
+    -0.026,
+    0.068,
+    0.0
    ],
    [
-    -0.008,
-    0.052
+    -0.012,
+    0.066,
+    0.5
    ],
    [
-    0.0,
-    0.05
+    -0.004,
+    0.064,
+    1.0
+   ],
+   [
+    0.004,
+    0.058,
+    1.0
    ]
   ],
-  "wall": 0.004
+  "wall": 0.004,
+  "note": "two-ring cuff: rings with weight 0 ride the forearm (joint T), weight 1 ride the hand (joint H), the band between is skinned across both, so it bends with the wrist; the hand-side ring never moves against the palm."
  },
  "grip_socket": {
   "note": "where the palm holds a handle, in the hand frame (l toward thumb, p palm side, d down the fingers): the handle line passes through `point`, running along `axis` (blade direction); psi = its angle from d toward l. Sword frame in the hand: x = axis, y = (cos psi, -sin psi) in (l, d), z = x cross y. The sword's own mount is tsuka.grip_x (guard-relative, default -0.075).",
