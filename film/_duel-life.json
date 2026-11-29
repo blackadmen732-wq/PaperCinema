@@ -229,12 +229,6 @@
      "note": "fight:duel kiri-oroshi beat 7"
     }
    ],
-   "twoHand": [
-    [
-     0.4,
-     8.471
-    ]
-   ],
    "life": [
     [
      0,
@@ -253,12 +247,34 @@
      1
     ],
     [
-     4.0,
+     3.673,
+     1
+    ],
+    [
+     4,
      0
+    ],
+    [
+     4.023,
+     0
+    ],
+    [
+     8.047,
+     0
+    ],
+    [
+     8.547,
+     1
     ],
     [
      9,
      0
+    ]
+   ],
+   "twoHand": [
+    [
+     0.4,
+     8.471
     ]
    ]
   },
@@ -459,12 +475,6 @@
      "note": "fight:duel parry-high beat 3"
     }
    ],
-   "twoHand": [
-    [
-     0.4,
-     8.471
-    ]
-   ],
    "life": [
     [
      0,
@@ -483,12 +493,34 @@
      1
     ],
     [
-     4.0,
+     3.673,
+     1
+    ],
+    [
+     4,
      0
+    ],
+    [
+     4.023,
+     0
+    ],
+    [
+     8.047,
+     0
+    ],
+    [
+     8.547,
+     1
     ],
     [
      9,
      0
+    ]
+   ],
+   "twoHand": [
+    [
+     0.4,
+     8.471
     ]
    ]
   }
@@ -684,6 +716,141 @@
  },
  "sounds": [],
  "titles": [],
+ "camera": [
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 0,
+   "cut": false,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": 222.742,
+   "az1": 238.742,
+   "elev": 5,
+   "size": 0.4,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: wide face-off, side-on"
+  },
+  {
+   "rig": "compose",
+   "fov": 30,
+   "feel": "locked",
+   "guard": false,
+   "pair": true,
+   "tb": 2.45,
+   "cut": true,
+   "subjects": [
+    "target"
+   ],
+   "basis": "target",
+   "target": "hero",
+   "az": -16,
+   "elev": 1,
+   "aim": "head",
+   "size": 2,
+   "screen": [
+    0.5,
+    0.5
+   ],
+   "note": "fight:duel camera: target's eyes"
+  },
+  {
+   "rig": "compose",
+   "fov": 32,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 4.3,
+   "cut": true,
+   "subjects": [
+    "target"
+   ],
+   "basis": "target",
+   "target": "hero",
+   "az": -24,
+   "elev": 3,
+   "size": 1,
+   "screen": [
+    0.5,
+    0.55
+   ],
+   "note": "fight:duel camera: target winds up (kesa-giri) over hero's shoulder"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "handheld",
+   "guard": false,
+   "pair": true,
+   "tb": 5.303,
+   "cut": true,
+   "subjects": [
+    "target",
+    "hero"
+   ],
+   "az0": -103.416,
+   "az1": -93.416,
+   "elev": 2,
+   "size": 0.56,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: the clash, side-on"
+  },
+  {
+   "rig": "compose",
+   "fov": 32,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 6.23,
+   "cut": true,
+   "subjects": [
+    "hero"
+   ],
+   "basis": "target",
+   "target": "target",
+   "az": 24,
+   "elev": 3,
+   "size": 1,
+   "screen": [
+    0.5,
+    0.55
+   ],
+   "note": "fight:duel camera: hero winds up (kiri-oroshi) over target's shoulder"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "handheld",
+   "guard": false,
+   "pair": true,
+   "tb": 7.327,
+   "cut": true,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": -96.809,
+   "az1": -106.809,
+   "elev": 2,
+   "size": 0.56,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: the clash, side-on"
+  }
+ ],
  "clashes": [
   {
    "t": 5.523,
@@ -710,135 +877,6 @@
    "from": 0.4,
    "to": 8.471,
    "note": "fight:duel duel"
-  }
- ],
- "camera": [
-  {
-   "rig": "compose",
-   "fov": 34,
-   "feel": "dolly",
-   "guard": false,
-   "tb": 0,
-   "cut": false,
-   "subjects": [
-    "hero",
-    "target"
-   ],
-   "az0": 222.742,
-   "az1": 238.742,
-   "elev": 5,
-   "size": 0.4,
-   "screen": [
-    0.5,
-    0.56
-   ],
-   "note": "fight:duel camera: wide face-off, side-on"
-  },
-  {
-   "rig": "compose",
-   "fov": 30,
-   "feel": "locked",
-   "guard": false,
-   "tb": 2.45,
-   "cut": true,
-   "subjects": [
-    "target"
-   ],
-   "basis": "target",
-   "target": "hero",
-   "az": -16,
-   "elev": 1,
-   "aim": "head",
-   "size": 2,
-   "screen": [
-    0.5,
-    0.5
-   ],
-   "note": "fight:duel camera: target's eyes"
-  },
-  {
-   "rig": "compose",
-   "fov": 32,
-   "feel": "dolly",
-   "guard": false,
-   "tb": 4.3,
-   "cut": true,
-   "subjects": [
-    "target"
-   ],
-   "basis": "target",
-   "target": "hero",
-   "az": -24,
-   "elev": 3,
-   "size": 1,
-   "screen": [
-    0.5,
-    0.55
-   ],
-   "note": "fight:duel camera: target winds up (kesa-giri) over hero's shoulder"
-  },
-  {
-   "rig": "compose",
-   "fov": 34,
-   "feel": "handheld",
-   "guard": false,
-   "tb": 5.303,
-   "cut": true,
-   "subjects": [
-    "target",
-    "hero"
-   ],
-   "az0": -103.416,
-   "az1": -93.416,
-   "elev": 2,
-   "size": 0.56,
-   "screen": [
-    0.5,
-    0.56
-   ],
-   "note": "fight:duel camera: the clash, side-on"
-  },
-  {
-   "rig": "compose",
-   "fov": 32,
-   "feel": "dolly",
-   "guard": false,
-   "tb": 6.23,
-   "cut": true,
-   "subjects": [
-    "hero"
-   ],
-   "basis": "target",
-   "target": "target",
-   "az": 24,
-   "elev": 3,
-   "size": 1,
-   "screen": [
-    0.5,
-    0.55
-   ],
-   "note": "fight:duel camera: hero winds up (kiri-oroshi) over target's shoulder"
-  },
-  {
-   "rig": "compose",
-   "fov": 34,
-   "feel": "handheld",
-   "guard": false,
-   "tb": 7.327,
-   "cut": true,
-   "subjects": [
-    "hero",
-    "target"
-   ],
-   "az0": -96.809,
-   "az1": -106.809,
-   "elev": 2,
-   "size": 0.56,
-   "screen": [
-    0.5,
-    0.56
-   ],
-   "note": "fight:duel camera: the clash, side-on"
   }
  ]
 }
