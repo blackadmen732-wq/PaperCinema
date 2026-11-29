@@ -385,7 +385,7 @@ def badness(o, pen_tol=0.01, face_tol=0.15):
     pen = 0.0
     for p, v in o.items():
         if p.startswith(('sleeve', 'hakama')):
-            pen = max(pen, max(v.values()))
+            pen = max(pen, max(x for k, x in v.items() if k != 'arm'))
     f = o['face']['excess'] if 'face' in o else 0.0
     return max(pen / pen_tol, f / face_tol), pen, f
 

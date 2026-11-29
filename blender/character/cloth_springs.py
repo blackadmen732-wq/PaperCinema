@@ -191,9 +191,6 @@ class ClothSprings:
                 chain = self.fall_back(str(e.get('pc_plate_side', 'R')).lower(), chain)
                 self._aim(e, chain)
                 bpy.context.view_layer.update()
-            if name in ('rSleeve', 'lSleeve'):
-                self._aim(e, self.fall_back(name[0], (e.matrix_world.to_quaternion() @ DOWN).normalized()))
-                bpy.context.view_layer.update()
             root = e.matrix_world.translation.copy()
             want = (e.matrix_world.to_quaternion() @ DOWN).normalized()   # where the rule aims it now
             goal = root + want * L
@@ -244,7 +241,7 @@ class ClothSprings:
             if hinge_in:                             # a plate hinged INSIDE the body (its arm is in the chest): no
                 self.hinge_inside.append((self.frame, name))   # turn can clear it, the search only spins the plate
             if name in self.panels and self.body is not None and not hinge_in:
-                p = self._clear_panel(name, e, root, L, tuple(n for n, *_ in self.body.segs if not n.startswith(('thigh', 'shin'))) if name == 'hakama' else skip)
+                p = self._clear_panel(name, e, root, L, skip)
                 self.state[name] = (p, self.state[name][1])
             self.log.setdefault(name, []).append((round(math.degrees((p - root).normalized().angle(want, 0.0)), 1),
                                                   pushed))
