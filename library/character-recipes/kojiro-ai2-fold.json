@@ -31,9 +31,6 @@
       }
     },
     {
-      "part": "small_pouch"
-    },
-    {
       "part": "skirt_kusazuri",
       "params": {
         "top": 0.0,
@@ -42,6 +39,14 @@
     },
     {
       "part": "hat_jingasa"
+    },
+    {
+      "part": "small_tassel",
+      "params": {
+        "sz": 0.5,
+        "y": -0.23,
+        "z": -0.12
+      }
     }
   ]
 }

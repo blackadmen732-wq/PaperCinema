@@ -65,7 +65,7 @@ def on_body(recipe, pids, label, sc, out, res, samples, pose):
             print('[fold] %s: not in %s' % (pid, label))
             continue
         lo, hi = box(mine)
-        pad = max(hi.x - lo.x, hi.y - lo.y, hi.z - lo.z) * 0.15
+        pad = max(hi.x - lo.x, hi.y - lo.y, hi.z - lo.z) * 0.04
         lo2, hi2 = lo - Vector((pad, pad, pad)), hi + Vector((pad, pad, pad))
         print('[fold] %s on %s: %.3f x %.3f x %.3f m, z %.3f..%.3f' % (pid, label, *(hi - lo), lo.z, hi.z))
         shoot(sc, lo2, hi2, f'{out}/{pid}-{label}-front.png', 0, 0.12, 3.0)

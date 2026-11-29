@@ -29,9 +29,6 @@
       }
     },
     {
-      "part": "band_bandana"
-    },
-    {
       "part": "wrap_bracer_layered",
       "params": {
         "top": -0.11,
@@ -42,6 +39,22 @@
     },
     {
       "part": "skirt_ragged"
+    },
+    {
+      "part": "band_bandana",
+      "params": {
+        "z": 0.0,
+        "rx": 0.095,
+        "ry": 0.09
+      }
+    },
+    {
+      "part": "small_pouch",
+      "params": {
+        "y": -0.09,
+        "z": -0.06,
+        "x": 0.03
+      }
     }
   ]
 }

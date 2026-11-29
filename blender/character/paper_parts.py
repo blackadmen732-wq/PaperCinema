@@ -357,12 +357,14 @@ def sandal(ctx, P, rnd):
         F = Fold(ctx, jitter=0.0016, tri=0.8)
         zs = z0 + float(P.get('thick', 0.012))
         lo, hi = slab(F, plan(L, W), z0, zs, inset=0.004)
+        F.done('waraji_sole', sole_mat, closed=True, rim=False)
+        F = Fold(ctx, jitter=0.0016, tri=0.8)
         # braid: a row of low ridges across the top (one flat sheet cannot read as straw)
         for k in range(int(P.get('ridges', 9))):
             y = lerp(0.062, -L + 0.095, k / max(int(P.get('ridges', 9)) - 1, 1))
             pipe(F, [(-W * 0.42, y, zs + 0.001), (-W * 0.15, y + 0.004, zs + 0.0035), (W * 0.15, y - 0.004, zs + 0.0035),
                      (W * 0.42, y, zs + 0.001)], 0.0045, n=4, lump=0.25)
-        F.done('waraji_sole', sole_mat, closed=True, rim=False)
+        F.done('waraji_braid', sole_mat, closed=False, rim=False)
     else:                                              # zori: a thick folded pad, layered
         F = Fold(ctx, jitter=0.0010, tri=0.5)
         zs = sole_slabs(F, P, z0, L, W)
@@ -601,7 +603,7 @@ def wrap(ctx, P, rnd):
         put(F6, 'wrap_bow', [sheet(ctx, P, 'knot'), seam(ctx)], thickness=0.003)
     lc = P.get('lacing')
     if lc:
-        F3 = Fold(ctx, jitter=0.0003, tri=0.2)
+        F3, F3b = Fold(ctx, jitter=0.0003, tri=0.2), Fold(ctx, jitter=0.0003, tri=0.2)
         eye = int(lc.get('eyelets', 5))
         gap = float(lc.get('gap', 0.022))
         a_front = -math.pi / 2
@@ -613,9 +615,10 @@ def wrap(ctx, P, rnd):
         t0, t1 = float(lc.get('t0', 0.10)), float(lc.get('t1', 0.90))
         for k in range(eye - 1):
             ta, tb = lerp(t0, t1, k / (eye - 1)), lerp(t0, t1, (k + 1) / (eye - 1))
-            pipe(F3, [on(ta, -1), on(tb, 1)], float(lc.get('r', 0.0032)), n=4)
-            pipe(F3, [on(ta, 1), on(tb, -1)], float(lc.get('r', 0.0032)), n=4)
-        put(F3, 'wrap_lacing', [sheet(ctx, P, 'lacing'), seam(ctx)], closed=True, rim=False)
+            pipe(F3, [on(ta, -1), on(tb, 1)], float(lc.get('r', 0.0032)), n=4, cap=False)
+            pipe(F3b, [on(ta, 1), on(tb, -1)], float(lc.get('r', 0.0032)), n=4, cap=False)
+        put(F3, 'wrap_lacing', [sheet(ctx, P, 'lacing'), seam(ctx)], closed=False, rim=False)
+        put(F3b, 'wrap_lacing2', [sheet(ctx, P, 'lacing'), seam(ctx)], closed=False, rim=False)
     kn = P.get('knot')
     if kn:
         F4 = Fold(ctx, jitter=0.0004, tri=0.2)
@@ -1098,8 +1101,8 @@ def hat(ctx, P, rnd):
         put(F2, 'hat_rim', 'rim', thickness=0.0035)
     tiers = P.get('tiers')
     if tiers:                                     # lapped neck plates: rows of partial rings hanging round the back and sides
-        F3 = Fold(ctx, jitter=0.001, tri=0.3)
         for ti, tr in enumerate(tiers):
+            F3 = Fold(ctx, jitter=0.001, tri=0.3)
             a0, a1 = math.radians(float(tr.get('a0', -150))), math.radians(float(tr.get('a1', 150)))
             rr = float(tr['r'])
             for i in range(int(tr.get('n', 8))):
@@ -1110,8 +1113,8 @@ def hat(ctx, P, rnd):
                 x0, y0 = ang(am0); x1, y1 = ang(am1)
                 F3.f([F3.v((rr * x0, cy + rr * y0, zt)), F3.v((rr * x1, cy + rr * y1, zt)),
                       F3.v((rr * 1.07 * x1, cy + rr * 1.07 * y1, zb)), F3.v((rr * 1.07 * x0, cy + rr * 1.07 * y0, zb))][::-1])
-        F3.orient_out(0.0, cy)
-        put(F3, 'hat_tiers', 'plate', thickness=0.004)
+            F3.orient_out(0.0, cy)
+            put(F3, 'hat_tier%d' % ti, 'plate', thickness=0.004)
     ch = P.get('cord')
     if ch:                                        # a chin cord from the brim sides, down under the chin, with a knot and tails
         F4 = Fold(ctx, jitter=0.0004, tri=0.2)
