@@ -12,7 +12,7 @@ import modular_builder as MB  # noqa: E402
 arg = MB.arg
 NAMES = arg('recipes', 'ronin-ai,kojiro-ai2,noblewoman-ai,monk-ai,samurai-ai').split(',')
 VAR = {'noblewoman-ai': 'feminine', 'samurai-ai': 'broad', 'monk-ai': 'slim'}
-ARMS = dict(lsx=-1.15, lsz=-0.25, lex=-1.05, lwx=0.0, rsx=-1.15, rsz=0.25, rex=-1.05, rwx=0.0)
+ARMS = dict(lsx=-0.75, lsz=-0.3, lex=-1.5, lwx=0.0, rsx=-0.75, rsz=0.3, rex=-1.5, rwx=0.0)
 
 
 def build_all(lhand, rhand, gap=0.95):
@@ -41,7 +41,7 @@ def main():
         MB.studio(sc, arg('light', 'neutral'))
         MB.render_settings(sc, arg('res', '1500x640'), int(arg('samples', 24)))
         n = len(NAMES)
-        MB.camera(sc, (0, -4.6, 1.30), (0, 0, 1.30), 50)
+        MB.camera(sc, (0, -6.2, 1.20), (0, 0, 1.20), 50)
         MB.render(sc, f'{out}-{tag}.png')
 
 
