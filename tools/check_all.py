@@ -159,8 +159,43 @@ def compare(row, base):
     return fails, notes
 
 
-def extra_checks(films, want_legs):
+def fight_films():
+    out = []
+    for f in sorted(glob.glob(os.path.join(REPO, 'film', '*.json'))):
+        try:
+            if json.load(open(f)).get('fights'):
+                out.append(os.path.splitext(os.path.basename(f))[0])
+        except Exception:
+            pass
+    return out
+
+
+def fight_checks(want_timeline):
+    """Per film with "fights": --check (generated keys fresh), and with --timeline: --verify (the engine saw each clash)."""
     out = {}
+    for name in fight_films():
+        rel = f'film/{name}.json'
+        rc, so, se = run(['node', 'tools/fight.mjs', rel, '--check'], T_TOOL)
+        e = {'fresh': rc == 0, 'detail': last_line(so + se)}
+        if want_timeline:
+            rc, so, se = run(['node', 'tools/timeline.mjs', rel, '--quiet'], T_TIMELINE)
+            if rc != 0:
+                e['verify'] = 'ERROR'
+                e['detail'] = 'timeline: ' + last_line(se + so)
+            else:
+                rc, so, se = run(['node', 'tools/fight.mjs', rel, '--verify'], T_TOOL)
+                e['verify'] = 'PASS' if rc == 0 else 'FAIL'
+                e['phrases_ok'] = so.count('  ok  ')
+                e['phrases_bad'] = so.count('  FAIL ')
+                e['strays'] = so.count('warn: a blade contact')
+                e['detail'] = last_line(so + se)
+        out[name] = e
+    return out
+
+
+def extra_checks(films, want_legs, want_timeline=False):
+    out = {}
+    out['fights'] = fight_checks(want_timeline)
     rc, so, se = run(['node', 'tools/fight_reach.mjs', '--check'], T_TOOL)
     out['fight_reach'] = {'ok': rc == 0, 'detail': last_line(so + se)}
 
@@ -210,6 +245,7 @@ def main():
     ap.add_argument('--update-baseline', action='store_true')
     ap.add_argument('--film', action='append')
     ap.add_argument('--legs', action='store_true')
+    ap.add_argument('--timeline', action='store_true', help='export timelines and run fight.mjs --verify (slower)')
     ap.add_argument('--no-extra', action='store_true', help='skip fight_reach / motion_check')
     ap.add_argument('--json', action='store_true')
     a = ap.parse_args()
@@ -224,7 +260,7 @@ def main():
         summarize(r)
         rows.append(r)
         print(f'  checked {f}', file=sys.stderr, flush=True)
-    extra = {} if a.no_extra else extra_checks(films, a.legs)
+    extra = {} if a.no_extra else extra_checks(films, a.legs, a.timeline)
 
     base = json.load(open(BASELINE)) if os.path.exists(BASELINE) else {}
     bfilms = base.get('films', {})
@@ -240,6 +276,14 @@ def main():
     mc = extra.get('motion_check')
     if mc and mc['verdict'] != 'PASS' and (bextra.get('motion_check') or {}).get('verdict', 'PASS') == 'PASS':
         efails.append(f"motion_check walk-bench: {mc['verdict']} {mc.get('fails') or mc.get('detail')}")
+    for fn, fe in (extra.get('fights') or {}).items():
+        bf = ((bextra.get('fights') or {}).get(fn)) or {}
+        if not fe['fresh'] and bf.get('fresh', True):
+            efails.append(f"fight {fn}: generated keys are STALE (node tools/fight.mjs film/{fn}.json)")
+        if fe.get('verify') in ('FAIL', 'ERROR') and bf.get('verify', 'PASS') == 'PASS':
+            efails.append(f"fight {fn}: verify {fe['verify']}: {fe['detail']}")
+        if fe.get('phrases_bad', 0) > bf.get('phrases_bad', 0) and bf.get('verify'):
+            efails.append(f"fight {fn}: {fe['phrases_bad']} phrase(s) without the planned contact (was {bf.get('phrases_bad', 0)})")
     lg = extra.get('legs_match')
     if lg and not lg['ok']:
         efails.append('legs_match: ' + lg['detail'])
@@ -253,7 +297,8 @@ def main():
                 continue
             newf[r['film']] = {k: r[k] for k in ('valid', 'hops', 'slide', 'flagged', 'walks')}
         newe = dict(bextra)
-        newe.update({k: v for k, v in extra.items() if k != 'legs_match'})
+        newe.update({k: v for k, v in extra.items() if k not in ('legs_match', 'fights')})
+        newe['fights'] = {fn: {**(bextra.get('fights', {}).get(fn, {})), **fe} for fn, fe in (extra.get('fights') or {}).items()}
         os.makedirs(os.path.dirname(BASELINE), exist_ok=True)
         with open(BASELINE, 'w') as fh:
             json.dump({'note': 'written by tools/check_all.py --update-baseline; compared by tools/check_all.py',
@@ -267,6 +312,11 @@ def main():
     else:
         print(table(rows, bfilms))
         for k, v in extra.items():
+            if k == 'fights':
+                for fn, fe in v.items():
+                    print(f"\nfight {fn}: keys {'fresh' if fe['fresh'] else 'STALE'}"
+                          + (f", verify {fe['verify']} ({fe.get('phrases_ok', 0)} ok / {fe.get('phrases_bad', 0)} bad / {fe.get('strays', 0)} stray)" if 'verify' in fe else ' (verify: use --timeline)'))
+                continue
             print(f"\n{k}: " + (v.get('verdict') or ('ok' if v.get('ok') else 'FAIL')) + (f"  {v['detail']}" if v.get('detail') else ''))
         for r in rows:
             for n in r['notes']:

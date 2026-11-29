@@ -4,6 +4,16 @@
    "detail": "[fight_reach] library/fight-reach.json is fresh (1cd17f4799543652)",
    "ok": true
   },
+  "fights": {
+   "fight-bench": {
+    "detail": "[fight] verify PASS",
+    "fresh": true,
+    "phrases_bad": 0,
+    "phrases_ok": 7,
+    "strays": 2,
+    "verify": "PASS"
+   }
+  },
   "motion_check": {
    "detail": "",
    "fails": [],
