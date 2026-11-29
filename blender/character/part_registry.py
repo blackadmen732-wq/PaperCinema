@@ -1034,7 +1034,7 @@ def forearm_folded(ctx, P, rnd):
     bm = bmesh.new()
     skin_rings(bm, [poly_ring(5, r * 1.00, S.z + 0.100, cx=S.x, phase=0.6),
                     poly_ring(5, r, S.z - 0.14, cx=S.x, phase=0.6),
-                    poly_ring(5, r * 0.88, S.z - 0.285, cx=S.x, phase=0.6)])
+                    poly_ring(5, r * 0.88, S.z - 0.262, cx=S.x, phase=0.6)])
     return ctx.add(f'forearm_{"L" if sg > 0 else "R"}', bm,
                    [ctx.mat('washi_natural'), ctx.mat('washi_shade')], thickness=0.005)
 

@@ -25,6 +25,12 @@
       "params": {
         "material": "card_umber"
       }
+    },
+    {
+      "part": "hand_paper",
+      "params": {
+        "variant": "slim"
+      }
     }
   ],
   "add": [

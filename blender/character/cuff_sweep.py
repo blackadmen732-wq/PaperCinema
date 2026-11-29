@@ -19,15 +19,19 @@ MB.studio(sc, 'neutral'); MB.render_settings(sc, '600x600', 12)
 out = os.path.abspath(arg('out', 'output/hands/cuff')); os.makedirs(os.path.dirname(out), exist_ok=True)
 for sd in 'rl':
     U = sd.upper()
-    for wx in (-1.0, -0.5, 0.0, 0.7, 1.4):
+    for wx in (-1.0, -0.9, -0.8, -0.7, -0.5, 0.0, 0.7, 0.9, 1.0, 1.1, 1.2, 1.4):
         for wz in (-0.6, 0.0, 0.6):
             rig.J[sd + 'H'].rotation_euler = (wx, -wz, 0.0)
             bpy.context.view_layer.update(); rig.sync_bones(); bpy.context.view_layer.update()
             dg = bpy.context.evaluated_depsgraph_get()
             cb = bvh(objs['wrist_cuff_' + U], dg)
-            hand = sum(len(cb.overlap(bvh(o, dg))) for k, o in objs.items() if k and k.startswith('hand_') and k.endswith('_' + U))
+            per = {k[5:-2]: len(cb.overlap(bvh(o, dg))) for k, o in objs.items() if k and k.startswith('hand_') and k.endswith('_' + U)}
+            per = {k: v for k, v in per.items() if v}
+            hand = sum(per.values())
             fa = len(cb.overlap(bvh(objs.get('forearm_' + U), dg))) if objs.get('forearm_' + U) else -1
-            print(f'SWEEP {sd} rwx {wx:+.1f} rwz {wz:+.1f}  hand {hand}  forearm {fa}', flush=True)
+            fb = bvh(objs['forearm_' + U], dg)
+            hf = sum(len(fb.overlap(bvh(o, dg))) for k, o in objs.items() if k and k.startswith('hand_') and k.endswith('_' + U))
+            print(f'SWEEP {sd} rwx {wx:+.1f} rwz {wz:+.1f}  hand {hand}  forearm {fa}  HAND-vs-FOREARM {hf} {per}', flush=True)
             if '--render' in sys.argv and (wx, wz) in ((-1.0, 0.0), (1.4, 0.0), (0.7, 0.6)) and sd == 'r':
                 c = rig.J['rH'].matrix_world.translation
                 MB.camera(sc, c + Vector((-0.5, -0.1, 0.1)), c, 70)

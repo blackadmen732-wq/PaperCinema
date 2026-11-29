@@ -716,6 +716,7 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
                 gH.add([v.index], w, 'REPLACE')
             mod = ob.modifiers.new('skin', 'ARMATURE')
             mod.object = rig.rig
+            ob['pc_bind'] = f'cuff:{sd}T,{sd}H'
             ob.parent = rig.rig
             continue
         if kind == 'hang' and len(ob.data.vertices) and len(bones) >= 2:

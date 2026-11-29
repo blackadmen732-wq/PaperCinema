@@ -179,3 +179,9 @@ Add fields; do not rename or re-order existing ones. `bones.order` is frozen (a 
 render): a new bone goes at the end. Bump `version` only for a breaking change, and then update, in one commit:
 `tools/timeline.mjs`, this file, `blender/film_blender.py`, `tools/camera_check.mjs`, `tools/paper_damage.mjs`,
 `tools/render_supervisor.mjs`.
+
+## Hand state channels `rhand` / `lhand` (29 Nov)
+Pose channels read by the paper hand (library/hands.json, `blender/character/hand_base.py`): `-1` = automatic (the right hand
+grips while it holds a weapon, the left grips inside a `twoHand` window, otherwise relaxed); `0..1` = a curl from open (0) to
+fist (1); `2` = the sword grip. A key may also give a state name: `"rhand": "open" | "relaxed" | "fist" | "grip" | "auto"`.
+An explicit value (0..1) is an acted state and overrides the weapon grip. Limits `[-1, 2]` in `engine/limits.js`.
