@@ -5,7 +5,7 @@
   "clear": 1.6,
   "polyhaven": true,
   "lighting": {
-    "preset": "dawn",
+    "preset": "dawn-sea",
     "sun": {
       "elev": 1.5,
       "az": -7,

@@ -6,7 +6,7 @@
   "polyhaven": true,
   "paper": {"look": "craft", "width": 0.03, "angle": 35},
   "lighting": {
-    "preset": "dawn",
+    "preset": "dawn-sea",
     "sun": {"elev": 7.0, "az": -7, "color": [1.0, 0.66, 0.42], "energy": 3.4, "angle": 1.2},
     "sky": {"type": "nishita", "strength": 0.7, "dust": 3.0, "air": 1.2},
     "exposure": -1.6,

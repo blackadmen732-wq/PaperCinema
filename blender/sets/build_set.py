@@ -14,6 +14,8 @@ Options:
                          :trellis = the rigged TRELLIS character (hero: ronin_base, others: samurai_front) instead of the box origami
                          :recipe=<id> = THE FILM CHARACTER (library/character-recipes/<id>.json, modular_builder), e.g. foe:hasso:recipe=kojiro
   --res WxH (540x960)    --samples N (set's render.samples or 32)    --quick (270x480, 12 samples)
+  --preset NAME           lighting preset from library/sets/presets.json instead of the set's own lighting
+  --wind-film F.json     take the wind block from a film (else the set's own "wind"); --no-wind skips it
   --seed N               override the set seed                       --exposure EV  override the grade
   --frame N              frame to render (particles and rain move)   --no-fog     skip fog pieces (fast look check)
   --no-post              skip the compositor (bloom, vignette)
@@ -43,6 +45,8 @@ for p in (HERE, os.path.join(HERE, '..', 'world'), os.path.join(HERE, '..', 'cha
 import kit  # noqa: E402
 import paper_craft  # noqa: E402
 import paper_materials as pm  # noqa: E402
+sys.path.insert(0, os.path.join(REPO, 'blender', 'world'))
+import wind as windmod  # noqa: E402
 
 ARGV = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 
@@ -69,6 +73,22 @@ PRESETS = {
     'overcast': dict(sky={'type': 'color', 'color': [0.55, 0.6, 0.65], 'strength': 0.8}, sun={'elev': 60, 'az': 0, 'color': [0.9, 0.93, 1.0], 'energy': 0.3, 'angle': 20},
                      exposure=-0.5, look='AgX - Base Contrast', bloom=0.2, vignette=0.3),
 }
+
+def load_presets():
+    """library/sets/presets.json: named world presets (sun, sky, exposure, mist, look). They extend / override the
+    PRESETS above; a set says "lighting": {"preset": "dusk", ...own overrides...}. docs/SETS.md section 5."""
+    try:
+        return json.load(open(os.path.join(REPO, 'library', 'sets', 'presets.json'))).get('presets', {})
+    except (OSError, ValueError):
+        return {}
+
+
+def lookup_preset(name):
+    P = load_presets()
+    return P.get(name) or PRESETS.get(name) or PRESETS['night']
+
+
+WET_GROUND = {'gravel': [0.34, 0.33, 0.30], 'earth': [0.16, 0.12, 0.08], 'sand': [0.50, 0.42, 0.31], 'forest_floor': [0.12, 0.09, 0.06]}
 FIGHTER = {'key': {'offset': [-1.8, 2.4, 2.8], 'energy': 0.0, 'color': [1.0, 0.82, 0.62], 'size': 1.6},
            'fill': {'offset': [2.4, 1.6, 1.4], 'energy': 0.0, 'color': [0.7, 0.78, 1.0], 'size': 2.0},
            'rim': {'offset': [1.2, -2.6, 2.6], 'energy': 0.0, 'color': [0.62, 0.74, 1.0], 'size': 0.8}}
@@ -542,8 +562,11 @@ def main():
     setup_render(scene, R, res, samples)
 
     Lg = S.get('lighting', {})
-    Lg = merge(PRESETS.get(Lg.get('preset', 'night'), PRESETS['night']), Lg)
-    phc = ph_config(S, S.get('lighting', {}).get('preset', 'night'))
+    if arg('preset'):          # --preset dusk: the preset replaces the set's own sky/sun/exposure; fighter rig, pieces, lights stay
+        Lg = dict({k: v for k, v in Lg.items() if k in ('fighter', 'pieces', 'lights')}, preset=arg('preset'))
+    pname = Lg.get('preset', 'night')
+    Lg = merge(lookup_preset(pname), Lg)
+    phc = ph_config(S, Lg.get('hdri_role', pname))
     pm.ph_enable(bool(phc), scale=phc['detail'] if phc else 1.0)        # loads library/polyhaven.json
     sun = build_sky(scene, Lg['sky'], Lg['sun'])
     if phc:
@@ -557,8 +580,19 @@ def main():
     scene.view_settings.look = Lg.get('look', 'AgX - Medium High Contrast')
     scene.view_settings.exposure = float(arg('exposure', Lg.get('exposure', 0.0)))
 
+    weather = Lg.get('weather', {})                     # {"rain": {paper_rain params}, "wet": 0..1}: from the preset or the set
+    W_preset = Lg.get('wind')
+    mats = dict(S.get('materials', {}))
+    wet = float(weather.get('wet', 0.0))
+    if wet > 0:                                         # darker, glossier ground: a tint on the set's ground materials
+        for key, base in WET_GROUND.items():
+            own = mats.get(key, {})
+            col = own.get('color', base)
+            mats[key] = dict(own, wet=wet, color=[round(c * (1 - 0.55 * wet), 4) for c in col])
+
     marks = make_marks(scene, colls['MARKS'], S.get('marks', {}), S.get('clear', 1.6))
-    ctx = kit.Ctx(scene, colls['SET'], seed=seed, materials=S.get('materials', {}))
+    scene['wind'] = S.get('wind') or W_preset or {}
+    ctx = kit.Ctx(scene, colls['SET'], seed=seed, materials=mats)
     ctx.clear = [(m.location.x, m.location.y, S.get('clear', 1.6)) for n, m in marks.items() if n in ('MARK_hero', 'MARK_foe', 'MARK_center')]
     ctx.fight = list(ctx.clear)   # the fighter marks only (ctx.clear later also holds the camera spots, some in the sea)
     ctx.clear += [(c['pos'][0], c['pos'][1], 0.8) for c in S.get('cameras', {}).values()]     # never grow a culm through a lens
@@ -567,7 +601,15 @@ def main():
     _dupes = sorted({n for n in _names if _names.count(n) > 1})
     if _dupes:            # a second piece of the same name replaces the first one's material (pm.new_material): refuse
         raise SystemExit(f'set {S.get("name")}: piece names used twice (set pieces + lighting.pieces): {_dupes}')
-    for spec in S.get('pieces', []) + Lg.get('pieces', []):
+    _extra = []
+    if weather.get('rain') is not None:                 # paper rain falling over the whole set (centred on the duel)
+        rp = dict({'area': [34.0, 34.0], 'height': 14.0}, **weather['rain'])
+        _extra.append({'kit': 'paper_rain', 'name': 'weather_rain', 'pos': [0, 0, 0], 'seed': 7, 'params': rp})
+    for spec in S.get('pieces', []) + Lg.get('pieces', []) + _extra:
+        if spec.get('when_preset') and pname not in spec['when_preset']:      # a piece only some presets want (the moon)
+            continue
+        if spec['kit'] == 'fog' and spec.get('follow_mist') and Lg.get('mist'):   # fog that follows the preset's mist
+            spec = dict(spec, params=dict(spec.get('params', {}), **{k: v for k, v in Lg['mist'].items() if k in ('density', 'color', 'height', 'anisotropy')}))
         if flag('no-fog') and spec['kit'] in ('fog',):
             continue
         tp = time.time()
@@ -587,6 +629,11 @@ def main():
         tp = time.time()
         paper_craft.apply(scene, paper)
         print(f'  paper craft pass: {time.time() - tp:.1f}s')
+    W = S.get('wind') or W_preset                       # ONE WIND (docs/WIND.md): the set's default, or a film's with --wind-film
+    if arg('wind-film'):
+        W = json.load(open(arg('wind-film'))).get('wind', W)
+    if W and not flag('no-wind'):
+        print(f'  wind: {windmod.apply_pine_sway(scene, W)} pines sway')
     cam, anchors = make_cameras(scene, colls['CAMERAS'], S.get('cameras', {}), marks)
     fighter = merge(FIGHTER, Lg.get('fighter', {}))
     chars = arg('with-character')

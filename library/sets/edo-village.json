@@ -104,6 +104,7 @@
  "pieces": [
   {
    "kit": "moon",
+   "when_preset": ["night", "night-moon"],
    "name": "moon",
    "params": {
     "elev": 26,
@@ -114,6 +115,7 @@
   },
   {
    "kit": "fog",
+   "follow_mist": true,
    "name": "fog",
    "pos": [
     0,
