@@ -5,7 +5,7 @@
   "react": 0.12,
   "setup": 0.3,
   "minGap": 0.75,
-  "stepSpeed": 1.4,
+  "stepSpeed": 1.1,
   "clashS": 0.6,
   "hitDepth": 0.04,
   "dodgeClear": 0.28

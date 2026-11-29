@@ -102,9 +102,10 @@ if (film.camera !== undefined) {
   if (!Array.isArray(film.camera) || !film.camera.length) err('camera', 'must be a list of camera beats [{ t, rig, … }]');
   else film.camera.forEach((b, i) => {
     const w = `camera[${i}]`;
-    const bt = b.act ?? b.t, prev = i > 0 ? film.camera[i - 1].act ?? film.camera[i - 1].t : -1;   // "act" = action time (follows the speed ramps)
+    const bt = b.tb ?? b.act ?? b.t, prev = i > 0 ? film.camera[i - 1].tb ?? film.camera[i - 1].act ?? film.camera[i - 1].t : -1;   // "act" = action time (follows the speed ramps), "tb" = body time (the keys' clock)
     if (!isNum(bt) || bt < 0 || bt > D) err(w, `t (film time) or act (action time) must be a time within 0–${D}s`);
-    if (i > 0 && (b.act === undefined) !== (film.camera[i - 1].act === undefined)) warn(w, 'mixing "t" and "act" beats: order is checked only within one clock');
+    const clock = (x) => (x.tb !== undefined ? 'tb' : x.act !== undefined ? 'act' : 't');
+    if (i > 0 && clock(b) !== clock(film.camera[i - 1])) warn(w, 'mixing "t", "act" and "tb" beats: order is checked only within one clock');
     else if (i > 0 && isNum(bt) && bt <= prev) err(w, 'beats must be in time order');
     if (!['face', 'slide', 'frame', 'orbit', 'compose'].includes(b.rig)) err(w, `rig must be face, slide, frame, orbit or compose (got ${JSON.stringify(b.rig)})`);
     if (b.feel && !['locked', 'dolly', 'crane', 'handheld', 'torpedo', 'whip'].includes(b.feel)) err(w, `feel must be locked, dolly, crane, handheld, torpedo or whip (got ${JSON.stringify(b.feel)})`);
@@ -130,11 +131,12 @@ if (film.ramps !== undefined) {
   if (!Array.isArray(film.ramps)) err('ramps', 'must be a list [{ t, rate, in, hold, out }]');
   else film.ramps.forEach((r, i) => {
     const w = `ramps[${i}]`;
-    if (!isNum(r.t) || r.t < 0 || r.t > D) err(w, `t (action time where the slow-down starts) must be within 0–${D}s`);
+    const rt = r.tb ?? r.t;   // tb = body time (the keys' clock; engine/motion.js adds the hit-stops before it)
+    if (!isNum(rt) || rt < 0 || rt > D) err(w, `t (action time where the slow-down starts) or tb (body time) must be within 0–${D}s`);
     if (!isNum(r.rate) || r.rate < 0.1 || r.rate > 1) err(w, 'rate must be 0.1–1 (0.2–0.35 = anime slow motion, 0.45–0.6 = a breath)');
     for (const k of ['in', 'hold', 'out']) if (r[k] !== undefined && (!isNum(r[k]) || r[k] < 0 || r[k] > 3)) err(w, `${k} is screen seconds (0–3)`);
     if ((r.hold ?? 0.4) > 1.2) warn(w, 'a slow-motion hold longer than 1.2 s kills the rhythm of a Short');
-    if (i > 0 && isNum(r.t) && r.t <= film.ramps[i - 1].t) err(w, 'ramps must be in time order');
+    if (i > 0 && isNum(rt) && rt <= (film.ramps[i - 1].tb ?? film.ramps[i - 1].t)) err(w, 'ramps must be in time order');
   });
 }
 

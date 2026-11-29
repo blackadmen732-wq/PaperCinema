@@ -181,12 +181,18 @@ function poseAll(tb) {
 // ---------- 3. EVENTS: contacts, whooshes, scrapes (in body time, 240 Hz) → window.EVENTS ----------
 const hero = cast[ids[0]], foe = cast[ids[1]];
 console.log('[motion] cast ready, analysing', performance.now() | 0);
-const C = combat.analyse({ film, fighters: [hero, foe], pose: poseAll, fps: FPS, dur: DUR, armed: hero.hidden || foe.hidden ? () => false : null });
+// a film with a fight layer (film.fights, engine/fight.js) has both fighters attacking: the contact speed must be the
+// blades' TRUE relative speed (29 Nov: Musashi's kesa clash on the fight bench read 0.09 m/s, intensity 0, because the
+// default rule takes the hero as the attacker). film.effects.symmetricContacts forces it either way.
+const C = combat.analyse({ film, fighters: [hero, foe], pose: poseAll, fps: FPS, dur: DUR, armed: hero.hidden || foe.hidden ? () => false : null,
+  symmetric: film.effects?.symmetricContacts ?? !!film.fights?.length });
 const { contacts, stops, bodyT } = C;
 CONTACTS = contacts;
 // THREE CLOCKS. film time t (what the viewer sees: camera, sound, post FX) → speed ramps (film.ramps) → world time s
 // (sparks, dust, props, authored impacts; hit-stops are placed on it) → hit-stops → body time tb (the keys).
-const R = combat.makeRamps(film.ramps, DUR);
+// a ramp may be placed in BODY time ("tb": the keys' clock, e.g. a fight plan's contact): its action time is that plus
+// the hit-stops before it (C.filmT)
+const R = combat.makeRamps(film.ramps?.map((r) => (r.tb !== undefined ? { ...r, t: C.filmT(r.tb) } : r)), DUR);
 const worldT = R.worldT;
 const toFilm = (tb) => R.filmOf(C.filmT(tb));                      // body time → film time
 const contactsF = contacts.map((c) => ({ ...c, t: R.filmOf(c.t) }));   // the contacts on the film clock (ink frame, punch, FX)
@@ -307,7 +313,10 @@ function makeTree(tr) {
 // of props. Without it the camera is the old world-space spring (older films render as before).
 const FEELS = { locked: [6, 1], dolly: [1.8, 1], crane: [0.7, 1.1], handheld: [2.5, 0.7], torpedo: [4, 0.62], whip: [7, 0.85] };
 const SOLVER2 = (film.cameraOpts?.solver ?? 1) >= 2;
-const BEATS = film.camera.map((b) => ({ ...b, t: b.act !== undefined ? R.filmOf(b.act) : b.t, until: b.untilAct !== undefined ? R.filmOf(b.untilAct) : b.until }));
+// "tb" / "untilTb" = BODY time (the keys' clock: a fight plan's contact times), through the hit-stops and the ramps
+const BEATS = film.camera.map((b) => ({ ...b,
+  t: b.tb !== undefined ? R.filmOf(C.filmT(b.tb)) : b.act !== undefined ? R.filmOf(b.act) : b.t,
+  until: b.untilTb !== undefined ? R.filmOf(C.filmT(b.untilTb)) : b.untilAct !== undefined ? R.filmOf(b.untilAct) : b.until }));
 BEATS.forEach((b, i) => { b.i = i; b.end = b.until ?? BEATS[i + 1]?.t ?? DUR; });
 const beatAt = (t) => { let b = BEATS[0]; for (const x of BEATS) if (t >= x.t) b = x; return b; };
 const worldOf = (o, x = 0, y = 0, z = 0) => o.localToWorld(new THREE.Vector3(x, y, z));
