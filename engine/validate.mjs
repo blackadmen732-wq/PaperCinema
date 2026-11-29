@@ -18,10 +18,11 @@ try { film = JSON.parse(fs.readFileSync(filmPath, 'utf8')); }
 catch (e) { console.log(`✗ ${filmPath}: cannot read or parse JSON (${e.message})`); process.exit(1); }
 const poses = JSON.parse(fs.readFileSync('library/poses.json', 'utf8'));
 const moves = JSON.parse(fs.readFileSync('library/moves.json', 'utf8'));
+const FACE_MASKS = Object.keys(JSON.parse(fs.readFileSync('library/face-expressions.json', 'utf8'))).filter((n) => !n.startsWith('_'));   // a key's "face"
 const CLIPS = loadClipsSync(moves, (n) => JSON.parse(fs.readFileSync(`library/mocap/${n}.json`, 'utf8')));
 const JOINTS = ['x', 'y', 'z', 'ry', 'rx', 'rz', 'tx', 'ty', 'tz', 'hx', 'hy', 'rsx', 'rsz', 'rex', 'lsx', 'lsz', 'lex', 'rwx', 'lwx', 'sway', 'swayx', 'stance', 'crouch', 'weight',
   'cx', 'cy', 'cz', 'nx', 'ny', 'hz', 'rcy', 'rcz', 'lcy', 'lcz', 'rsy', 'lsy', 'rfy', 'lfy', 'rwz', 'lwz', 'rax', 'lax', 'lid', 'px', 'py', 'pz', 'rtx', 'ltx',
-  'stride', 'phase'];   // stride/phase: walking feet; motion capture keys a left-foot-forward stance with them (docs/MOCAP.md)
+  'stride', 'phase', 'face'];   // stride/phase: walking feet; motion capture keys a left-foot-forward stance with them (docs/MOCAP.md)
 const MOTION_FIELDS = ['ease', 'drag', 'settle', 'arc', 'arcTo', 'hang', 'cut'];   // anime motion layer (docs/ANIMATION.md §10); cut: true = a new piece of continuity starts at this key (engine/figure.js makeMotion)
 const D = film.duration;
 // Joint limits (radians / metres): what the paper body can do without looking broken. Outside = a warning.
@@ -276,6 +277,7 @@ for (const [id, p] of Object.entries(film.performances ?? {})) {
     if (k.move && !moves[k.move]) err(kw, `unknown move "${k.move}". Known moves: ${Object.keys(moves).filter((n) => !n.startsWith('_')).join(', ')}`);
     if (k.move && k.pose) err(kw, 'use either "move" or "pose" on a key, not both');
     checkLimits(kw, k);
+    if (k.face !== undefined && k.face !== null && !FACE_MASKS.includes(k.face)) err(kw, `unknown face mask "${k.face}". Known: ${FACE_MASKS.join(', ')} (library/face-expressions.json)`);
     if (k.pose && poses[k.pose]) checkLimits(`pose "${k.pose}" (library/poses.json)`, poses[k.pose]);
     if (k.move && Array.isArray(moves[k.move])) moves[k.move].forEach((bt, n) => { checkLimits(`move "${k.move}" beat ${n} (library/moves.json)`, bt); if (poses[bt.pose]) checkLimits(`pose "${bt.pose}" (library/poses.json)`, poses[bt.pose]); else err(`move "${k.move}" beat ${n}`, `unknown pose "${bt.pose}"`); });
     if (k.pose && !poses[k.pose]) err(kw, `unknown pose "${k.pose}". Known poses: ${Object.keys(poses).filter((n) => !n.startsWith('_')).join(', ')}`);

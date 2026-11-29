@@ -377,6 +377,10 @@ export const BASE_POSE = {
   // pelvis px (tilt forward) / py (turn) / pz (side tilt): the hips group turns the waist AND carries the hip joints
   // (the legs are solved from where the pelvis puts them); toes rtx/ltx (+ = toes bent up) on top of the automatic toe
   px: 0, py: 0, pz: 0, rtx: 0, ltx: 0,
+  // face: the NAME of the expression mask on the head (library/face-expressions.json: calm, fierce, focused, pain, shock,
+  // atrest) or null = whatever the character wears. Not a number: it is never interpolated, a key swaps it in ONE step
+  // (a mask change, not a crossfade) and it carries forward until the next key that names one (docs/AI-PARTS.md).
+  face: null,
   // lower body: stance = distance between feet front-to-back (right foot forward, kenjutsu style),
   // crouch = how far the hips drop (knees bend), weight = -1 back foot … +1 front foot,
   // stride/phase = walking step size and cycle phase (set by the engine while walking)
@@ -495,7 +499,7 @@ export function track(keys, t) {
     if (t <= t1) {
       const k = smooth((t - t0) / (t1 - t0));
       const out = {};
-      for (const key in a) out[key] = a[key] + (b[key] - a[key]) * k;
+      for (const key in a) out[key] = typeof a[key] === 'number' ? a[key] + (b[key] - a[key]) * k : (k < 0.5 ? a[key] : b[key]);
       return out;
     }
   }
@@ -509,7 +513,7 @@ export function track(keys, t) {
 // velocity is continuous through every key (no robotic stop at each pose) and the
 // curve never overshoots a key (no wobble). Holding a pose = two keys with the same pose.
 // ---------------------------------------------------------------------------
-const CHANNELS = Object.keys(BASE_POSE);
+const CHANNELS = Object.keys(BASE_POSE).filter((k) => typeof BASE_POSE[k] === 'number');
 
 function monotoneTangents(ts, vs) {
   const n = ts.length, m = new Array(n).fill(0), d = [];
@@ -675,6 +679,8 @@ export function makeMotion(keys, opts = {}) {
     return drags[i] + (drags[i + 1] - drags[i]) * w;
   };
   const settles = meta.map((mt, i) => (mt.settle && i > 0 ? (mt.settle === true ? 1 : mt.settle) : 0));
+  const faces = keys.map((k) => k[1].face ?? null);
+  const faceAt = (t) => { let i = 0; while (i < n - 1 && t >= ts[i + 1] - 1e-9) i++; return faces[i]; };   // a STEP: the mask of the last key at or before t
   const fn = (t) => {
     const out = {};
     const d = overlap ? drag(t) : 0;
@@ -692,6 +698,7 @@ export function makeMotion(keys, opts = {}) {
       }
       out[c] = clampCh(c, v);
     }
+    out.face = faceAt(t);
     return out;
   };
   fn.cuts = cutT;                                     // [[last key before, first key after], ...]
@@ -710,6 +717,7 @@ export function resolveKeys(keys, poses) {
     // or from the previous key when the key has no pose (an "overrides only" key).
     const joints = k.pose ? { ...BASE_POSE, ...named } : { ...last };
     const full = { ...joints, x: last.x, z: last.z, ry: last.ry, y: 0, rx: 0, rz: 0 };
+    full.face = k.face ?? last.face ?? null;          // a mask stays on until a key swaps it
     for (const [key, v] of Object.entries(k)) if (key in BASE_POSE) full[key] = v;
     // Last line of defence: nothing downstream may receive a joint past its limit, whatever made
     // it - an authored key, a named pose, a retargeted capture or an exaggerated move. Every

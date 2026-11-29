@@ -573,7 +573,7 @@ def hide_internal_faces(objs, bind):
     """Delete faces sealed inside another RIGID part on the same bone: they never show and cost samples."""
     removed = 0
     rigid = [o for o in objs if bind.get(o.name, ('rigid', None))[0] == 'rigid' and o.type == 'MESH'
-             and len(o.data.polygons) < 3000]
+             and len(o.data.polygons) < 3000 and not o.get('pc_open')]       # open sheets (doll shell, hair, plate) have no inside
     trees = {}
     for o in rigid:
         bm = bmesh.new()
@@ -630,7 +630,16 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
                       suffix='' if name == 'CHARACTER' else '_' + name,
                       proportion=recipe.get('proportion', 'standard'))
     bind, built, report = {}, [], []
-    entries = sorted(recipe['parts'], key=lambda e: reg.PARTS[e['part']]['layer'])
+    parts_ = list(recipe['parts'])
+    if recipe.get('face'):
+        # a face is ASSIGNED, not part of the head: "face": "face-oval" lays a folded-paper plate on the head's front
+        # (blender/character/face_plate.py, library/faces.json). Absent = faceless, as before.
+        # "expressions": ["calm", "fierce", ...] builds one plate per expression on the SAME mount (library/face-expressions.json);
+        # only the first is visible until a cue swaps it (face_plate.set_face). One plate (the board's face) when absent.
+        covered = any(reg.PARTS[e['part']]['slot'] in ('hair', 'hat') for e in recipe['parts'])
+        for ex in (recipe.get('expressions') or [None]):
+            parts_.append({'part': 'faceplate', 'params': {'face': recipe['face'], 'fit': recipe.get('face_fit'), 'covered': covered, 'expr': ex}})
+    entries = sorted(parts_, key=lambda e: reg.PARTS[e['part']]['layer'])
     for entry in entries:
         key = entry['part']
         if key not in reg.PARTS:
@@ -730,8 +739,12 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
         up = sum(1 for m_ in mats if pm.paper_surface(m_, **dict(S_, light=S_.get('light', 0.3) * (
             0.0 if any(k_ in m_.name.lower() for k_ in ('sumi', 'charcoal', 'black')) else 1.0))))
         print('[builder] %s: paper surface on %d materials, %d folds sharper than %.0f deg' % (name, up, n_folds, ang))
-    return {'rig': rig, 'joints': rig.J, 'objects': built, 'collection': collection, 'recipe': recipe,
-            'armature': rig.rig, 'bind': bind}
+    result = {'rig': rig, 'joints': rig.J, 'objects': built, 'collection': collection, 'recipe': recipe,
+              'armature': rig.rig, 'bind': bind}
+    if recipe.get('expressions') and recipe.get('face'):
+        import face_plate
+        face_plate.set_face(result, recipe['expressions'][0])        # exactly one mask visible, whatever the cue says later
+    return result
 
 
 def load_recipe(path):

@@ -133,3 +133,29 @@ swallowed the guards) swapped for `musashi_leg_L/R`, + boots + guards + sode + o
 `python3 tools/board_sheet.py` -> `output/boards/compare-3d.png`.
 Not made: layered-sleeve, vest (credits). **Never kill a running `tools/tripo.py`**: the task is already paid, and its
 id is lost (30 credits gone with the layered-sleeve when the worker restarted mid-task).
+
+## Faces and the doll head (29 Nov, Mark: "like switching masks on a face")
+Most characters stay faceless; a face is ASSIGNED. A recipe says `"face": "face-oval"` (library/faces.json; absent = faceless).
+- **Face plates** (`blender/character/face_plate.py`, data `library/faces.json`, paint `assets/models/faces/<id>/`): the 12 board
+  faces traced by `tools/face_prep.py` (outline, cut-outs, landmarks, 1024 px colour and ink masks; boards and renders are never
+  committed). A whole face is a structured grid with rows at brow, lids, eye, nose, lips, chin; masks and cut-outs are Delaunay.
+  Each face has a **mount** (`face_mount.py`: brow centre, two temples, chin) placed on the head's **socket**:
+  `world = socket_origin + (mesh - mesh_brow) * scale`. Swapping faces moves none of the four landmarks (oval -> square:
+  0.000 / 0.47 / 0.47 / 0.000 mm on the held ronin pose, `face_swap.py`).
+- **Doll head** (`doll_head.py`, variants in `library/doll-heads.json`, part `doll_head`, slot `head`): one hollow one-sheet paper
+  shell (open under the collar), a recessed face socket with authored landmarks (`pc_head_socket`), a neck sleeve. Replaces the
+  generated heads in new recipes; the old ones are untouched. **Headwear** (`doll_hair`, `doll_hood`; `library/doll-headwear.json`)
+  is cut from the shell's own rings and hides its seams and open back; a bare shell (monk) is a clean back.
+- Recipes: `ronin-doll`, `assassin-doll`, `monk-doll` (and `*-face-*` test recipes on the generated heads).
+- Tools: `face_compare.py` + `tools/face_sheet.py` (board | alone | two heads), `face_proof.py` (wireframe + clay under side light),
+  `face_swap.py` (swap landmarks in mm), `head_views.py` (front/three-quarter/side/back, `--sweep` for yaw +-60, nods), `lineup.py --faces`.
+- Known limits: eyes/lids/lips are mostly printed (the relief is shallow), the doll hood reads as a helmet (no cowl drape), the
+  profile of a plate is thin.
+
+### Expression masks (29 Nov, Mark: "for special expressions, masks")
+`"expressions": ["calm","fierce","focused","pain","shock","atrest"]` in a recipe builds one plate per expression on the SAME
+mount (`library/face-expressions.json`: eyes open/shut/wide, brow tilt and raise, mouth curve/open, a little relief; drawn at build
+time from the face's own paint, nothing stored). A key's `"face": "fierce"` is a channel of the engine pose (`engine/figure.js`
+BASE_POSE `face`, carried forward, never interpolated, `validate.mjs` checks the name); the timeline already passes strings.
+Blender: `face_plate.set_face(ch, name, frame)` shows exactly one plate and keys the swap as a STEP; `visible_masks` proves it.
+Test: `node tools/face_test_frames.mjs` then `blender/character/face_bake_test.py` (3 s, head turned away, swaps at frames 24 and 36).
