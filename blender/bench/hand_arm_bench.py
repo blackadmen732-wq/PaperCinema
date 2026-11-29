@@ -67,6 +67,22 @@ def build_scene():
 
 
 # ---------------------------------------------------------------- metrics, read from whatever is in the scene now
+def bvh(ob, dg):
+    """BVH of an object's evaluated mesh in WORLD space (BVHTree.FromObject is object-local)."""
+    e = ob.evaluated_get(dg)
+    me = e.to_mesh()
+    vs = [ob.matrix_world @ v.co for v in me.vertices]
+    tr = [tuple(p.vertices) for p in me.polygons]
+    for p in me.polygons:
+        if len(p.vertices) > 3:
+            pass
+    me.calc_loop_triangles()
+    tr = [tuple(t.vertices) for t in me.loop_triangles]
+    t = BVHTree.FromPolygons(vs, tr)
+    e.to_mesh_clear()
+    return t
+
+
 class Meter:
     def __init__(self, ch, sword):
         self.ch, self.sw = ch, sword
@@ -130,12 +146,16 @@ class Meter:
         cuff past its lip (mm, along the forearm axis: positive = covered)."""
         dg = bpy.context.evaluated_depsgraph_get()
         cuff = self.objs['cuff']
-        cb = BVHTree.FromObject(cuff, dg)
+        cb = bvh(cuff, dg)
         pairs = 0
+        self.by_piece = {}
         for k, ob in self.objs.items():
             if k == 'palm' or k.startswith('finger') or k.startswith('thumb'):
-                pairs += len(cb.overlap(BVHTree.FromObject(ob, dg)))
-        pb = BVHTree.FromObject(self.objs['palm'], dg)
+                n_ = len(cb.overlap(bvh(ob, dg)))
+                pairs += n_
+                if n_:
+                    self.by_piece[k] = n_
+        pb = bvh(self.objs['palm'], dg)
         lip = [cuff.matrix_world @ v for v in self.local['cuff'][-10:]]
         gap = max(pb.find_nearest(v)[3] for v in lip) * 1000
         Tm = self.rig.J['rT'].matrix_world
@@ -151,7 +171,7 @@ class Meter:
             return None
         dg = bpy.context.evaluated_depsgraph_get()
         fa, sl = self.objs['forearm'], self.objs['sleeve']
-        bf, bs = BVHTree.FromObject(fa, dg), BVHTree.FromObject(sl, dg)
+        bf, bs = bvh(fa, dg), bvh(sl, dg)
         Tinv = self.rig.J['rT'].matrix_world.inverted()
         fe = fa.evaluated_get(dg)
         me = fe.to_mesh()
@@ -194,7 +214,7 @@ def solve():
     bpy.context.view_layer.update()
     rest_arm = {k: base[k] for k in ARMK}
     # the grip pose: IK to the handle, orientation weight high so the mount lands where the data says
-    p = dict(base)
+    p = dict(base, rsx=-0.6, rex=-0.9)               # a guard-ish start: the elbow bent, the hand in front
     solved, res = SD.ik_arm(rig, p, S0, H, side='r', wr=0.5, full=True)
     grip_arm = {k: solved[k] for k in ARMK}
     rig.pose(dict(base, **grip_arm))
@@ -208,7 +228,7 @@ def solve():
     over = {k: over.get(k, twist[k]) for k in ARMK}
     cut = dict(rsx=-0.75, rsy=0.0, rsz=0.18, rex=-0.30, rfy=0.0, rwx=0.55, rwz=-0.5)
     cut = {k: cut.get(k, over[k]) for k in ARMK}
-    follow = dict(cut, rsx=-0.35, rex=-0.2, rwx=0.8)
+    follow = dict(cut, rsx=-0.35, rex=-0.2, rwx=0.5, rwz=-0.35)
 
     def arm_at(f):
         if f <= 12:
@@ -307,7 +327,7 @@ def measure(sc, M, f):
     pairs, clear, cover = M.cuff_seat()
     sl = M.sleeve() if f % 3 == 1 else None
     hand = M.rig.J['rH'].matrix_world
-    return {'f': f, 'gap': gap, 'pen': pen, 'digits': per, 'cuff_pairs': pairs, 'lip_gap': clear, 'mount_cover': cover,
+    return {'f': f, 'gap': gap, 'pen': pen, 'digits': per, 'cuff_pairs': pairs, 'cuff_by': dict(M.by_piece), 'lip_gap': clear, 'mount_cover': cover,
             'sleeve': sl, 'sword': [round(x, 5) for x in M.sw.matrix_world.translation],
             'rel': [round(x, 5) for x in (hand.inverted() @ M.sw.matrix_world).translation]}
 
@@ -414,6 +434,16 @@ def main():
         'forearm_sleeve_lowest_overlap_below_elbow_m': round(max([s[1] for s in sl_far] or [0]), 3),
         'replay_backward_max_sword_diff_mm': round(max_sw, 4), 'replay_backward_max_gap_diff_mm': round(max_gap, 4),
     }
+    # the cuff at the ENGINE'S wrist limits (static: the arm at rest, the wrist swept): worst case, not a film pose
+    sweep = []
+    sc.frame_set(1)
+    for wx in (-1.0, -0.5, 0.0, 0.7, 1.4):
+        for wz in (-0.6, 0.0, 0.6):
+            rig.J['rH'].rotation_euler = (wx, -wz, 0.0)
+            bpy.context.view_layer.update()
+            pairs_, gap_, cov_ = M.cuff_seat()
+            sweep.append({'rwx': wx, 'rwz': wz, 'pairs': pairs_, 'cover_mm': round(cov_, 1), 'by': dict(M.by_piece)})
+    summary['cuff_at_wrist_limits'] = sweep
     json.dump({'summary': summary, 'frames': [fwd[f] for f in fr]}, open(os.path.join(OUT, 'metrics.json'), 'w'), indent=1)
     for k, v in summary.items():
         print('[bench] %s: %s' % (k, v))

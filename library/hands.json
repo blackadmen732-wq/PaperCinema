@@ -2,26 +2,26 @@
  "note": "ONE paper hand, varied by data. Local hand frame: l = toward the thumb, p = toward the palm side, d = distal (down the fingers); origin = the wrist joint (rig joint lH/rH). World = socket + (-side*p, -l, -d), side +1 left, -1 right. Rings are [d, half-width toward thumb, half-width toward little finger, half-thickness palm side, half-thickness back]. The first two rings are the WRIST MOUNT: identical for every variant so any hand (bare, glove, wrap, gauntlet) seats in the same cuff.",
  "mount": {
   "d": [
-   -0.034,
-   -0.01
+   -0.042,
+   -0.026
   ],
   "hw": 0.0245,
   "ht": 0.0165
  },
  "palm": [
   [
-   -0.034,
+   -0.042,
    0.0245,
    0.0245,
    0.0165,
    0.0165
   ],
   [
-   -0.01,
-   0.0255,
-   0.0255,
-   0.017,
-   0.017
+   -0.026,
+   0.025,
+   0.025,
+   0.0168,
+   0.0168
   ],
   [
    0.004,
@@ -31,11 +31,11 @@
    0.0175
   ],
   [
-   0.022,
-   0.037,
-   0.032,
-   0.019,
-   0.018
+   0.024,
+   0.034,
+   0.0305,
+   0.0185,
+   0.0175
   ],
   [
    0.05,
@@ -97,9 +97,9 @@
  },
  "thumb": {
   "base": [
-   0.03,
+   0.028,
    0.006,
-   0.014
+   0.022
   ],
   "dir_deg": 30,
   "lift": 0.22,
@@ -145,20 +145,20 @@
   "material": "washi_crimson",
   "rings": [
    [
-    -0.045,
+    -0.05,
     0.0575
    ],
    [
-    -0.018,
+    -0.022,
     0.0575
    ],
    [
-    0.002,
-    0.045
+    -0.008,
+    0.052
    ],
    [
-    0.024,
-    0.04
+    0.0,
+    0.05
    ]
   ],
   "wall": 0.004
@@ -203,9 +203,9 @@
     -0.3
    ],
    "thumb": [
-    3.5,
-    -0.0,
-    -0.3
+    4.8,
+    -0.3,
+    -0.2
    ],
    "palm": -0.9
   }
@@ -375,18 +375,18 @@
    ],
    "thumb": [
     [
-     -52.7,
-     70,
-     51.2
+     6.7,
+     11.6,
+     -25.6
     ],
     [
-     0.4,
-     43.8,
+     -20,
+     -10,
      -20
     ],
     [
      20,
-     -10,
+     80,
      -20
     ]
    ]

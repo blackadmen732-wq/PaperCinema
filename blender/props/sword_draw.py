@@ -216,6 +216,9 @@ def arm_keys(side='r'):
 
 ARM = arm_keys('r')
 LIMITS = {'rex': (-2.7, -0.05), 'lex': (-2.7, -0.05)}
+# engine/limits.js, for the full-frame solve (the paper hand): a wrist that bends 160 deg is not a grip
+ENGINE_LIMITS = {'sx': (-3.1, 0.9), 'sy': (-1.2, 1.2), 'sz': (-1.6, 1.6), 'ex': (-2.6, 0.0), 'fy': (-1.6, 1.6),
+                 'wx': (-1.0, 1.4), 'wz': (-0.6, 0.6)}
 
 
 def _euler(rx, ry, rz):
@@ -297,7 +300,7 @@ def _ik(rig, pose, target, H, iters, wr, lam, side, full=False):
         y = _solve6(A, e)
         for k, name in enumerate(keys):
             p[name] += sum(Jm[i][k] * y[i] for i in range(6))
-            lo, hi = LIMITS.get(name, (-3.1, 3.1))
+            lo, hi = (ENGINE_LIMITS[name[1:]] if full else LIMITS.get(name, (-3.1, 3.1)))
             p[name] = max(lo, min(hi, p[name]))
     return p
 
