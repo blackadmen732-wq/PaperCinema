@@ -1698,68 +1698,6 @@
  },
  "sounds": [],
  "titles": [],
- "clashes": [
-  {
-   "t": 4.523,
-   "until": 4.643,
-   "attacker": "target",
-   "defender": "hero",
-   "s": 0.777,
-   "note": "fight:bench clash kesa-giri / parry-left"
-  },
-  {
-   "t": 6.547,
-   "until": 6.667,
-   "attacker": "hero",
-   "defender": "target",
-   "s": 0.799,
-   "maxDeg": 60,
-   "note": "fight:bench clash kiri-oroshi / parry-high"
-  },
-  {
-   "t": 11.031,
-   "until": 11.151,
-   "attacker": "hero",
-   "defender": "target",
-   "s": 0.593,
-   "note": "fight:bench clash gyaku-kesa / parry-right"
-  },
-  {
-   "t": 13.005,
-   "until": 13.125,
-   "attacker": "target",
-   "defender": "hero",
-   "s": 0.304,
-   "maxDeg": 60,
-   "note": "fight:bench clash rising-cut / parry-low"
-  },
-  {
-   "t": 15.232,
-   "until": 16.782,
-   "attacker": "hero",
-   "defender": "target",
-   "s": 0.2,
-   "note": "fight:bench bind"
-  }
- ],
- "impacts": [
-  {
-   "t": 22.034,
-   "at": "target.chest",
-   "intensity": 1,
-   "ink": true,
-   "note": "fight:bench hit kesa-giri"
-  }
- ],
- "duels": [
-  {
-   "a": "hero",
-   "b": "target",
-   "from": 0.6,
-   "to": 23.917,
-   "note": "fight:bench duel"
-  }
- ],
  "camera": [
   {
    "rig": "compose",
@@ -2160,6 +2098,68 @@
     0.56
    ],
    "note": "fight:bench camera: the aftermath, wide"
+  }
+ ],
+ "clashes": [
+  {
+   "t": 4.523,
+   "until": 4.643,
+   "attacker": "target",
+   "defender": "hero",
+   "s": 0.777,
+   "note": "fight:bench clash kesa-giri / parry-left"
+  },
+  {
+   "t": 6.547,
+   "until": 6.667,
+   "attacker": "hero",
+   "defender": "target",
+   "s": 0.799,
+   "maxDeg": 60,
+   "note": "fight:bench clash kiri-oroshi / parry-high"
+  },
+  {
+   "t": 11.031,
+   "until": 11.151,
+   "attacker": "hero",
+   "defender": "target",
+   "s": 0.593,
+   "note": "fight:bench clash gyaku-kesa / parry-right"
+  },
+  {
+   "t": 13.005,
+   "until": 13.125,
+   "attacker": "target",
+   "defender": "hero",
+   "s": 0.304,
+   "maxDeg": 60,
+   "note": "fight:bench clash rising-cut / parry-low"
+  },
+  {
+   "t": 15.232,
+   "until": 16.782,
+   "attacker": "hero",
+   "defender": "target",
+   "s": 0.2,
+   "note": "fight:bench bind"
+  }
+ ],
+ "impacts": [
+  {
+   "t": 22.034,
+   "at": "target.chest",
+   "intensity": 1,
+   "ink": true,
+   "note": "fight:bench hit kesa-giri"
+  }
+ ],
+ "duels": [
+  {
+   "a": "hero",
+   "b": "target",
+   "from": 0.6,
+   "to": 23.917,
+   "note": "fight:bench duel"
   }
  ],
  "ramps": [

@@ -70,7 +70,9 @@ film = {
 json.dump(film, open(OUT, 'w'), indent=1)
 subprocess.run(['node', 'tools/fight.mjs', OUT], cwd=REPO, check=True)
 film = json.load(open(OUT))
-film['duration'] = round(film['fights'][0]['_end'] + 0.8, 2)
+# film time runs LONGER than the fight's own clock: the hit-stops and the two slow-motion ramps of the dash-through add
+# ~1.5 s, so end + 0.8 cut the loser's fall off (first render, 29 Nov): end + 3 holds him down for about a second
+film['duration'] = round(film['fights'][0]['_end'] + 3.0, 2)
 json.dump(film, open(OUT, 'w'), indent=1)
 print('-> %s: %.2f s, %d camera beats' % (OUT, film['duration'], len(film.get('camera', []))))
 

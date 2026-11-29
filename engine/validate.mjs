@@ -91,7 +91,7 @@ const PERFS0 = film.performances ?? {};
 (film.cameraMoves ?? []).forEach((m, i) => {
   const w = `cameraMoves[${i}]`;
   if (!CAM_MOVES.includes(m.move)) err(w, `move must be one of ${CAM_MOVES.join(', ')} (got ${JSON.stringify(m.move)})`);
-  if (m.t === undefined && m.act === undefined && m.at !== 'contact') err(w, 'needs a time: t (film), act (action) or at: "contact"');
+  if (m.t === undefined && m.act === undefined && m.tb === undefined && m.at !== 'contact') err(w, 'needs a time: t (film), act (action), tb (body: the keys\' clock) or at: "contact"');
   if (m.move === 'rack' && !PERFS0[m.to]) err(w, `rack "to" must name a performer (known: ${Object.keys(PERFS0).join(', ')})`);
   if (m.move === 'crash' && m.zoom !== undefined && (!isNum(m.zoom) || m.zoom < 1.05 || m.zoom > 4)) err(w, 'zoom = how many times closer (1.05–4)');
   if (m.move === 'whip' && film.cameraOpts?.solver !== 2) warn(w, 'a whip pan belongs on a hard cut ("cut": true needs cameraOpts.solver: 2)');

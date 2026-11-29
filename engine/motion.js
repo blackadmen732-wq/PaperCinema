@@ -530,7 +530,7 @@ const camPath = [];
 }
 const HITS_F = [...contactsF, ...IMPACTS_F];
 // event-driven camera moves (engine/camfx.js): crash zoom, whip pan, Dutch tilt, breathing, shake, rack focus
-const CAMFX = makeCameraMoves(film.cameraMoves, { filmOf: R.filmOf, contacts: contactsF,
+const CAMFX = makeCameraMoves(film.cameraMoves, { filmOf: R.filmOf, bodyFilm: (tb) => R.filmOf(C.filmT(tb)), contacts: contactsF,
   cuts: SOLVER2 ? BEATS.filter((b) => b.cut && b.t > 0).map((b) => b.t) : [] });
 let camFocus = null;                                       // { from, to, k } from a rack-focus move (exported per frame)
 function placeCamera(t) {
