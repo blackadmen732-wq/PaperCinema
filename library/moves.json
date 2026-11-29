@@ -1448,5 +1448,106 @@
    "fwd": 1.2,
    "settle": 0.5
   }
+ ],
+ "parry-left": [
+  {
+   "dt": 0,
+   "pose": "chudan"
+  },
+  {
+   "dt": 0.16,
+   "pose": "uke-left"
+  },
+  {
+   "dt": 0.5,
+   "pose": "uke-left"
+  },
+  {
+   "dt": 0.85,
+   "pose": "chudan"
+  }
+ ],
+ "parry-right": [
+  {
+   "dt": 0,
+   "pose": "chudan"
+  },
+  {
+   "dt": 0.16,
+   "pose": "uke-right"
+  },
+  {
+   "dt": 0.5,
+   "pose": "uke-right"
+  },
+  {
+   "dt": 0.85,
+   "pose": "chudan"
+  }
+ ],
+ "parry-low": [
+  {
+   "dt": 0,
+   "pose": "chudan"
+  },
+  {
+   "dt": 0.16,
+   "pose": "uke-low"
+  },
+  {
+   "dt": 0.5,
+   "pose": "uke-low"
+  },
+  {
+   "dt": 0.85,
+   "pose": "chudan"
+  }
+ ],
+ "gyaku-kesa": [
+  {
+   "dt": 0,
+   "pose": "chudan"
+  },
+  {
+   "dt": 0.2,
+   "pose": "gyaku-kesa-windup",
+   "fwd": -0.03,
+   "ease": "antic"
+  },
+  {
+   "dt": 0.27,
+   "pose": "gyaku-kesa-windup",
+   "fwd": 0.3,
+   "stance": 0.78,
+   "weight": 0.45,
+   "crouch": 0.15,
+   "ty": 0.2,
+   "ease": "in"
+  },
+  {
+   "dt": 0.335,
+   "pose": "gyaku-kesa-contact",
+   "fwd": 0.46,
+   "ease": "snap",
+   "drag": 0
+  },
+  {
+   "dt": 0.41,
+   "pose": "gyaku-kesa-finish",
+   "fwd": 0.5,
+   "settle": 1
+  },
+  {
+   "dt": 0.62,
+   "pose": "gyaku-kesa-finish",
+   "fwd": 0.5
+  },
+  {
+   "dt": 0.95,
+   "pose": "chudan",
+   "fwd": 0.5,
+   "ease": "out",
+   "settle": 0.5
+  }
  ]
 }

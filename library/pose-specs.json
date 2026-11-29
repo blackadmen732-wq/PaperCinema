@@ -1,0 +1,23 @@
+{
+ "_about": "Sword poses stated by what they must DO, solved by tools/pose_solve.mjs into library/poses.json (node tools/pose_solve.mjs --write). Fighter frame: x = his LEFT, y up, z forward, metres; guard = the tsuba, dir = where the blade points, edge = the way the cutting edge faces. The arms are short (0.59 m), so a two-hand block keeps both hands near the middle: the overhead block points the tip to the fighter's RIGHT, so the left hand can close on the handle (with the tip to the left the left hand would have to reach 0.73 m across the face).",
+ "uke-high": {
+  "base": "uke-high", "vary": ["rsx", "rsz", "rsy", "rex", "rfy", "rwx", "rwz"],
+  "guard": [-0.04, 1.8, 0.28], "dir": [-1, 0.1, 0.12], "edge": [0, 1, 0],
+  "note": "roof block against a vertical cut (shomen): the blade level over the head, tip to his right, edge up; the attacker's blade crosses it square"
+ },
+ "uke-left": {
+  "base": "uke-left", "vary": ["rsx", "rsz", "rsy", "rex", "rfy", "rwx", "rwz"],
+  "guard": [0.14, 1.2, 0.45], "dir": [0.12, 1, 0.12], "edge": [0.75, 0, 0.66],
+  "note": "the blade upright on his LEFT, edge out: against a cut to the left neck or flank (kesa, yoko, the rising cut's top) and to push a thrust aside"
+ },
+ "uke-right": {
+  "base": "uke-left", "vary": ["rsx", "rsz", "rsy", "rex", "rfy", "rwx", "rwz"], "keep": {"ty": -0.2, "cy": -0.1},
+  "guard": [-0.22, 1.2, 0.45], "dir": [-0.12, 1, 0.12], "edge": [-0.75, 0, 0.66],
+  "note": "the mirror: upright on his RIGHT, edge out, against a cut from the attacker's upper left (gyaku-kesa)"
+ },
+ "uke-low": {
+  "base": "uke-left", "vary": ["rsx", "rsz", "rsy", "rex", "rfy", "rwx", "rwz"], "keep": {"crouch": 0.16, "tx": 0.1},
+  "guard": [0.1, 1.0, 0.42], "dir": [0.25, -0.95, 0.2], "edge": [0.75, 0, 0.66],
+  "note": "tip down on his LEFT (gedan block): against a rising cut to the left hip and a low sweep"
+ }
+}
