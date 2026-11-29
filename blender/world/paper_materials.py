@@ -260,7 +260,7 @@ def washi_spec(key):
     return spec
 
 
-def PC_Washi_Master(key, name=None, *, scale=1.0, glow=None, color=None, suffix='', shimi=None, **over):
+def PC_Washi_Master(key, name=None, *, scale=1.0, glow=None, color=None, suffix='', shimi=None, stripes=None, **over):
     """The character factory's one paper material.
 
     key      a sheet in library/paper-materials/ (washi_natural, washi_bleached, card_indigo…)
@@ -275,7 +275,7 @@ def PC_Washi_Master(key, name=None, *, scale=1.0, glow=None, color=None, suffix=
     dens = float(spec.get('fibre_density', 1.0))
     # The name carries everything that changes the material, so one lookup by name is the whole cache: a
     # stale Python reference to a freed datablock can never come back out of here.
-    tag = (round(scale, 4), col, glow, shimi)
+    tag = (round(scale, 4), col, glow, shimi) + ((tuple(stripes[0]), stripes[1], stripes[2]),) if stripes else (round(scale, 4), col, glow, shimi)
     nm = name or ('PC_Washi_' + key + suffix + ('_%04x' % (abs(hash(tag)) % 0xffff) if tag != (1.0, tuple(spec['color']), None, None) else ''))
     have = bpy.data.materials.get(nm)
     if have is not None:
@@ -294,7 +294,7 @@ def PC_Washi_Master(key, name=None, *, scale=1.0, glow=None, color=None, suffix=
         facet_var=float(spec.get('facet_variation', 0.07)),
         fold_dark=float(spec.get('fold_darkening', 0.25)),
         edge_wear=float(spec.get('edge_wear', 0.15)),
-        glow=(tuple(glow[0]), float(glow[1]) * float(spec.get('inner_light', 1.0))) if glow else None,
+        stripes=stripes, glow=(tuple(glow[0]), float(glow[1]) * float(spec.get('inner_light', 1.0))) if glow else None,
         translucent_color=tuple(spec['translucent_color']) if spec.get('translucent_color') else None,
         seed=abs(hash(nm)) % 997 / 997.0, **kw)
     m['pc_washi'] = key

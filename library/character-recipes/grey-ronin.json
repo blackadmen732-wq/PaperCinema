@@ -1,0 +1,58 @@
+{
+  "id": "grey-ronin",
+  "name": "Grey ronin (retexture of the ronin parts)",
+  "extends": "ronin-reference.json",
+  "note": "The ronin with every sheet washed grey: colour overrides on the same parts, kasa kept, long mask.",
+  "swap": [
+    {
+      "part": "mask_long"
+    },
+    {
+      "part": "kimono_layered",
+      "color": {
+        "washi_natural": "#58585c"
+      }
+    },
+    {
+      "part": "sleeve_upper_folded",
+      "color": {
+        "washi_natural": "#58585c"
+      }
+    },
+    {
+      "part": "tamoto_wide",
+      "color": {
+        "washi_bleached": "#6f6f72"
+      }
+    },
+    {
+      "part": "hakama_pleated",
+      "color": {
+        "washi_natural": "#2c2c2f"
+      }
+    },
+    {
+      "part": "hakama_shin_pleated",
+      "color": {
+        "washi_natural": "#2c2c2f"
+      }
+    },
+    {
+      "part": "hakama_apron",
+      "color": {
+        "washi_natural": "#3a3a3d"
+      }
+    },
+    {
+      "part": "kasa_wide",
+      "params": {
+        "radius": 0.45,
+        "rise": 0.3,
+        "ribs": 24
+      },
+      "color": {
+        "washi_hat": "#6a6560"
+      }
+    }
+  ]
+}

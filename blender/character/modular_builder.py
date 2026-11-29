@@ -510,7 +510,11 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
             before = set(ctx.objects)
             P = dict(spec['defaults'])
             P.update(entry.get('params', {}))
-            spec['fn'](ctx, P, ctx.rnd)
+            ctx.part_over = {k_: entry[k_] for k_ in ('sheet', 'color', 'pattern') if k_ in entry}
+            try:
+                spec['fn'](ctx, P, ctx.rnd)
+            finally:
+                ctx.part_over = {}
             made = [o for o in ctx.objects if o not in before]
             bone = entry.get('bone') or spec['bone'] or S['bone']
             bones = [_mirror(b, ctx.side) for b in (entry.get('bones') or spec['bones'])] or [bone]

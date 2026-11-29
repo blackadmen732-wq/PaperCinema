@@ -1,0 +1,16 @@
+{
+  "id": "guard-b",
+  "name": "Guard B (same parts as guard A, umber and oxblood)",
+  "extends": "guard-a.json",
+  "note": "Exactly guard A's parts. Recipe-level `paper` maps indigo card to umber and charcoal card to oxblood; do_plates are re-sheeted per part (entry `sheet`) back to charcoal so the chest differs from the rest.",
+  "paper": {
+    "card_indigo": "card_umber",
+    "card_charcoal": "card_oxblood"
+  },
+  "swap": [
+    {
+      "part": "do_plates",
+      "sheet": "card_charcoal"
+    }
+  ]
+}
