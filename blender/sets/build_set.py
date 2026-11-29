@@ -14,6 +14,8 @@ Options:
                          :trellis = the rigged TRELLIS character (hero: ronin_base, others: samurai_front) instead of the box origami
                          :recipe=<id> = THE FILM CHARACTER (library/character-recipes/<id>.json, modular_builder), e.g. foe:hasso:recipe=kojiro
   --res WxH (540x960)    --samples N (set's render.samples or 32)    --quick (270x480, 12 samples)
+  --preset NAME           lighting preset from library/sets/presets.json instead of the set's own lighting
+  --wind-film F.json     take the wind block from a film (else the set's own "wind"); --no-wind skips it
   --seed N               override the set seed                       --exposure EV  override the grade
   --frame N              frame to render (particles and rain move)   --no-fog     skip fog pieces (fast look check)
   --no-post              skip the compositor (bloom, vignette)
@@ -43,6 +45,8 @@ for p in (HERE, os.path.join(HERE, '..', 'world'), os.path.join(HERE, '..', 'cha
 import kit  # noqa: E402
 import paper_craft  # noqa: E402
 import paper_materials as pm  # noqa: E402
+sys.path.insert(0, os.path.join(REPO, 'blender', 'world'))
+import wind as windmod  # noqa: E402
 
 ARGV = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 
@@ -557,6 +561,8 @@ def main():
     setup_render(scene, R, res, samples)
 
     Lg = S.get('lighting', {})
+    if arg('preset'):          # --preset dusk: the preset replaces the set's own sky/sun/exposure; fighter rig, pieces, lights stay
+        Lg = dict({k: v for k, v in Lg.items() if k in ('fighter', 'pieces', 'lights')}, preset=arg('preset'))
     pname = Lg.get('preset', 'night')
     Lg = merge(lookup_preset(pname), Lg)
     phc = ph_config(S, Lg.get('hdri_role', pname))
@@ -607,6 +613,11 @@ def main():
         tp = time.time()
         paper_craft.apply(scene, paper)
         print(f'  paper craft pass: {time.time() - tp:.1f}s')
+    W = S.get('wind')                                   # ONE WIND (docs/WIND.md): the set's default, or a film's with --wind-film
+    if arg('wind-film'):
+        W = json.load(open(arg('wind-film'))).get('wind', W)
+    if W and not flag('no-wind'):
+        print(f'  wind: {windmod.apply_pine_sway(scene, W)} pines sway')
     cam, anchors = make_cameras(scene, colls['CAMERAS'], S.get('cameras', {}), marks)
     fighter = merge(FIGHTER, Lg.get('fighter', {}))
     chars = arg('with-character')
