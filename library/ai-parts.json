@@ -3120,5 +3120,1069 @@
    "paper": "washi_natural",
    "strap": "card_umber"
   }
+ },
+ "armour_boot_L_t1": {
+  "label": "Armour boot: black lacquer, red cord ankle tie (board e: armour-boot) (L)",
+  "slot": "foot",
+  "socket": "ankle.L",
+  "bone": "lfoot",
+  "rigid": true,
+  "raw": "output/tripo/board3d/armour-boot.pbr.glb",
+  "prepared": "assets/models/ai/armour_boot_L_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views armour-boot (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/armour-boot.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "y": 0.28
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     0.1
+    ],
+    "y": [
+     "max",
+     0.075
+    ],
+    "z": [
+     "min",
+     0.0
+    ]
+   },
+   "why": "a boot 0.28 m long on the foot, heel at +0.075, sole on the floor, ankle cuff above the tie; mirrored for the right foot",
+   "mirror": false
+  },
+  "faces": 3000,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "gold",
+    "rgb": [
+     [
+      0.703,
+      0.513,
+      0.396
+     ]
+    ]
+   },
+   {
+    "name": "red",
+    "rgb": [
+     [
+      0.621,
+      0.224,
+      0.163
+     ],
+     [
+      0.381,
+      0.101,
+      0.077
+     ]
+    ]
+   },
+   {
+    "name": "lacquer",
+    "rgb": [
+     [
+      0.135,
+      0.1,
+      0.085
+     ],
+     [
+      0.334,
+      0.277,
+      0.26
+     ],
+     [
+      0.244,
+      0.202,
+      0.185
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "gold": "card_gold",
+   "red": "washi_crimson",
+   "lacquer": "card_charcoal"
+  }
+ },
+ "armour_boot_R_t1": {
+  "label": "Armour boot: black lacquer, red cord ankle tie (board e: armour-boot) (R)",
+  "slot": "foot",
+  "socket": "ankle.R",
+  "bone": "rfoot",
+  "rigid": true,
+  "raw": "output/tripo/board3d/armour-boot.pbr.glb",
+  "prepared": "assets/models/ai/armour_boot_R_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views armour-boot (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/armour-boot.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "y": 0.28
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     -0.1
+    ],
+    "y": [
+     "max",
+     0.075
+    ],
+    "z": [
+     "min",
+     0.0
+    ]
+   },
+   "why": "a boot 0.28 m long on the foot, heel at +0.075, sole on the floor, ankle cuff above the tie; mirrored for the right foot",
+   "mirror": true
+  },
+  "faces": 3000,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "gold",
+    "rgb": [
+     [
+      0.703,
+      0.513,
+      0.396
+     ]
+    ]
+   },
+   {
+    "name": "red",
+    "rgb": [
+     [
+      0.621,
+      0.224,
+      0.163
+     ],
+     [
+      0.381,
+      0.101,
+      0.077
+     ]
+    ]
+   },
+   {
+    "name": "lacquer",
+    "rgb": [
+     [
+      0.135,
+      0.1,
+      0.085
+     ],
+     [
+      0.334,
+      0.277,
+      0.26
+     ],
+     [
+      0.244,
+      0.202,
+      0.185
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "gold": "card_gold",
+   "red": "washi_crimson",
+   "lacquer": "card_charcoal"
+  }
+ },
+ "wrapped_leg_L_t1": {
+  "label": "Wrapped leg: cream paper bandage strips round the shin (board d: wrapped-leg) (L)",
+  "slot": "accessory",
+  "socket": "knee.L",
+  "bone": "lshin",
+  "rigid": true,
+  "raw": "output/tripo/board3d/wrapped-leg.pbr.glb",
+  "prepared": "assets/models/ai/wrapped_leg_L_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views wrapped-leg (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/wrapped-leg.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "z": 0.4
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     0.1
+    ],
+    "y": [
+     "mid",
+     0.0
+    ],
+    "z": [
+     "min",
+     0.12
+    ]
+   },
+   "why": "a shin wrap 0.40 m long from the ankle collar (0.12) toward the knee",
+   "mirror": false
+  },
+  "faces": 3000,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "paper",
+    "rgb": [
+     [
+      0.639,
+      0.476,
+      0.347
+     ],
+     [
+      0.693,
+      0.542,
+      0.422
+     ],
+     [
+      0.551,
+      0.387,
+      0.26
+     ],
+     [
+      0.727,
+      0.587,
+      0.477
+     ],
+     [
+      0.797,
+      0.659,
+      0.551
+     ],
+     [
+      0.764,
+      0.624,
+      0.519
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "paper": "washi_natural"
+  }
+ },
+ "wrapped_leg_R_t1": {
+  "label": "Wrapped leg: cream paper bandage strips round the shin (board d: wrapped-leg) (R)",
+  "slot": "accessory",
+  "socket": "knee.R",
+  "bone": "rshin",
+  "rigid": true,
+  "raw": "output/tripo/board3d/wrapped-leg.pbr.glb",
+  "prepared": "assets/models/ai/wrapped_leg_R_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views wrapped-leg (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/wrapped-leg.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "z": 0.4
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     -0.1
+    ],
+    "y": [
+     "mid",
+     0.0
+    ],
+    "z": [
+     "min",
+     0.12
+    ]
+   },
+   "why": "a shin wrap 0.40 m long from the ankle collar (0.12) toward the knee",
+   "mirror": true
+  },
+  "faces": 3000,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "paper",
+    "rgb": [
+     [
+      0.639,
+      0.476,
+      0.347
+     ],
+     [
+      0.693,
+      0.542,
+      0.422
+     ],
+     [
+      0.551,
+      0.387,
+      0.26
+     ],
+     [
+      0.727,
+      0.587,
+      0.477
+     ],
+     [
+      0.797,
+      0.659,
+      0.551
+     ],
+     [
+      0.764,
+      0.624,
+      0.519
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "paper": "washi_natural"
+  }
+ },
+ "shin_guard_L_t1": {
+  "label": "Shin guard: black lacquer slats with two red cord ties (board e: shin-guard) (L)",
+  "slot": "armor",
+  "socket": "knee.L",
+  "bone": "lshin",
+  "rigid": true,
+  "raw": "output/tripo/board3d/shin-guard.pbr.glb",
+  "prepared": "assets/models/ai/shin_guard_L_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views shin-guard (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/shin-guard.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "z": 0.36
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     0.1
+    ],
+    "y": [
+     "mid",
+     -0.025
+    ],
+    "z": [
+     "min",
+     0.13
+    ]
+   },
+   "why": "a greave 0.36 m on the shin (0.13-0.49), a hand in front of the leg axis so it shows over the armoured trouser",
+   "mirror": false
+  },
+  "faces": 2500,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "lacquer",
+    "rgb": [
+     [
+      0.234,
+      0.191,
+      0.171
+     ],
+     [
+      0.136,
+      0.037,
+      0.027
+     ],
+     [
+      0.34,
+      0.264,
+      0.232
+     ],
+     [
+      0.167,
+      0.134,
+      0.117
+     ]
+    ]
+   },
+   {
+    "name": "red",
+    "rgb": [
+     [
+      0.471,
+      0.089,
+      0.062
+     ],
+     [
+      0.669,
+      0.245,
+      0.166
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "lacquer": "card_charcoal",
+   "red": "washi_crimson"
+  },
+  "min_island_frac": 0.3
+ },
+ "shin_guard_R_t1": {
+  "label": "Shin guard: black lacquer slats with two red cord ties (board e: shin-guard) (R)",
+  "slot": "armor",
+  "socket": "knee.R",
+  "bone": "rshin",
+  "rigid": true,
+  "raw": "output/tripo/board3d/shin-guard.pbr.glb",
+  "prepared": "assets/models/ai/shin_guard_R_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views shin-guard (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/shin-guard.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "z": 0.36
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     -0.1
+    ],
+    "y": [
+     "mid",
+     -0.025
+    ],
+    "z": [
+     "min",
+     0.13
+    ]
+   },
+   "why": "a greave 0.36 m on the shin (0.13-0.49), a hand in front of the leg axis so it shows over the armoured trouser",
+   "mirror": true
+  },
+  "faces": 2500,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "lacquer",
+    "rgb": [
+     [
+      0.234,
+      0.191,
+      0.171
+     ],
+     [
+      0.136,
+      0.037,
+      0.027
+     ],
+     [
+      0.34,
+      0.264,
+      0.232
+     ],
+     [
+      0.167,
+      0.134,
+      0.117
+     ]
+    ]
+   },
+   {
+    "name": "red",
+    "rgb": [
+     [
+      0.471,
+      0.089,
+      0.062
+     ],
+     [
+      0.669,
+      0.245,
+      0.166
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "lacquer": "card_charcoal",
+   "red": "washi_crimson"
+  },
+  "min_island_frac": 0.3
+ },
+ "red_bracer_L_t1": {
+  "label": "Bracer: black lacquer forearm guard with red cord knots (board b: red-cord-bracer) (L)",
+  "slot": "accessory",
+  "socket": "elbow.L",
+  "bone": "lT",
+  "rigid": true,
+  "raw": "output/tripo/board3d/red-cord-bracer.pbr.glb",
+  "prepared": "assets/models/ai/red_bracer_L_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views red-cord-bracer (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/red-cord-bracer.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "z": 0.28
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     0.23
+    ],
+    "y": [
+     "mid",
+     0.0
+    ],
+    "z": [
+     "min",
+     0.8
+    ]
+   },
+   "why": "a bracer 0.28 m, wrist to mid-forearm (0.80-1.08), wider than the sleeve cuff so it shows",
+   "mirror": false
+  },
+  "faces": 2500,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "lacquer",
+    "rgb": [
+     [
+      0.163,
+      0.073,
+      0.061
+     ],
+     [
+      0.704,
+      0.572,
+      0.465
+     ],
+     [
+      0.279,
+      0.242,
+      0.23
+     ],
+     [
+      0.377,
+      0.313,
+      0.288
+     ],
+     [
+      0.209,
+      0.181,
+      0.165
+     ]
+    ]
+   },
+   {
+    "name": "red",
+    "rgb": [
+     [
+      0.592,
+      0.169,
+      0.112
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "lacquer": "card_charcoal",
+   "red": "washi_crimson"
+  }
+ },
+ "red_bracer_R_t1": {
+  "label": "Bracer: black lacquer forearm guard with red cord knots (board b: red-cord-bracer) (R)",
+  "slot": "accessory",
+  "socket": "elbow.R",
+  "bone": "rT",
+  "rigid": true,
+  "raw": "output/tripo/board3d/red-cord-bracer.pbr.glb",
+  "prepared": "assets/models/ai/red_bracer_R_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views red-cord-bracer (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/red-cord-bracer.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "z": 0.28
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     -0.23
+    ],
+    "y": [
+     "mid",
+     0.0
+    ],
+    "z": [
+     "min",
+     0.8
+    ]
+   },
+   "why": "a bracer 0.28 m, wrist to mid-forearm (0.80-1.08), wider than the sleeve cuff so it shows",
+   "mirror": true
+  },
+  "faces": 2500,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "lacquer",
+    "rgb": [
+     [
+      0.163,
+      0.073,
+      0.061
+     ],
+     [
+      0.704,
+      0.572,
+      0.465
+     ],
+     [
+      0.279,
+      0.242,
+      0.23
+     ],
+     [
+      0.377,
+      0.313,
+      0.288
+     ],
+     [
+      0.209,
+      0.181,
+      0.165
+     ]
+    ]
+   },
+   {
+    "name": "red",
+    "rgb": [
+     [
+      0.592,
+      0.169,
+      0.112
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "lacquer": "card_charcoal",
+   "red": "washi_crimson"
+  }
+ },
+ "horned_sode_L_t1": {
+  "label": "Horned sode: lacquer shoulder lames, red lacing, gold horn (board c: horned-sode) (L)",
+  "slot": "armor",
+  "socket": "shoulder.L",
+  "bone": "lS",
+  "rigid": true,
+  "raw": "output/tripo/board3d/horned-sode.pbr.glb",
+  "prepared": "assets/models/ai/horned_sode_L_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views horned-sode (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/horned-sode.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "z": 0.27
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     0.275
+    ],
+    "y": [
+     "mid",
+     0.0
+    ],
+    "z": [
+     "max",
+     1.47
+    ]
+   },
+   "why": "a sode 0.27 m with its horn, over the shoulder (1.39), a hand outside the arm axis",
+   "mirror": false
+  },
+  "faces": 3500,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "gold",
+    "rgb": [
+     [
+      0.619,
+      0.433,
+      0.328
+     ]
+    ]
+   },
+   {
+    "name": "red",
+    "rgb": [
+     [
+      0.594,
+      0.268,
+      0.176
+     ],
+     [
+      0.423,
+      0.205,
+      0.146
+     ]
+    ]
+   },
+   {
+    "name": "lacquer",
+    "rgb": [
+     [
+      0.165,
+      0.141,
+      0.123
+     ],
+     [
+      0.361,
+      0.311,
+      0.292
+     ],
+     [
+      0.24,
+      0.203,
+      0.184
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "gold": "card_gold",
+   "red": "washi_crimson",
+   "lacquer": "card_charcoal"
+  }
+ },
+ "horned_sode_R_t1": {
+  "label": "Horned sode: lacquer shoulder lames, red lacing, gold horn (board c: horned-sode) (R)",
+  "slot": "armor",
+  "socket": "shoulder.R",
+  "bone": "rS",
+  "rigid": true,
+  "raw": "output/tripo/board3d/horned-sode.pbr.glb",
+  "prepared": "assets/models/ai/horned_sode_R_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views horned-sode (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/horned-sode.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "z": 0.27
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     -0.275
+    ],
+    "y": [
+     "mid",
+     0.0
+    ],
+    "z": [
+     "max",
+     1.47
+    ]
+   },
+   "why": "a sode 0.27 m with its horn, over the shoulder (1.39), a hand outside the arm axis",
+   "mirror": true
+  },
+  "faces": 3500,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "gold",
+    "rgb": [
+     [
+      0.619,
+      0.433,
+      0.328
+     ]
+    ]
+   },
+   {
+    "name": "red",
+    "rgb": [
+     [
+      0.594,
+      0.268,
+      0.176
+     ],
+     [
+      0.423,
+      0.205,
+      0.146
+     ]
+    ]
+   },
+   {
+    "name": "lacquer",
+    "rgb": [
+     [
+      0.165,
+      0.141,
+      0.123
+     ],
+     [
+      0.361,
+      0.311,
+      0.292
+     ],
+     [
+      0.24,
+      0.203,
+      0.184
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "gold": "card_gold",
+   "red": "washi_crimson",
+   "lacquer": "card_charcoal"
+  }
+ },
+ "oni_menpo_t1": {
+  "label": "Oni menpo: black lacquer half-mask with bared teeth and horns (board c: oni-menpo)",
+  "slot": "accessory",
+  "socket": "face",
+  "bone": "head",
+  "rigid": true,
+  "raw": "output/tripo/board3d/oni-menpo.pbr.glb",
+  "prepared": "assets/models/ai/oni_menpo_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views oni-menpo (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/oni-menpo.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "x": 0.18
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     0.0
+    ],
+    "y": [
+     "max",
+     -0.06
+    ],
+    "z": [
+     "min",
+     1.49
+    ]
+   },
+   "why": "0.18 m horn to horn over the 0.15 m face (a smaller mask than the board: its horns would stand 0.23 m tall), chin at 1.49 m, shell back at y -0.06"
+  },
+  "faces": 3500,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "lacquer",
+    "rgb": [
+     [
+      0.715,
+      0.568,
+      0.467
+     ],
+     [
+      0.496,
+      0.384,
+      0.325
+     ],
+     [
+      0.133,
+      0.111,
+      0.096
+     ],
+     [
+      0.341,
+      0.276,
+      0.25
+     ],
+     [
+      0.249,
+      0.209,
+      0.194
+     ],
+     [
+      0.182,
+      0.159,
+      0.148
+     ]
+    ]
+   },
+   {
+    "name": "paper",
+    "rgb": [
+     [
+      0.8,
+      0.74,
+      0.6
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "lacquer": "card_charcoal",
+   "paper": "washi_bleached"
+  }
+ },
+ "red_obi_t1": {
+  "label": "Red obi: crimson folded sash with a bow and long tails (board d: red-obi)",
+  "slot": "obi",
+  "socket": "obi",
+  "bone": "torso",
+  "rigid": true,
+  "raw": "output/tripo/board3d/red-obi.pbr.glb",
+  "prepared": "assets/models/ai/red_obi_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views red-obi (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/red-obi.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "x": 0.48
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     0.0
+    ],
+    "y": [
+     "mid",
+     -0.05
+    ],
+    "z": [
+     "max",
+     1.03
+    ]
+   },
+   "why": "sash 0.34 m round the waist, band top at 1.00 m; tails cut so they end ~0.65 m (thigh)"
+  },
+  "faces": 3000,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "red",
+    "rgb": [
+     [
+      0.328,
+      0.046,
+      0.037
+     ],
+     [
+      0.69,
+      0.271,
+      0.233
+     ],
+     [
+      0.544,
+      0.157,
+      0.134
+     ],
+     [
+      0.452,
+      0.084,
+      0.073
+     ],
+     [
+      0.615,
+      0.186,
+      0.156
+     ]
+    ]
+   },
+   {
+    "name": "lacquer",
+    "rgb": [
+     [
+      0.188,
+      0.028,
+      0.018
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "red": "washi_crimson",
+   "lacquer": "card_charcoal"
+  },
+  "skin": null,
+  "cut": 0.55,
+  "layer": 75
  }
 }

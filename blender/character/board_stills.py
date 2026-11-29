@@ -58,7 +58,9 @@ def main():
     lo, hi = box(mine)
     c, ext = (lo + hi) / 2, max(hi.x - lo.x, hi.z - lo.z)
     lens, pad = 70, float(arg('pad', 1.7))
-    d = pad * ext * lens / 36.0
+    pad_on = float(arg('pad_on', 1.15))
+    d_alone = pad * ext * lens / 36.0
+    d_on = pad_on * max(ext, 0.30) * lens / 36.0
     json.dump({'parts': ids, 'min': list(lo), 'max': list(hi), 'size_m': list(hi - lo)},
               open(os.path.join(outd, name + '.json'), 'w'), indent=1)
     print('[stills] %s box %.3f x %.3f x %.3f m, z %.3f..%.3f' % (name, *(hi - lo), lo.z, hi.z))
@@ -66,6 +68,7 @@ def main():
     for mode in ('alone', 'on'):
         for o in meshes:
             o.hide_render = (o not in mine) if mode == 'alone' else allv[o]
+        d = d_alone if mode == 'alone' else d_on
         for shot, ang in (('front', 0), ('q', 35)):
             a = math.radians(ang)
             MB.camera(sc, (c.x - math.sin(a) * d, c.y - math.cos(a) * d, c.z + 0.04 * ext), (c.x, c.y, c.z), lens)

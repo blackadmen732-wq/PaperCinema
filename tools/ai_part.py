@@ -231,8 +231,11 @@ if len(islands) > 1:
         bmesh.ops.delete(bm, geom=crumbs, context='FACES')
     REP['islands'] = {'found': len(islands), 'crumb_faces_removed': len(crumbs)}
 open_edges = [e for e in bm.edges if len(e.link_faces) == 1]
-capped = bmesh.ops.holes_fill(bm, edges=open_edges, sides=0)['faces']
-bmesh.ops.triangulate(bm, faces=capped)
+if E.get('no_cap'):                  # a sleeve, a greave, a mask: open shells stay open (a cap would be a lid on a tube)
+    capped = []
+else:
+    capped = bmesh.ops.holes_fill(bm, edges=open_edges, sides=0)['faces']
+    bmesh.ops.triangulate(bm, faces=capped)
 bm.to_mesh(hi.data)
 bm.free()
 REP['cut_z_model'] = zc

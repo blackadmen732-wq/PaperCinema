@@ -1,0 +1,53 @@
+{
+ "id": "red_bracer_R_t1",
+ "raw": "output/tripo/board3d/red-cord-bracer.pbr.glb",
+ "faces_raw": 958608,
+ "cut_inputs": [
+  "Metallic"
+ ],
+ "facing": {
+  "from": "manifest",
+  "deg": 0.0
+ },
+ "welded_verts": 11840,
+ "open_edges_after_weld": 0,
+ "cut_z_model": null,
+ "faces_cut": 958608,
+ "fit": {
+  "mode": "box",
+  "scale": 0.2805563730650095,
+  "size_m": [
+   0.1256,
+   0.1367,
+   0.28
+  ],
+  "eyes": null
+ },
+ "facets_turned_to_surface": 4,
+ "faces_part": 2500,
+ "bake_s": 3.8,
+ "bake_missed_pct": 18.28,
+ "bake_black_pct": 0.31,
+ "source_black_pct": 0.1,
+ "despeckled_faces": 67,
+ "classes_pct": {
+  "lacquer": 73.9,
+  "red": 26.1
+ },
+ "hair_faces_pct": 0.0,
+ "ink_pct": 72.16,
+ "glow_pct": 0.0,
+ "bbox": {
+  "min": [
+   -0.2928655445575714,
+   -0.06850848346948624,
+   0.7998928427696228
+  ],
+  "max": [
+   -0.16715556383132935,
+   0.0684700757265091,
+   1.080040693283081
+  ]
+ },
+ "total_s": 22.4
+}
