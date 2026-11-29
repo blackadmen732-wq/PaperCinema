@@ -357,11 +357,30 @@ function fightCamera(film, F, plan, ids, note) {
   // the over-the-shoulder offset (basis "target", az near 0 = from the target's side) that stays on our side of the line
   const ots = (row, who, mag) => Math.sign(wrap(lineAz(row) - towards(row, who)) || 1) * mag;
   const W = { rig: 'compose', fov: 34, feel: 'dolly', guard: false };
+  // a vertical frame is narrow: a side-on two-shot of fighters 2-3 m apart cannot hold both (measured 29 Nov: 17 of 18
+  // shots of the first draft lost a fighter). Turn the camera off the side-on position, towards the line between them,
+  // until the two fit across the frame: the apparent gap is gap * sin(theta); theta = 90 is side-on.
+  const aspect = (film.width ?? 1080) / (film.height ?? 1920);
+  const wideTurn = (row, size, mag = 1, fit = F.fit ?? 0.95) => {
+    const a = row.at.a, b = row.at.b, g = Math.max(row.gap ?? 0, Math.hypot(b[0] - a[0], b[1] - a[1]));
+    const frameW = (1.8 / size) * aspect;                      // metres across the frame at the fighters
+    const th = Math.asin(Math.min(1, fit * frameW / Math.max(g, 0.5))) * deg;
+    return th >= 90 ? 0 : mag * (90 - Math.max(25, th));
+  };
   const both = [ids.a, ids.b];
   const beats = [], ramps = [];
   let faceoffs = 0;
-  const push = (b) => { if (!beats.length || b.tb > beats[beats.length - 1].tb + 0.05) beats.push(b); };
+  let curRow = null;
+  const push = (b) => {
+    if (b.subjects?.length === 2 && !b.basis) {               // a two-shot: turn it so both fit the narrow frame
+      const sz = Math.min(...['size', 'size0', 'size1'].map((k) => b[k]).filter((v) => v));
+      const d = wideTurn(curRow, sz, F.cameraSide ?? 1, b.fit);
+      delete b.fit;
+      for (const k of ['az', 'az0', 'az1']) if (b[k] !== undefined) b[k] = r3(b[k] + d);
+    }
+    if (!beats.length || b.tb > beats[beats.length - 1].tb + 0.05) beats.push(b); };
   for (const r of plan) {
+    curRow = r;
     const L = lineAz(r);
     if (r.do === 'face-off' || r.do === 'reset') {
       const later = faceoffs++ > 0;
@@ -373,7 +392,7 @@ function fightCamera(film, F, plan, ids, note) {
         push({ ...W, tb: r3(r.t + 0.05), cut: true, subjects: [ids[X]], basis: 'target', target: ids[Y], az: r3(ots(r, X, 14)), elev: 1,
           aim: 'head', size: 2.2, screen: [0.5, 0.5], fov: 30, feel: 'locked', note: note('camera: the attacker\'s eyes before the last cut') });
         push({ ...W, tb: r3(r.contact - 0.35), cut: true, subjects: [ids[X], ids[Y]], az0: r3(L + 18), az1: r3(L + 8), elev: -9,
-          size0: 0.46, size1: 0.56, screen: [0.5, 0.58], note: note('camera: the last cut, low and wide, slow motion on the contact') });
+          size0: 0.46, size1: 0.56, screen: [0.5, 0.58], fit: 1.6, note: note('camera: the last cut, low and wide, slow motion on the contact') });
         ramps.push({ tb: r3(r.contact - 0.06), rate: 0.25, in: 0.04, hold: 0.7, out: 0.25, note: note('the last cut') });
         push({ ...W, tb: r3(r.contact + 0.9), cut: true, subjects: [ids[X], ids[Y]], az0: r3(L - 24), az1: r3(L - 32), elev: 7,
           size0: 0.36, size1: 0.44, screen: [0.5, 0.56], feel: 'crane', note: note('camera: the aftermath, wide') });
@@ -384,7 +403,7 @@ function fightCamera(film, F, plan, ids, note) {
           size: 0.56, screen: [0.5, 0.56], feel: 'handheld', note: note(`camera: the ${r.result}, side-on`) });
       }
     } else if (r.do === 'bind') {
-      push({ ...W, tb: r3(r.t + 0.15), cut: true, subjects: both, az: r3(L), elev: -8, size0: 0.5, size1: 0.72, screen: [0.5, 0.6],
+      push({ ...W, tb: r3(r.t + 0.15), cut: true, subjects: both, az: r3(L + 28), elev: -8, size0: 0.5, size1: 0.72, screen: [0.5, 0.6], fit: 1.5,
         note: note('camera: the bind, low, pushing in') });
     } else if (r.do === 'pause' && (r.end - r.t) >= 0.6) {
       const prev = plan[r.i - 1], X = prev?.by === ids.b ? 'b' : 'a', Y = X === 'a' ? 'b' : 'a';
@@ -395,6 +414,7 @@ function fightCamera(film, F, plan, ids, note) {
   // replace what an earlier compile of this fight wrote; keep the film's own beats outside the fight
   const mine = (n) => typeof n === 'string' && n.startsWith(TAG + (F.id ?? 'fight') + ' ');
   const keep = (film.camera ?? []).filter((b) => !mine(b.note) && ((b.tb ?? b.act ?? b.t) < F.t - 1e-6 || (b.tb ?? b.act ?? b.t) > F._end + 1e-6));
+  if (!keep.length && beats.length) beats[0] = { ...beats[0], tb: 0 };   // nothing before the fight: its first shot opens the film
   film.camera = [...keep, ...beats].sort((u, v) => (u.tb ?? u.act ?? u.t) - (v.tb ?? v.act ?? v.t));
   if (!film.camera.length || (film.camera[0].tb ?? film.camera[0].act ?? film.camera[0].t) > 0) film.camera[0] = { ...film.camera[0], cut: false };
   film.ramps = [...(film.ramps ?? []).filter((x) => !mine(x.note)), ...ramps].sort((u, v) => (u.tb ?? u.t) - (v.tb ?? v.t));
