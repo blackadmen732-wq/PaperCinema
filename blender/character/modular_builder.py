@@ -318,7 +318,8 @@ class Rig:
             sh = math.atan2(hz_ + dz - kz, -(hy_ + dy - ky))
             J[s + 'thigh'].location = T(hx, hy_, hz_)
             self.rot(s + 'thigh', -th, 0, roll)            # Euler XYZ here = figure.js's ZXY (bend, then roll)
-            J[s + 'thigh'].scale = (1.0,) * 3 if d < 1e-6 else (max(1.0, true_d / d),) * 3
+            planted = (feet.get('rc' if front else 'lc') == 1) if feet else True   # figure.js: only a planted foot stretches
+            J[s + 'thigh'].scale = (1.0,) * 3 if (d < 1e-6 or not planted) else (max(1.0, true_d / d),) * 3
             self.rot(s + 'shin', -(sh - th), 0, 0)
             twist = 0.0                                    # the planted foot's own direction (figure.js: yr / yl)
             if feet and feet.get('y' + ('r' if front else 'l')) is not None:
@@ -327,7 +328,8 @@ class Rig:
                 twist = max(-tw, min(tw, math.atan2(math.sin(d_), math.cos(d_))))
             self.rot(s + 'foot', sh + ank - pitch + (heel - q0 if heel > 0 else 0.0), twist, 0)
             # the toe stays flat while the heel is up (the reach rule's heel, or a foot plan pivoting on the ball)
-            ball_up = max(0.0, -pitch) if (feet and feet.get('ball')) else 0.0
+            ball_on = bool(feet) and bool(feet.get('br' if front else 'bl', feet.get('ball')))   # per foot: planted
+            ball_up = max(0.0, -pitch) if ball_on else 0.0
             self.rot(s + 'toe', -(heel + ball_up) - (p.get('rtx', 0.0) if front else p.get('ltx', 0.0)), 0, 0)
 
     def ground_feet(self, ground=0.0, rest=LEG['footY'], tol=0.004, base=0.0):

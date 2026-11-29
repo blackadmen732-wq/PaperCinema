@@ -58,15 +58,16 @@ export const FOOTLOCK = {
   walkBlend: 0.2,    // the walking amount fades over this long (s)
   swingK: 0.55,      // walking swing time = swingK / speed (s), clamped to [swing, swingMax]: 0.44 s at 1.25 m/s (the
                      //   toe still brushes the ground for a moment after it and the heel touches just before the strike)
-  swingMax: 0.5,
+  swingMax: 0.48,
   reachWalk: [0.18, 0.15, 0.28, 0.44],   // walking reach (half a stride) = a + b * speed, clamped to [lo, hi] (m)
   walkLift: 0.03,    // the hips ride this much higher while walking (m): the rig stands with its knees bent 34 deg
   walkSoft: 0.98,    // ... and the leg solve is firmer (figure.js soft IK from 0.94 of the reach): a stance knee near 15 deg
   heelStrike: 0.26,  // the toe is up this much as the heel lands (rad, 15 deg) ...
   loading: 0.1,      // ... and the sole slaps flat over this long (s)
-  toeOff: 0.5,       // the heel is up this much as the toe leaves (rad, 29 deg; a rigid sandal pivots on its toe) ...
+  toeOff: 0.7,       // the heel is up this much as the toe leaves (rad, 40 deg, about the ball: the toes stay flat) ...
   heelOff: 0.4,      // ... rising over this share of the stance (at most 0.3 s)
-  swingRise: 0.03,   // walking swing: the ankle rises this much above its toe-off height early in the swing (m) ...
+  swingRise: 0.09,   // walking swing: the ankle rises this much above its toe-off height early in the swing (m) (0.09 with the
+                     //   toe joint, 29 Nov: the toe-off ankle is lower about the ball; at 0.03 the swing knee only reached 42 deg)
   swingMid: 0.012,   // ... and passes this much above its heel-strike height at mid-swing (the toe ~3 cm up)
   hipSway: 0.022,    // the body over the standing foot (m either side)
   hipYaw: 0.06,      // the waist turns with the forward leg (rad either side) ...
@@ -113,7 +114,11 @@ export const FOOTLOCK = {
 
 // the sandal under the ankle (engine/figure.js: the zori runs from 6.5 cm behind the ankle to 18.5 cm in front of it,
 // its underside 5.1 cm below): the points a walking foot pivots on, as [forward, up] from the ankle
-const HEEL = [-0.065, -0.051], TOE = [0.185, -0.051];
+// 29 Nov: the skeleton has a toe joint at the ball now (figure.js LEG.toeZ, the toes stay flat while the heel rises)
+// and the ankle sits 2 cm over the ground (LEG.footY 0.02), so the sole is 3.1 cm under the ankle, not 5.1: the old
+// pivots sat 2 cm underground and the toe-off turned the whole sandal about its tip
+const SOLE = -(LEG.footY + 0.011);
+const HEEL = [-0.065, SOLE], BALL = [LEG.toeZ, SOLE];
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const ss = (u) => u * u * (3 - 2 * u);
@@ -123,7 +128,7 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));   // an angle into (-p
  *  the foot facing `ry`. */
 function pivotAnkle(a, ry, th, pv) {
   if (!th || !pv) return [a[0], a[1], a[2]];
-  const [pz, py] = pv < 0 ? HEEL : TOE, c = Math.cos(th), s = Math.sin(th);
+  const [pz, py] = pv < 0 ? HEEL : BALL, c = Math.cos(th), s = Math.sin(th);
   const oz = pz + (-pz * c + py * s), oy = py + (-pz * s - py * c);    // ankle - pivot, turned, plus the pivot
   return [a[0] + Math.sin(ry) * oz, a[1] + oy, a[2] + Math.cos(ry) * oz];
 }
@@ -633,6 +638,8 @@ export function lockFeet(motion, dur, opts = {}, gait = null) {
     p._feet = { r: lerp3(fR, i, j, u), l: lerp3(fL, i, j, u), rc: fR[u < 0.5 ? i : j][3], lc: fL[u < 0.5 ? i : j][3],
       pr: L(PR.pit), pl: L(PL.pit), soft: 0.94 + (O.walkSoft - 0.94) * w,
       yr: PR.yaw[i] + wrap(PR.yaw[j] - PR.yaw[i]) * u, yl: PL.yaw[i] + wrap(PL.yaw[j] - PL.yaw[i]) * u, twist: O.footTwist };
+    p._feet.br = p._feet.rc === 1;                     // a planted foot turns its heel up about the ball (toes flat)
+    p._feet.bl = p._feet.lc === 1;
     p.crouch += L(sC) - O.walkLift * w;
     p.rx += L(sRx);
     p.rz += L(sRz);

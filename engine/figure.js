@@ -919,7 +919,10 @@ export function solveLegs(f, p) {
     // short by up to 1.5 cm near full stretch and starts wandering, which measured WORSE than the
     // chatter it was meant to cure. Shin is a child of thigh, so scaling the thigh scales the
     // whole limb; at most about 1.5% on this figure, which is invisible and keeps the foot honest.
-    const stretch = trueD > 1e-6 && d > 1e-6 ? Math.max(1, trueD / d) : 1;
+    // only a PLANTED foot must land exactly where asked (a foot plan's swinging foot may fall a centimetre short: no
+    // one sees it, but a stretched swinging leg did show, 2.4% at heel strike, 29 Nov)
+    const planted = p._feet ? (front ? p._feet.rc : p._feet.lc) === 1 : true;
+    const stretch = planted && trueD > 1e-6 && d > 1e-6 ? Math.max(1, trueD / d) : 1;
     leg.thigh.scale.setScalar(stretch);
     // flat on the ground (+ ankle), minus the walking roll from engine/footlock.js (+ toe up: heel strike / toe-off),
     // plus the heel the reach rule raised (the foot turns toe-down about its toe joint)
@@ -927,7 +930,8 @@ export function solveLegs(f, p) {
     leg.foot.rotation.x = shinAng + ank - pitch + (heel > 0 ? heel - q0 : 0);
     // THE TOE stays flat on the ground while the heel is up: the reach rule's heel, or a foot plan that turns the heel
     // about the ball (`_feet.ball`; a plan that pivots on the toe TIP keeps the sandal rigid, as before), + rtx / ltx
-    const ballUp = p._feet?.ball ? Math.max(0, -pitch) : 0;
+    const ballOn = p._feet ? ((front ? p._feet.br : p._feet.bl) ?? p._feet.ball) : false;   // per foot: while planted
+    const ballUp = ballOn ? Math.max(0, -pitch) : 0;
     if (leg.toe) leg.toe.rotation.x = -(heel + ballUp) - (front ? (p.rtx ?? 0) : (p.ltx ?? 0));
     // a planted foot keeps its own direction on the ground (engine/footlock.js `yr`/`yl`): the body twists over it, at
     // most `twist` either way (the foot's y turn comes after the levelling x turn: about the vertical)
