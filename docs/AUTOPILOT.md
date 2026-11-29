@@ -53,6 +53,31 @@ a full village... make it fight good, a system for groundbreaking sound and cool
 | 21 | **Fights as data** (Mark, 28-29 Nov: "different movements, fights, fight scenes, how long it lasts, different sections") | a duel written as phrases compiles into keys for both fighters; every planned clash detected by the engine within 2 frames; foot slide 0, 0 hops; rendered with the real bodies and watched | **engine done (29 Nov 02:20, 187faed, docs/FIGHT.md)**: engine/fight.js + tools/fight.mjs, measured reach and sweeps (tools/fight_reach.mjs), blocks solved by goal (tools/pose_solve.mjs: the old high block pointed backward). film/fight-bench.json (24 s, 11 phrases): validator clean, slide 0.00 m, 0 hops, `--verify` PASS (7/7 within 2 frames). Next: the Blender render watched frame by frame, then kicks, disarms, falls, a camera director reading the plan |
 | 19 | **Supabase asset vault** (Mark, 28 Nov): the paid originals (399 MB) + parts catalogue table | `tools/asset_vault.py upload` done, catalogue filled | blocked on Mark: a project for PaperCinema + its storage key (secure form), or the connector in a new session |
 
+## The chief and the workers (Mark, 29 Nov 03:40: "you're the chief executive: every time something is done or happening, you take all the big decisions; the workers do all the big work"; "when one is done, give it another job, to move faster")
+- **The main session decides, assigns, reviews and merges; it does not build.** Building, rendering, researching and fixing
+  go to workers (Sonnet for moderate work, Haiku for simple and repetitive work). The main session keeps: the plan and its
+  order, every merge (the worker's proof looked at, the checks run here: `python3 tools/check_all.py`, footslide, gait,
+  legs_match where motion or the rig changed), decisions between options, and the reports to Mark.
+- **No idle worker.** The moment a worker reports DONE (and its work is merged or sent back with what to fix), it gets the
+  first open job below that fits its area (a worker keeps its area when it can: it has the context). A FAILED worker (the
+  usage window) is told to continue from its last push.
+- Every brief carries the rules: its own agent/* branch, push often, the public repo (no Mark images, no raw models, no
+  tokens), no box figure (Blender renders with the real bodies), no claim without proof, report with send_message.
+
+### Worker job list (top = next; the chief keeps it in Mark's order: animation and fights first)
+| # | job | area | state |
+|---|---|---|---|
+| W1 | Anime fighting styles: research -> moves, phrases, the fight camera, an anime duel rendered (docs/ANIME-FIGHTS.md) | fights | running (anime-fight) |
+| W2 | Group fights: the fight layer for 3+ fighters (two-on-one, one against many), formations, who attacks when | fights | open |
+| W3 | Fight QA: check_all runs `node tools/fight.mjs --check` and, after the timeline, `--verify` on every film with fights; a fight's camera audited | QA | given to the QA worker |
+| W4 | Board parts on full characters: Ronin, Samurai, Monk, Noblewoman, Assassin, Warrior dressed from the board parts (3D, folded, faces); line-up + pose sweep | characters | after the board-part workers deliver |
+| W5 | Fabric: the layered sleeves on every recipe; the paper cloth on the free parts (headband and obi tails, sleeve ends) | fabric | open |
+| W6 | Acting: gestures (running) -> listening, speaking and reacting in dialogue, as data | acting | running (gestures) |
+| W7 | Sets for fights: bamboo forest, mountain pass, castle courtyard at night, a village street in rain; 3 cameras each | world | running (sets, world) |
+| W8 | Scene types as data: a duel at dawn, an ambush in rain, a chase through the village, a standoff on a bridge (fight layer + sets + camera director) | scenes | after W1, W7 |
+| W9 | Showcase renders of each merged feature (render helpers on demand) | renders | on demand |
+| W10 | Episode 2 | film | paused (Mark: the video can wait) |
+
 ## Parallel cloud agents (Mark, 28 Nov 12:00 UTC: "more cloud agents ... multiple work at the same time"; use the 5-hour window to the end)
 Each is its own cloud session of this environment (its own 4-core machine), works on its own branch from
 `claude/first-episode` and reports to the main session (session_013EhkTQcjEBVqKyH2mvM6s2) with send_message. The main session
@@ -76,7 +101,9 @@ design; workers get precise steps and report back. Create new workers with extra
 | board parts folded (Sonnet) | session_013EhkTQqxD57WgRsm5k4Nq8 | agent/board-parts-fold | the simple board parts as procedural folded paper, one base per type, 0 credits | running |
 | faces (Sonnet) | session_013EhkTS3GsqN2WwSxLcVX5k | agent/faces | the board's 12 faces as plates on the existing heads, a recipe "face" slot | running: faces.json, face_plate pushed |
 | library fill (Haiku) | session_013EhkTSpUDY5k4s8k9u5Y6g | agent/library-fill | tools/library_fill.py: the 56 Poly Haven models to paper in Supabase | running: 15 published, 1 failed |
-| QA harness (Sonnet) | session_013EhkTRzgrvAxGdYBwbiNgE | agent/render-h1 | tools/check_all.py + tests/baseline.json | DONE, merged e8f70d4: 25 films PASS in 58 s |
+| anime fight (Sonnet) | session_013EhkTSgxHQf21uiX4vfSXv | agent/anime-fight | W1: anime fighting styles, the fight camera test, an anime duel | running |
+| render helpers FB1, FB2 (Haiku) | session_013EhkTQk4zfnnQPzWU5Yx6e, session_013EhkTRXefAmwnxQy7dW7aD | agent/render-fb1, -fb2 | the fight bench frames 248-494, 495-741 (encrypted packs) | running |
+| QA harness (Sonnet) | session_013EhkTRzgrvAxGdYBwbiNgE | agent/render-h1 | tools/check_all.py + tests/baseline.json (merged e8f70d4: 25 films PASS in 58 s); next W3 | running W3 |
 | sets (Sonnet) | session_013EhkTQPcCZezXk8U4TbUy9 | agent/sets | dress temple-hill, reframe the palace courtyard, ink width, a mountain-pass set | running |
 | world (Sonnet) | session_013EhkTRmCzgwNNSWF9URgwN | agent/world | light presets, one wind (docs/WIND.md, pines first), paper rain | running: WIND.md pushed |
 | gestures (Sonnet) | session_013EhkTPcofuounKH3ZNVjm9 | agent/gestures | the upper-body acting library as data + gallery (Blender stills, real bodies) | running |
