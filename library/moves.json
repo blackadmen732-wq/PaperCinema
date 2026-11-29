@@ -1517,24 +1517,24 @@
    "pose": "g-rest"
   },
   {
-   "dt": 0.334,
+   "dt": 0.304,
    "pose": "g-hilt-antic"
   },
   {
-   "dt": 0.634,
+   "dt": 0.604,
    "pose": "g-hilt-over",
    "ease": "out"
   },
   {
-   "dt": 0.827,
+   "dt": 0.764,
    "pose": "g-hilt"
   },
   {
-   "dt": 1.247,
+   "dt": 1.184,
    "pose": "g-hilt"
   },
   {
-   "dt": 2.003,
+   "dt": 1.79,
    "pose": "g-rest"
   }
  ],
@@ -1544,28 +1544,28 @@
    "pose": "g-rest"
   },
   {
-   "dt": 1.285,
+   "dt": 1.031,
    "pose": "g-hilt"
   },
   {
-   "dt": 1.535,
+   "dt": 1.281,
    "pose": "g-ready-antic"
   },
   {
-   "dt": 1.785,
+   "dt": 1.531,
    "pose": "g-ready-over",
    "ease": "out"
   },
   {
-   "dt": 2.109,
+   "dt": 1.815,
    "pose": "g-ready"
   },
   {
-   "dt": 2.728,
+   "dt": 2.435,
    "pose": "g-ready"
   },
   {
-   "dt": 3.68,
+   "dt": 3.27,
    "pose": "g-rest"
   }
  ],
@@ -1575,29 +1575,29 @@
    "pose": "g-rest"
   },
   {
-   "dt": 0.782,
+   "dt": 0.859,
    "pose": "g-point-antic"
   },
   {
-   "dt": 0.962,
+   "dt": 1.039,
    "pose": "g-point-look",
    "ease": "out"
   },
   {
-   "dt": 1.132,
+   "dt": 1.209,
    "pose": "g-point-over",
    "ease": "out"
   },
   {
-   "dt": 1.282,
+   "dt": 1.359,
    "pose": "g-point"
   },
   {
-   "dt": 1.882,
+   "dt": 1.959,
    "pose": "g-point"
   },
   {
-   "dt": 2.5,
+   "dt": 2.595,
    "pose": "g-rest"
   }
  ],
@@ -1651,24 +1651,24 @@
    "pose": "g-rest"
   },
   {
-   "dt": 2.042,
+   "dt": 1.804,
    "pose": "g-give-antic"
   },
   {
-   "dt": 2.382,
+   "dt": 2.144,
    "pose": "g-give-over",
    "ease": "out"
   },
   {
-   "dt": 2.744,
+   "dt": 2.428,
    "pose": "g-give"
   },
   {
-   "dt": 3.345,
+   "dt": 3.028,
    "pose": "g-give"
   },
   {
-   "dt": 4.766,
+   "dt": 4.141,
    "pose": "g-rest"
   }
  ],
@@ -1678,28 +1678,28 @@
    "pose": "g-rest"
   },
   {
-   "dt": 0.881,
+   "dt": 0.612,
    "pose": "g-hold-antic"
   },
   {
-   "dt": 1.131,
+   "dt": 0.862,
    "pose": "g-hold-over",
    "ease": "out"
   },
   {
-   "dt": 1.281,
+   "dt": 1.012,
    "pose": "g-hold"
   },
   {
-   "dt": 1.681,
+   "dt": 1.412,
    "pose": "g-hold-low"
   },
   {
-   "dt": 2.081,
+   "dt": 1.812,
    "pose": "g-hold"
   },
   {
-   "dt": 3.183,
+   "dt": 2.507,
    "pose": "g-rest"
   }
  ],
@@ -1709,40 +1709,40 @@
    "pose": "g-rest"
   },
   {
-   "dt": 0.419,
+   "dt": 0.469,
    "pose": "g-wave-antic"
   },
   {
-   "dt": 0.719,
+   "dt": 0.769,
    "pose": "g-wave-a",
    "ease": "out"
   },
   {
-   "dt": 0.899,
+   "dt": 0.949,
    "pose": "g-wave-b"
   },
   {
-   "dt": 1.079,
+   "dt": 1.129,
    "pose": "g-wave-a"
   },
   {
-   "dt": 1.259,
+   "dt": 1.309,
    "pose": "g-wave-b"
   },
   {
-   "dt": 1.439,
+   "dt": 1.489,
    "pose": "g-wave-a"
   },
   {
-   "dt": 1.774,
+   "dt": 1.824,
    "pose": "g-wave"
   },
   {
-   "dt": 1.924,
+   "dt": 1.974,
    "pose": "g-wave"
   },
   {
-   "dt": 2.591,
+   "dt": 2.637,
    "pose": "g-rest"
   }
  ],
@@ -1781,7 +1781,7 @@
    "pose": "g-beckon-out"
   },
   {
-   "dt": 2.891,
+   "dt": 2.896,
    "pose": "g-rest"
   }
  ],
@@ -1808,7 +1808,7 @@
    "pose": "g-chest"
   },
   {
-   "dt": 2.256,
+   "dt": 2.197,
    "pose": "g-rest"
   }
  ],
@@ -1827,15 +1827,15 @@
    "ease": "out"
   },
   {
-   "dt": 0.826,
+   "dt": 0.754,
    "pose": "g-cover"
   },
   {
-   "dt": 1.646,
+   "dt": 1.574,
    "pose": "g-cover"
   },
   {
-   "dt": 3.736,
+   "dt": 3.312,
    "pose": "g-rest"
   }
  ],
@@ -1870,15 +1870,15 @@
    "pose": "g-fists-shake"
   },
   {
-   "dt": 1.089,
+   "dt": 1.182,
    "pose": "g-fists"
   },
   {
-   "dt": 1.649,
+   "dt": 1.742,
    "pose": "g-fists"
   },
   {
-   "dt": 2.459,
+   "dt": 2.819,
    "pose": "g-rest"
   }
  ],
@@ -1897,20 +1897,20 @@
    "ease": "out"
   },
   {
-   "dt": 0.866,
+   "dt": 0.918,
    "pose": "g-shrug"
   },
   {
-   "dt": 1.306,
+   "dt": 1.358,
    "pose": "g-shrug"
   },
   {
-   "dt": 2.645,
+   "dt": 2.752,
    "pose": "g-shrug-drop",
    "ease": "in"
   },
   {
-   "dt": 2.875,
+   "dt": 3.042,
    "pose": "g-rest"
   }
  ],
@@ -2068,36 +2068,36 @@
    "pose": "g-rest"
   },
   {
-   "dt": 0.773,
+   "dt": 0.988,
    "pose": "g-tense",
    "ease": "out"
   },
   {
-   "dt": 1.123,
+   "dt": 1.338,
    "pose": "g-tense-in"
   },
   {
-   "dt": 1.423,
+   "dt": 1.638,
    "pose": "g-tense-out"
   },
   {
-   "dt": 1.723,
+   "dt": 1.938,
    "pose": "g-tense-in"
   },
   {
-   "dt": 2.023,
+   "dt": 2.238,
    "pose": "g-tense-glance"
   },
   {
-   "dt": 2.423,
+   "dt": 2.638,
    "pose": "g-tense-out"
   },
   {
-   "dt": 2.723,
+   "dt": 2.938,
    "pose": "g-tense"
   },
   {
-   "dt": 3.223,
+   "dt": 3.519,
    "pose": "g-rest"
   }
  ],
@@ -2142,40 +2142,40 @@
    "pose": "g-rest"
   },
   {
-   "dt": 1.796,
+   "dt": 2.012,
    "pose": "g-angry",
    "ease": "out"
   },
   {
-   "dt": 2.246,
+   "dt": 2.462,
    "pose": "g-angry-in"
   },
   {
-   "dt": 2.596,
+   "dt": 2.812,
    "pose": "g-angry-out"
   },
   {
-   "dt": 2.716,
+   "dt": 2.932,
    "pose": "g-angry-shake"
   },
   {
-   "dt": 2.836,
+   "dt": 3.052,
    "pose": "g-angry-out"
   },
   {
-   "dt": 2.956,
+   "dt": 3.172,
    "pose": "g-angry-shake"
   },
   {
-   "dt": 3.11,
+   "dt": 3.326,
    "pose": "g-angry"
   },
   {
-   "dt": 3.63,
+   "dt": 3.845,
    "pose": "g-angry"
   },
   {
-   "dt": 4.687,
+   "dt": 5.028,
    "pose": "g-rest"
   }
  ],
@@ -2194,20 +2194,20 @@
    "ease": "out"
   },
   {
-   "dt": 0.61,
+   "dt": 0.755,
    "pose": "g-flinch"
   },
   {
-   "dt": 0.861,
+   "dt": 1.005,
    "pose": "g-flinch"
   },
   {
-   "dt": 1.553,
+   "dt": 1.952,
    "pose": "g-flinch-ease",
    "ease": "in"
   },
   {
-   "dt": 2.399,
+   "dt": 3.109,
    "pose": "g-rest"
   }
  ],
@@ -2226,20 +2226,20 @@
    "ease": "out"
   },
   {
-   "dt": 0.686,
+   "dt": 0.737,
    "pose": "g-surprise"
   },
   {
-   "dt": 1.266,
+   "dt": 1.317,
    "pose": "g-surprise"
   },
   {
-   "dt": 1.744,
+   "dt": 1.855,
    "pose": "g-surprise-ease",
    "ease": "in"
   },
   {
-   "dt": 2.461,
+   "dt": 2.661,
    "pose": "g-rest"
   }
  ],
@@ -2262,16 +2262,16 @@
    "pose": "g-hit"
   },
   {
-   "dt": 2.252,
+   "dt": 2.79,
    "pose": "g-hit-fold",
    "ease": "out"
   },
   {
-   "dt": 2.602,
+   "dt": 3.14,
    "pose": "g-hit-fold"
   },
   {
-   "dt": 3.152,
+   "dt": 3.69,
    "pose": "g-rest"
   }
  ]

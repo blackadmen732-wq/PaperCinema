@@ -6,7 +6,7 @@
  "width": 1080,
  "height": 1920,
  "format": "vertical",
- "duration": 77.245,
+ "duration": 77.596,
  "mode": "dawn",
  "motion": {
   "overlap": true,
@@ -34,156 +34,156 @@
   {
    "move": "hand-on-hilt",
    "t": 1.0,
-   "end": 3.003,
-   "peak": 1.827,
-   "peakFrame": 55
+   "end": 2.79,
+   "peak": 1.764,
+   "peakFrame": 53
   },
   {
    "move": "ready-to-draw",
-   "t": 3.503,
-   "end": 7.183,
-   "peak": 5.612,
-   "peakFrame": 168
+   "t": 3.29,
+   "end": 6.56,
+   "peak": 5.105,
+   "peakFrame": 153
   },
   {
    "move": "point",
-   "t": 7.683,
-   "end": 10.183,
-   "peak": 8.965,
-   "peakFrame": 269
+   "t": 7.06,
+   "end": 9.655,
+   "peak": 8.419,
+   "peakFrame": 253
   },
   {
    "move": "reach-and-take",
-   "t": 10.683,
-   "end": 13.558,
-   "peak": 12.622,
-   "peakFrame": 379
+   "t": 10.155,
+   "end": 13.03,
+   "peak": 12.094,
+   "peakFrame": 363
   },
   {
    "move": "give",
-   "t": 14.058,
-   "end": 18.824,
-   "peak": 16.802,
-   "peakFrame": 504
+   "t": 13.53,
+   "end": 17.671,
+   "peak": 15.958,
+   "peakFrame": 479
   },
   {
    "move": "two-hand-hold",
-   "t": 19.324,
-   "end": 22.507,
-   "peak": 20.605,
-   "peakFrame": 618
+   "t": 18.171,
+   "end": 20.678,
+   "peak": 19.183,
+   "peakFrame": 575
   },
   {
    "move": "wave",
-   "t": 23.007,
-   "end": 25.598,
-   "peak": 24.086,
-   "peakFrame": 723
+   "t": 21.178,
+   "end": 23.815,
+   "peak": 22.307,
+   "peakFrame": 669
   },
   {
    "move": "beckon",
-   "t": 26.098,
-   "end": 28.989,
-   "peak": 27.558,
-   "peakFrame": 827
+   "t": 24.315,
+   "end": 27.211,
+   "peak": 25.775,
+   "peakFrame": 773
   },
   {
    "move": "hand-to-chest",
-   "t": 29.489,
-   "end": 31.745,
-   "peak": 30.249,
-   "peakFrame": 907
+   "t": 27.711,
+   "end": 29.908,
+   "peak": 28.471,
+   "peakFrame": 854
   },
   {
    "move": "cover-face",
-   "t": 32.245,
-   "end": 35.981,
-   "peak": 33.071,
-   "peakFrame": 992
+   "t": 30.408,
+   "end": 33.72,
+   "peak": 31.162,
+   "peakFrame": 935
   },
   {
    "move": "fists-tense",
-   "t": 36.481,
-   "end": 38.94,
-   "peak": 37.041,
-   "peakFrame": 1111
+   "t": 34.22,
+   "end": 37.039,
+   "peak": 34.78,
+   "peakFrame": 1043
   },
   {
    "move": "shrug",
-   "t": 39.44,
-   "end": 42.315,
-   "peak": 40.306,
-   "peakFrame": 1209
+   "t": 37.539,
+   "end": 40.581,
+   "peak": 38.457,
+   "peakFrame": 1154
   },
   {
    "move": "nod",
-   "t": 42.815,
-   "end": 44.115,
-   "peak": 43.155,
-   "peakFrame": 1295
+   "t": 41.081,
+   "end": 42.381,
+   "peak": 41.421,
+   "peakFrame": 1243
   },
   {
    "move": "head-shake",
-   "t": 44.615,
-   "end": 46.015,
-   "peak": 45.175,
-   "peakFrame": 1355
+   "t": 42.881,
+   "end": 44.281,
+   "peak": 43.441,
+   "peakFrame": 1303
   },
   {
    "move": "look-around",
-   "t": 46.515,
-   "end": 49.731,
-   "peak": 47.211,
-   "peakFrame": 1416
+   "t": 44.781,
+   "end": 47.997,
+   "peak": 45.477,
+   "peakFrame": 1364
   },
   {
    "move": "idle-calm",
-   "t": 50.231,
-   "end": 53.331,
-   "peak": 51.331,
-   "peakFrame": 1540
+   "t": 48.497,
+   "end": 51.597,
+   "peak": 49.597,
+   "peakFrame": 1488
   },
   {
    "move": "idle-tense",
-   "t": 53.831,
-   "end": 57.054,
-   "peak": 55.254,
-   "peakFrame": 1658
+   "t": 52.097,
+   "end": 55.616,
+   "peak": 53.735,
+   "peakFrame": 1612
   },
   {
    "move": "idle-tired",
-   "t": 57.554,
-   "end": 61.546,
-   "peak": 59.796,
-   "peakFrame": 1794
+   "t": 56.116,
+   "end": 60.108,
+   "peak": 58.358,
+   "peakFrame": 1751
   },
   {
    "move": "idle-angry",
-   "t": 62.046,
-   "end": 66.733,
-   "peak": 64.642,
-   "peakFrame": 1939
+   "t": 60.608,
+   "end": 65.636,
+   "peak": 63.42,
+   "peakFrame": 1903
   },
   {
    "move": "flinch",
-   "t": 67.233,
-   "end": 69.632,
-   "peak": 67.843,
-   "peakFrame": 2035
+   "t": 66.136,
+   "end": 69.245,
+   "peak": 66.891,
+   "peakFrame": 2007
   },
   {
    "move": "surprise",
-   "t": 70.132,
-   "end": 72.593,
-   "peak": 70.818,
-   "peakFrame": 2125
+   "t": 69.745,
+   "end": 72.406,
+   "peak": 70.482,
+   "peakFrame": 2114
   },
   {
    "move": "hit-reaction",
-   "t": 73.093,
-   "end": 76.245,
-   "peak": 73.503,
-   "peakFrame": 2205
+   "t": 72.906,
+   "end": 76.596,
+   "peak": 73.316,
+   "peakFrame": 2199
   }
  ],
  "performances": {
@@ -202,112 +202,112 @@
      "note": "hand-on-hilt"
     },
     {
-     "t": 3.503,
+     "t": 3.29,
      "move": "ready-to-draw",
      "note": "ready-to-draw"
     },
     {
-     "t": 7.683,
+     "t": 7.06,
      "move": "point",
      "note": "point"
     },
     {
-     "t": 10.683,
+     "t": 10.155,
      "move": "reach-and-take",
      "note": "reach-and-take"
     },
     {
-     "t": 14.058,
+     "t": 13.53,
      "move": "give",
      "note": "give"
     },
     {
-     "t": 19.324,
+     "t": 18.171,
      "move": "two-hand-hold",
      "note": "two-hand-hold"
     },
     {
-     "t": 23.007,
+     "t": 21.178,
      "move": "wave",
      "note": "wave"
     },
     {
-     "t": 26.098,
+     "t": 24.315,
      "move": "beckon",
      "note": "beckon"
     },
     {
-     "t": 29.489,
+     "t": 27.711,
      "move": "hand-to-chest",
      "note": "hand-to-chest"
     },
     {
-     "t": 32.245,
+     "t": 30.408,
      "move": "cover-face",
      "note": "cover-face"
     },
     {
-     "t": 36.481,
+     "t": 34.22,
      "move": "fists-tense",
      "note": "fists-tense"
     },
     {
-     "t": 39.44,
+     "t": 37.539,
      "move": "shrug",
      "note": "shrug"
     },
     {
-     "t": 42.815,
+     "t": 41.081,
      "move": "nod",
      "note": "nod"
     },
     {
-     "t": 44.615,
+     "t": 42.881,
      "move": "head-shake",
      "note": "head-shake"
     },
     {
-     "t": 46.515,
+     "t": 44.781,
      "move": "look-around",
      "note": "look-around"
     },
     {
-     "t": 50.231,
+     "t": 48.497,
      "move": "idle-calm",
      "note": "idle-calm"
     },
     {
-     "t": 53.831,
+     "t": 52.097,
      "move": "idle-tense",
      "note": "idle-tense"
     },
     {
-     "t": 57.554,
+     "t": 56.116,
      "move": "idle-tired",
      "note": "idle-tired"
     },
     {
-     "t": 62.046,
+     "t": 60.608,
      "move": "idle-angry",
      "note": "idle-angry"
     },
     {
-     "t": 67.233,
+     "t": 66.136,
      "move": "flinch",
      "note": "flinch"
     },
     {
-     "t": 70.132,
+     "t": 69.745,
      "move": "surprise",
      "note": "surprise"
     },
     {
-     "t": 73.093,
+     "t": 72.906,
      "move": "hit-reaction",
      "note": "hit-reaction"
     },
     {
-     "t": 76.745,
+     "t": 77.096,
      "pose": "g-rest"
     }
    ],
@@ -370,8 +370,8 @@
     "hero"
    ],
    "basis": "facing",
-   "az0": 0,
-   "az1": 0,
+   "az0": 28,
+   "az1": 28,
    "elev": 2,
    "size": 1.1,
    "screen": [

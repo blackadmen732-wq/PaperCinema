@@ -79,27 +79,27 @@ def R(**kw):                      # REST with these channels changed
 
 
 # ---- hand-on-hilt: the right hand goes to the hilt at the left hip, the left hand to the scabbard ------------------
-hilt = R(rsx=-0.5, rsz=-0.1, rex=-1.35, rwx=0.3, lsx=-0.15, lsz=-0.3, lex=-1.0, tx=0.04, cy=0.04, hy=0.0)
+hilt = R(rsx=0.05, rsz=0.8, rex=-1.0, rwx=0.25, lsx=0.0, lsz=0.12, lex=-0.9, tx=0.04, cy=0.04, hy=0.0)
 gesture('hand-on-hilt', 'right hand to the hilt, left hand to the scabbard',
         {'g-hilt-antic': mix(REST, hilt, -0.3), 'g-hilt': hilt, 'g-hilt-over': mix(REST, hilt, 1.15)},
         [(0, 'g-rest', {}), (0.22, 'g-hilt-antic', {}), (0.52, 'g-hilt-over', {'ease': 'out'}),
          (0.68, 'g-hilt', {}), (1.1, 'g-hilt', {}), (1.55, 'g-rest', {})], 0.68)
 
 # ---- ready-to-draw: breathe in, sink on the hilt, lean into the draw ------------------------------------------------
-ready = R(rsx=-0.55, rsz=0.0, rex=-1.5, rwx=0.35, lsx=-0.3, lsz=-0.32, lex=-1.25, tx=0.12, cx=0.05, hx=-0.05, cy=0.06,
+ready = R(rsx=0.0, rsz=0.9, rex=-1.2, rwx=0.3, lsx=-0.1, lsz=0.15, lex=-1.1, tx=0.12, cx=0.05, hx=-0.05, cy=0.06,
           rcz=0.05, lcz=0.05)
 gesture('ready-to-draw', 'breath in, the hand closes on the hilt, the body leans into the draw',
-        {'g-ready-antic': R(cx=-0.08, rcz=0.1, lcz=0.1, tx=-0.03, hx=-0.04, rsx=-0.3, rsz=0.0, rex=-1.2, lsx=-0.15,
-                            lsz=-0.25, lex=-1.0),
+        {'g-ready-antic': R(cx=-0.08, rcz=0.1, lcz=0.1, tx=-0.03, hx=-0.04, rsx=0.05, rsz=0.5, rex=-0.8, lsx=0.0,
+                            lsz=0.1, lex=-0.8),
          'g-ready': ready, 'g-ready-over': mix(REST, ready, 1.2)},
         [(0, 'g-rest', {}), (0.3, 'g-hilt', {}), (0.55, 'g-ready-antic', {}),
          (0.8, 'g-ready-over', {'ease': 'out'}), (0.98, 'g-ready', {}), (1.6, 'g-ready', {}), (2.1, 'g-rest', {})], 0.98)
 
 # ---- point: the arm swings out to the side, the head and eyes arrive first ------------------------------------------
-point = R(rsx=-0.35, rsz=1.4, rex=-0.08, rwx=0.0, rcz=0.04, cy=-0.12, ty=-0.1, hy=-0.45, ny=-0.12, tx=0.03)
+point = R(rsx=-0.2, rsz=-1.35, rex=-0.08, rwx=0.0, rcz=0.04, cy=-0.12, ty=-0.1, hy=-0.45, ny=-0.12, tx=0.03)
 gesture('point', 'head turns, the arm is thrown out to the side and stops with a snap',
-        {'g-point-antic': R(rsx=0.1, rsz=0.0, rex=-1.0, cy=0.05, hy=0.1, ny=0.04, rcz=0.05),
-         'g-point-look': R(hy=-0.45, ny=-0.12, cy=-0.04, rsz=0.0, rex=-0.9, rsx=0.0),
+        {'g-point-antic': R(rsx=0.1, rsz=0.4, rex=-1.0, cy=0.05, hy=0.1, ny=0.04, rcz=0.05),
+         'g-point-look': R(hy=-0.45, ny=-0.12, cy=-0.04, rsz=0.3, rex=-0.9, rsx=0.0),
          'g-point': point, 'g-point-over': mix(REST, point, 1.12)},
         [(0, 'g-rest', {}), (0.2, 'g-point-antic', {}), (0.38, 'g-point-look', {'ease': 'out'}),
          (0.55, 'g-point-over', {'ease': 'out'}), (0.7, 'g-point', {}), (1.3, 'g-point', {}), (1.8, 'g-rest', {})], 0.7)
@@ -117,37 +117,37 @@ gesture('reach-and-take', 'reach, close the hand, pull it back to the chest',
          (1.4, 'g-take', {}), (1.8, 'g-take', {}), (2.3, 'g-rest', {})], 1.4)
 
 # ---- give: both hands offer, palms up, with a small bow ---------------------------------------------------------------
-give = R(rsx=-0.95, rsz=0.12, rex=-1.1, rwx=0.25, rfy=-0.9, lsx=-0.95, lsz=-0.12, lex=-1.1, lwx=0.25, lfy=0.9,
+give = R(rsx=0.0, rsz=0.1, rex=-1.35, rwx=0.25, rfy=-0.9, lsx=0.0, lsz=-0.1, lex=-1.35, lwx=0.25, lfy=0.9,
          tx=0.2, hx=0.12, cx=0.04)
 gesture('give', 'the hands rise to the belly, then offer forward with a small bow',
-        {'g-give-antic': R(rsx=-0.5, rsz=-0.05, rex=-1.5, rwx=0.2, rfy=-0.5, lsx=-0.5, lsz=0.05, lex=-1.5, lwx=0.2,
+        {'g-give-antic': R(rsx=0.1, rsz=0.3, rex=-1.7, rwx=0.2, rfy=-0.5, lsx=0.1, lsz=-0.3, lex=-1.7, lwx=0.2,
                            lfy=0.5, tx=0.02, cx=-0.03),
          'g-give': give, 'g-give-over': mix(REST, give, 1.15)},
         [(0, 'g-rest', {}), (0.28, 'g-give-antic', {}), (0.62, 'g-give-over', {'ease': 'out'}),
          (0.8, 'g-give', {}), (1.4, 'g-give', {}), (1.95, 'g-rest', {})], 0.8)
 
 # ---- two-hand-hold: both hands together in front of the belly (the grip of a held thing) the hands never part ----------
-hold = R(rsx=-0.8, rsz=-0.02, rex=-1.5, rwx=0.2, lsx=-0.8, lsz=0.02, lex=-1.5, lwx=0.2, tx=0.03, hx=0.04)
+hold = R(rsx=0.0, rsz=0.5, rex=-1.2, rwx=0.2, lsx=0.0, lsz=-0.5, lex=-1.2, lwx=0.2, tx=0.03, hx=0.04)
 gesture('two-hand-hold', 'both hands come together in front of the belly and stay together',
-        {'g-hold-antic': R(rsx=-0.25, rsz=0.3, rex=-0.9, lsx=-0.25, lsz=-0.3, lex=-0.9, cx=-0.03),
-         'g-hold': hold, 'g-hold-over': R(**{**mix(REST, hold, 1.1), 'rsz': -0.02, 'lsz': 0.02}),
-         'g-hold-low': R(**{**hold, 'rsx': -0.7, 'lsx': -0.7, 'tx': 0.05})},
+        {'g-hold-antic': R(rsx=0.05, rsz=-0.15, rex=-0.7, lsx=0.05, lsz=0.15, lex=-0.7, cx=-0.03),
+         'g-hold': hold, 'g-hold-over': mix(REST, hold, 1.1),
+         'g-hold-low': R(**{**hold, 'rsx': -0.15, 'lsx': -0.15, 'tx': 0.05})},
         [(0, 'g-rest', {}), (0.2, 'g-hold-antic', {}), (0.45, 'g-hold-over', {'ease': 'out'}),
          (0.6, 'g-hold', {}), (1.0, 'g-hold-low', {}), (1.4, 'g-hold', {}), (1.8, 'g-rest', {})], 0.6)
 
 # ---- wave: the arm out and up, the forearm waves from the wrist ---------------------------------------------------
-wave = R(rsx=-0.15, rsz=1.1, rex=-1.7, rwx=0.1, rfy=0.0, rcz=0.1, hy=-0.1, hz=-0.06, cz=-0.04)
+wave = R(rsx=-0.1, rsz=-0.95, rex=-1.6, rwx=0.1, rfy=0.0, rcz=0.1, hy=-0.1, hz=-0.06, cz=-0.04)
 wa = {**wave, 'rwz': 0.4, 'rfy': 0.45, 'hz': -0.08}
 wb = {**wave, 'rwz': -0.4, 'rfy': -0.45, 'hz': -0.04}
 gesture('wave', 'arm up beside the head, three waves from the wrist',
-        {'g-wave-antic': R(rsx=0.1, rsz=0.45, rex=-0.9, rcz=0.0, hz=0.04),
+        {'g-wave-antic': R(rsx=0.1, rsz=-0.3, rex=-0.9, rcz=0.0, hz=0.04),
          'g-wave-a': wa, 'g-wave-b': wb, 'g-wave': wave},
         [(0, 'g-rest', {}), (0.2, 'g-wave-antic', {}), (0.5, 'g-wave-a', {'ease': 'out'}),
          (0.68, 'g-wave-b', {}), (0.86, 'g-wave-a', {}), (1.04, 'g-wave-b', {}), (1.22, 'g-wave-a', {}),
          (1.4, 'g-wave', {}), (1.55, 'g-wave', {}), (2.05, 'g-rest', {})], 0.86)
 
 # ---- beckon: the hand out, palm down, the fingers fold toward the body twice -----------------------------------------
-beck = R(rsx=-1.25, rsz=0.16, rex=-0.55, rwx=-0.2, rfy=0.9, tx=0.05, hx=0.04)
+beck = R(rsx=-0.9, rsz=0.1, rex=-0.9, rwx=-0.2, rfy=0.9, tx=0.05, hx=0.04)
 bf = {**beck, 'rwx': 0.9}
 gesture('beckon', 'hand out palm down, two scoops from the wrist: come here',
         {'g-beckon-antic': R(rsx=-0.5, rsz=0.18, rex=-1.1, rwx=0.2, rfy=0.5, tx=0.0),
@@ -157,7 +157,7 @@ gesture('beckon', 'hand out palm down, two scoops from the wrist: come here',
          (1.4, 'g-beckon-out', {}), (1.9, 'g-rest', {})], 0.88)
 
 # ---- hand-to-chest: the right hand lays on the chest, the head bows a little (sincerity) ----------------------------
-chest = R(rsx=-0.5, rsz=-0.18, rex=-2.0, rwx=0.1, tx=0.05, hx=0.14, cx=0.03, rcz=-0.02)
+chest = R(rsx=-0.2, rsz=0.6, rex=-1.9, rwx=0.1, tx=0.05, hx=0.14, cx=0.03, rcz=-0.02)
 gesture('hand-to-chest', 'the right hand rises to the chest, the head bows a little',
         {'g-chest-antic': R(rsx=0.1, rsz=0.3, rex=-0.5, cx=-0.04, hx=-0.05),
          'g-chest': chest, 'g-chest-over': mix(REST, chest, 1.14)},
@@ -165,7 +165,7 @@ gesture('hand-to-chest', 'the right hand rises to the chest, the head bows a lit
          (0.76, 'g-chest', {}), (1.6, 'g-chest', {}), (2.15, 'g-rest', {})], 0.76)
 
 # ---- cover-face: both hands up in front of the face, the head turns away ------------------------------------------
-cover = R(rsx=-2.0, rsz=0.05, rex=-2.2, rwx=0.2, lsx=-2.0, lsz=-0.05, lex=-2.2, lwx=0.2, tx=0.1, cx=0.06, hx=0.12,
+cover = R(rsx=-1.3, rsz=0.55, rex=-1.8, rwx=0.2, lsx=-1.3, lsz=-0.55, lex=-1.8, lwx=0.2, tx=0.1, cx=0.06, hx=0.12,
           hy=0.15, hz=0.05, rcz=0.15, lcz=0.15)
 gesture('cover-face', 'both hands snap up before the face, the head turns away',
         {'g-cover-antic': R(cx=-0.06, tx=-0.06, hx=-0.08, rsx=0.2, lsx=0.2), 'g-cover': cover,
@@ -174,7 +174,7 @@ gesture('cover-face', 'both hands snap up before the face, the head turns away',
          (0.48, 'g-cover', {}), (1.3, 'g-cover', {}), (1.9, 'g-rest', {})], 0.48)
 
 # ---- fists-tense: the arms tighten, the shoulders rise, the fists shake once ---------------------------------------
-fist = R(rsx=0.12, rsz=0.3, rex=-0.7, rwx=-0.35, rfy=0.3, lsx=0.12, lsz=-0.3, lex=-0.7, lwx=-0.35, lfy=-0.3,
+fist = R(rsx=0.0, rsz=-0.15, rex=-1.2, rwx=-0.35, rfy=0.3, lsx=0.0, lsz=0.15, lex=-1.2, lwx=-0.35, lfy=-0.3,
          rcz=0.22, lcz=0.22, tx=0.1, hx=0.1, cx=0.04)
 gesture('fists-tense', 'the shoulders rise, the fists clench and tremble once',
         {'g-fists-antic': R(rcz=-0.04, lcz=-0.04, cx=-0.05, tx=-0.02, hx=-0.04, rsz=0.1, lsz=-0.1),
@@ -185,12 +185,12 @@ gesture('fists-tense', 'the shoulders rise, the fists clench and tremble once',
          (1.04, 'g-fists', {}), (1.6, 'g-fists', {}), (2.1, 'g-rest', {})], 0.56)
 
 # ---- shrug: the shoulders rise with the palms turning up, the head tilts, then it drops ---------------------------
-shrug = R(rcz=0.3, lcz=0.3, rsz=0.5, lsz=-0.5, rsx=-0.2, lsx=-0.2, rex=-1.2, lex=-1.2, rwx=0.5, lwx=0.5, rfy=-0.8,
+shrug = R(rcz=0.3, lcz=0.3, rsz=-0.6, lsz=0.6, rsx=-0.2, lsx=-0.2, rex=-1.2, lex=-1.2, rwx=0.5, lwx=0.5, rfy=-0.8,
           lfy=0.8, hz=0.18, hx=0.05, cx=-0.03, tx=-0.02)
 gesture('shrug', 'a breath in, the shoulders and palms rise, the head tilts, then everything drops',
         {'g-shrug-antic': R(rcz=-0.1, lcz=-0.1, cx=0.04, tx=0.03, hx=0.04), 'g-shrug': shrug,
          'g-shrug-over': mix(REST, shrug, 1.18),
-         'g-shrug-drop': R(rcz=-0.04, lcz=-0.04, rsz=0.22, lsz=-0.22, rex=-0.45, lex=-0.45, hz=0.04, cx=0.02)},
+         'g-shrug-drop': R(rcz=-0.04, lcz=-0.04, rsz=-0.2, lsz=0.2, rex=-0.45, lex=-0.45, hz=0.04, cx=0.02)},
         [(0, 'g-rest', {}), (0.2, 'g-shrug-antic', {}), (0.42, 'g-shrug-over', {'ease': 'out'}),
          (0.56, 'g-shrug', {}), (1.0, 'g-shrug', {}), (1.22, 'g-shrug-drop', {'ease': 'in'}), (1.45, 'g-rest', {})], 0.56)
 
@@ -231,7 +231,7 @@ gesture('idle-calm', 'upright, shoulders low, one slow deep breath',
         {'g-calm': calm, 'g-calm-in': calm_in, 'g-calm-out': R(rcz=-0.06, lcz=-0.06, hx=-0.04, cx=0.02)},
         [(0, 'g-rest', {}), (0.4, 'g-calm', {'ease': 'out'}), (1.1, 'g-calm-in', {}), (1.9, 'g-calm-out', {}),
          (2.6, 'g-calm', {}), (3.1, 'g-rest', {})], 1.1)
-tense = R(rcz=0.16, lcz=0.16, rsz=0.24, lsz=-0.24, rex=-0.6, lex=-0.6, rwx=-0.2, lwx=-0.2, tx=0.07, hx=0.07, cx=0.03)
+tense = R(rcz=0.16, lcz=0.16, rsz=-0.24, lsz=0.24, rex=-0.6, lex=-0.6, rwx=-0.2, lwx=-0.2, tx=0.07, hx=0.07, cx=0.03)
 gesture('idle-tense', 'shoulders up, arms stiff and a little out, short shallow breaths, a glance',
         {'g-tense': tense, 'g-tense-in': {**tense, 'cx': 0.0, 'rcz': 0.2, 'lcz': 0.2},
          'g-tense-out': {**tense, 'cx': 0.05, 'hy': -0.1, 'ny': -0.03},
@@ -247,7 +247,7 @@ gesture('idle-tired', 'slumped, the arms heavy, the lids half shut; one long sig
          'g-tired-blink': {**tired, 'lid': 1.0}},
         [(0, 'g-rest', {}), (0.55, 'g-tired', {'ease': 'out'}), (1.2, 'g-tired-in', {}), (1.85, 'g-tired-sigh', {}),
          (2.15, 'g-tired-blink', {}), (2.4, 'g-tired', {}), (3.0, 'g-tired', {}), (3.6, 'g-rest', {})], 1.85)
-angry = R(rcz=0.2, lcz=0.2, rsx=0.1, rsz=0.34, lsx=0.1, lsz=-0.34, rex=-0.95, lex=-0.95, rwx=-0.4, lwx=-0.4, rfy=0.3,
+angry = R(rcz=0.2, lcz=0.2, rsx=0.1, rsz=-0.34, lsx=0.1, lsz=0.34, rex=-0.95, lex=-0.95, rwx=-0.4, lwx=-0.4, rfy=0.3,
           lfy=-0.3, tx=0.16, cx=0.06, hx=0.16, nx=0.05, lid=0.3)
 gesture('idle-angry', 'chest forward, head low, fists clenched, a hard breath and a tremor',
         {'g-angry': angry, 'g-angry-in': {**angry, 'cx': 0.14, 'tx': 0.12, 'hx': 0.1, 'rcz': 0.26, 'lcz': 0.26},
@@ -258,8 +258,8 @@ gesture('idle-angry', 'chest forward, head low, fists clenched, a hard breath an
          (2.1, 'g-angry', {}), (2.6, 'g-rest', {})], 1.1)
 
 # ---- flinch: a flick of fear, back to guard -----------------------------------------------------------------------------
-flinch = R(tx=0.22, cx=0.12, hx=0.2, hy=-0.2, rcz=0.3, lcz=0.3, rsx=-0.65, rsz=0.2, rex=-1.5, lsx=-0.65, lsz=-0.2,
-           lex=-1.5, lid=0.9, tz=0.06, rwx=0.3, lwx=0.3)
+flinch = R(tx=0.22, cx=0.12, hx=0.2, hy=-0.2, rcz=0.3, lcz=0.3, rsx=-1.2, rsz=0.5, rex=-1.9, lsx=-1.2, lsz=-0.5,
+           lex=-1.9, lid=0.9, tz=0.06, rwx=0.3, lwx=0.3)
 gesture('flinch', 'a flick of fear: the head ducks, the arms jump up, the eyes shut, then it eases',
         {'g-flinch-antic': R(cx=-0.05, tx=-0.04, hx=-0.06, rcz=0.04, lcz=0.04), 'g-flinch': flinch,
          'g-flinch-over': mix(REST, flinch, 1.15),
@@ -268,7 +268,7 @@ gesture('flinch', 'a flick of fear: the head ducks, the arms jump up, the eyes s
          (0.3, 'g-flinch', {}), (0.55, 'g-flinch', {}), (0.9, 'g-flinch-ease', {'ease': 'in'}), (1.3, 'g-rest', {})], 0.3)
 
 # ---- surprise: a start back, the hands up, the head up; then it eases ---------------------------------------------------
-surprise = R(tx=-0.14, cx=-0.1, hx=-0.2, rsx=-0.55, rsz=0.8, rex=-0.7, lsx=-0.55, lsz=-0.8, lex=-0.7, rwx=0.6, lwx=0.6,
+surprise = R(tx=-0.14, cx=-0.1, hx=-0.2, rsx=-0.6, rsz=-0.8, rex=-0.7, lsx=-0.6, lsz=0.8, lex=-0.7, rwx=0.6, lwx=0.6,
              rcz=0.14, lcz=0.14, nx=-0.06)
 gesture('surprise', 'a tiny dip, then a start back with the hands thrown up and the head high',
         {'g-surprise-antic': R(tx=0.05, cx=0.04, hx=0.06, rsz=0.1, lsz=-0.1), 'g-surprise': surprise,
@@ -277,7 +277,7 @@ gesture('surprise', 'a tiny dip, then a start back with the hands thrown up and 
          (0.42, 'g-surprise', {}), (1.0, 'g-surprise', {}), (1.4, 'g-surprise-ease', {'ease': 'in'}), (1.9, 'g-rest', {})], 0.42)
 
 # ---- hit-reaction: struck on the left flank: tense, a jerk away, the arms fly, a stagger forward, recover --------------------
-hit = R(tx=-0.2, cx=-0.2, hx=-0.22, cy=0.2, ty=0.25, tz=0.18, hy=-0.2, rsx=0.5, rsz=0.9, rex=-0.4, lsx=-0.2, lsz=-0.7,
+hit = R(tx=-0.2, cx=-0.2, hx=-0.22, cy=0.2, ty=0.25, tz=0.18, hy=-0.2, rsx=0.5, rsz=-0.9, rex=-0.4, lsx=-0.2, lsz=0.7,
         lex=-0.6, rwx=0.4, lwx=0.4, rcz=0.1, lcz=0.2, lid=0.7)
 gesture('hit-reaction', 'the body tenses, is thrown away from the blow, the arms fly, it staggers forward and recovers',
         {'g-hit-antic': R(tx=0.09, cx=0.07, hx=0.06, rcz=0.14, lcz=0.14, rsx=-0.1, lsx=-0.1), 'g-hit': hit, 'g-hit-over': mix(REST, hit, 1.3),
