@@ -1321,8 +1321,8 @@
      "answer": "parry-left",
      "result": "clash",
      "gap": 2.37,
-     "contact": 4.523,
      "s": 0.777,
+     "contact": 4.523,
      "bladeGap": 0,
      "apart": 1.91,
      "end": 5.13
@@ -1346,8 +1346,8 @@
      "answer": "parry-high",
      "result": "clash",
      "gap": 2.3,
-     "contact": 6.547,
      "s": 0.799,
+     "contact": 6.547,
      "bladeGap": 0.084,
      "apart": 1.75,
      "end": 7.471
@@ -1372,8 +1372,8 @@
      "answer": "dodge-left",
      "result": "miss",
      "gap": 2.357,
-     "contact": 8.718,
      "s": 0.75,
+     "contact": 8.718,
      "bladeGap": 0,
      "apart": 1.814,
      "end": 9.268
@@ -1413,8 +1413,8 @@
      "answer": "parry-right",
      "result": "clash",
      "gap": 1.95,
-     "contact": 11.031,
      "s": 0.593,
+     "contact": 11.031,
      "bladeGap": 0,
      "apart": 1.49,
      "end": 11.668
@@ -1438,8 +1438,8 @@
      "answer": "parry-low",
      "result": "clash",
      "gap": 1.845,
-     "contact": 13.005,
      "s": 0.304,
+     "contact": 13.005,
      "bladeGap": 0.134,
      "apart": 1.395,
      "end": 13.963
@@ -1518,8 +1518,8 @@
      "answer": "stagger-back",
      "result": "hit",
      "gap": 1.898,
-     "contact": 22.034,
      "s": 0.75,
+     "contact": 22.034,
      "bladeGap": 0,
      "apart": 2.038,
      "end": 23.917

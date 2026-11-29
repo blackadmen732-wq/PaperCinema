@@ -1,4 +1,4 @@
-// FIGHT: a fight written as PHRASES (face-off, exchange, bind, pause, reset, finish) and compiled into ordinary keys
+// FIGHT: a fight written as PHRASES (face-off, exchange, flurry, feint via result, bind, pause, reset, dash-through, get-up, finish) and compiled into ordinary keys
 // for both fighters, plus the clash windows, the duel window, the body impacts and the two-hand windows (docs/FIGHT.md).
 // Pure module (no three.js). tools/fight.mjs runs it on a film and writes the result into the film, every generated
 // key tagged with "note": "fight:<id> ...", so compiling again replaces exactly what it made.
@@ -74,8 +74,10 @@ export function stripFight(film, id, F = null) {
     const made = F?._twoHand?.[pid] ?? [];
     if (p.twoHand) p.twoHand = p.twoHand.filter((w) => !made.some((m) => m[0] === w[0] && m[1] === w[1]));
     if (p.twoHand && !p.twoHand.length) delete p.twoHand;
+    if (p.life && F?._life?.[pid]) p.life = p.life.filter((e) => !F._life[pid].includes(e.join(',')));
+    if (p.life && !p.life.length) delete p.life;
   }
-  for (const f of ['clashes', 'duels', 'impacts', 'ramps']) {
+  for (const f of ['clashes', 'duels', 'impacts', 'ramps', 'cameraMoves']) {
     if (!film[f]) continue;
     film[f] = film[f].filter((c) => !mine(c.note));
     if (!film[f].length) delete film[f];
@@ -100,19 +102,23 @@ function compileOne(film, F, { moves, fight, reach, clips }) {
     S[side] = { id: ids[side], x: at ? at[0] : st.x, z: at ? at[1] : st.z, ry: st.ry, pose: st.pose, free: F.t, keys: [], one: [] };
   }
   const other = (s) => (s === 'a' ? 'b' : 'a');
-  const face = () => { S.a.ry = faceRy(S.a, S.b); S.b.ry = faceRy(S.b, S.a); };
+  // the facing keeps its turns: a spin leaves a fighter at ry + 2 pi, and the next face() must not unwind it
+  const unwrap = (a, ref) => a + 2 * Math.PI * Math.round((ref - a) / (2 * Math.PI));
+  const face = () => { S.a.ry = unwrap(faceRy(S.a, S.b), S.a.ry); S.b.ry = unwrap(faceRy(S.b, S.a), S.b.ry); };
   const key = (s, t, pose, extra = {}, what = '') => {
     S[s].keys.push({ t: r3(t), pose, x: r3(S[s].x), z: r3(S[s].z), ry: r3(S[s].ry), ...extra, note: note(what) });
     S[s].pose = pose;
   };
   const hold = (s, t, what = 'hold') => key(s, t, S[s].pose, {}, what);
   /** the beats of a move as plain keys (positions from the fighter's state); returns the keys and the end time */
-  const play = (s, name, t, { speed = 1, cutAfter = null } = {}) => {
+  const play = (s, name, t, { speed = 1, cutAfter = null, until = null } = {}) => {
     if (!Array.isArray(moves[name])) throw new Error(`fight ${id}: "${name}" is not a beat move in library/moves.json`);
     let ex = expandMoves([{ t, move: name, x: S[s].x, z: S[s].z, ry: S[s].ry, speed }], moves, clips);
     if (cutAfter !== null) ex = ex.slice(0, cutAfter + 1);
+    if (until !== null) ex = ex.filter((k) => k.t < until);   // a move stopped short (a block that is too late)
     ex.forEach((k, i) => S[s].keys.push({ ...k, t: r3(k.t), x: r3(k.x), z: r3(k.z), ry: r3(k.ry), note: note(i === 0 ? `${name}` : `${name} beat ${i}`) }));
     const last = ex[ex.length - 1];
+    if (!last) return t;
     S[s].x = last.x; S[s].z = last.z; S[s].ry = last.ry; S[s].pose = last.pose ?? S[s].pose;
     if ((fight.moves[name]?.hands ?? 2) === 1) S[s].one.push([t, last.t]);
     return last.t;
@@ -156,10 +162,14 @@ function compileOne(film, F, { moves, fight, reach, clips }) {
   }
 
   const plan = [];
+  const lifeWins = [];                      // where the life layer (breath, hand drift) is damped: it moved a clash 5 cm off
   let t = F.t;
   face();
   hold('a', t, 'start'); hold('b', t, 'start');
-  for (const [pi, ph] of F.phrases.entries()) {
+  // a flurry is a run of quick exchanges: every blow cut off after its follow-through, no held beat, the next one at once
+  const phrases = F.phrases.flatMap((ph) => ph.do !== 'flurry' ? [ph]
+    : ph.blows.map((b, k) => ({ do: 'exchange', quick: true, pause: 0.02, setup: ph.setup ?? 0.12, result: 'clash', ...b, flurry: k, ...(k === 0 && ph.pause !== undefined ? { pause: ph.pause } : {}) })));
+  for (const [pi, ph] of phrases.entries()) {
     const row = { i: pi, do: ph.do, t: r3(t), at: { a: [r3(S.a.x), r3(S.a.z)], b: [r3(S.b.x), r3(S.b.z)] } };
     if (ph.do === 'face-off' || ph.do === 'reset') {
       // both take their guard and settle at the gap, circling the middle by `circle` radians
@@ -187,18 +197,18 @@ function compileOne(film, F, { moves, fight, reach, clips }) {
       const result = ph.do === 'finish' ? 'hit' : (ph.result ?? 'clash');
       let ansName = ph.answer && ph.answer !== 'auto' ? ph.answer : null;
       if (!ansName) {
-        const role = result === 'clash' ? 'parry' : result === 'miss' ? 'dodge' : 'react';
+        const role = ['clash', 'late', 'feint'].includes(result) ? 'parry' : result === 'miss' ? 'dodge' : 'react';
         ansName = role === 'react' ? 'stagger-back'
           : Object.entries(fight.moves).find(([, m]) => m.role === role && (m.covers ?? []).includes(att.line))?.[0];
         if (!ansName) throw new Error(`fight ${id} phrase ${pi}: no ${role} in library/fight.json covers the line "${att.line}" of ${ph.attack}`);
       }
       const ans = info(ansName, 'answer');
-      if (result === 'clash' && ans.role !== 'parry') throw new Error(`fight ${id} phrase ${pi}: a clash needs a parry (got ${ansName})`);
-      const sol = solveGap(att, ans, result);
+      if (['clash', 'late', 'feint'].includes(result) && ans.role !== 'parry') throw new Error(`fight ${id} phrase ${pi}: a clash needs a parry (got ${ansName})`);
+      const sol = solveGap(att, ans, result === 'feint' ? 'clash' : result);   // a feint is spaced like the clash it baits
       const g = Math.max(sol.g, R.minGap);
       // set-up: close (or open) the distance and take the attack's own first guard; `retreat` = the defender gives ground
       const d0 = dist(S[X], S[Y]), dd = g - d0, mover = ph.retreat ? Y : X;
-      const setup = Math.max(R.setup, Math.abs(dd) / R.stepSpeed + 0.2);
+      const setup = ph.setup !== undefined ? Math.max(ph.setup, Math.abs(dd) / 3.2 + 0.04) : Math.max(R.setup, Math.abs(dd) / R.stepSpeed + 0.2);
       const t0 = Math.max(t, S[X].free, S[Y].free);
       hold(X, t0, 'set'); hold(Y, t0, 'set');
       if (Math.abs(dd) > 0.02) {
@@ -211,14 +221,24 @@ function compileOne(film, F, { moves, fight, reach, clips }) {
       key(Y, t0 + setup, S[Y].pose === 'stagger' ? 'chudan' : S[Y].pose, {}, 'set');
       const speed = ph.speed ?? 1;
       let T = t0 + setup + (ph.pause ?? 0.25);
-      let tc = T + (result === 'clash' ? sol.dt : att.t) / speed;
-      let ta = result === 'hit' ? tc : tc - ans.t - R.lead;
-      const ready = t0 + setup + 0.05;
+      let tc = T + (['clash', 'feint'].includes(result) ? sol.dt : att.t) / speed;
+      let ta = result === 'hit' ? tc : result === 'late' ? tc - ans.t + (ph.late ?? 0.1) : tc - ans.t - R.lead;
+      const ready = ph.quick ? t0 + 0.03 : t0 + setup + 0.05;   // a quick blow: the answer may start while the attacker closes
       if (result !== 'hit' && ta < ready) { T += ready - ta; tc += ready - ta; ta = ready; }
       hold(X, T - 0.01, 'still');
-      const endX = play(X, ph.attack, T, { speed, cutAfter: ph.do === 'finish' ? moves[ph.attack].length - 2 : null });
+      const cutX = ph.do === 'finish' ? moves[ph.attack].length - 2 : result === 'feint' ? Math.max(1, att.key - 1) : ph.quick ? att.key + 1 : null;
+      let endX = play(X, ph.attack, T, { speed, cutAfter: cutX });
+      if (result === 'feint') { key(X, endX + 0.22, from, { ease: 'out' }, 'feint drawn back'); endX += 0.22; }
       let endY;
-      if (result === 'hit') {
+      if (result === 'late') {
+        // the block comes late: it is still rising when the cut lands, and the hit goes through it
+        hold(Y, ta - 0.01, 'reads it (late)');
+        play(Y, ansName, ta, { until: tc - FR });
+        key(Y, tc + 0.06, 'stagger', { ease: 'snap', drag: 0 }, 'hit through the block');
+        endY = play(Y, 'stagger-back', tc + 0.1);
+        const part = att.line === 'shomen' ? 'head' : att.line === 'yoko' ? 'belly' : 'chest';
+        (film.impacts ??= []).push({ t: r3(tc), at: `${S[Y].id}.${part}`, intensity: 0.85, ink: !!ph.ink, note: note(`late parry ${ph.attack}`) });
+      } else if (result === 'hit') {
         hold(Y, tc - FR, 'struck');
         if (ph.do === 'finish') {
           // the struck fighter: snaps back on the contact frame, folds to his knees, stays down
@@ -235,13 +255,13 @@ function compileOne(film, F, { moves, fight, reach, clips }) {
         (film.impacts ??= []).push({ t: r3(tc), at: `${S[Y].id}.${part}`, intensity: ph.do === 'finish' ? 1.0 : 0.7, ink: ph.do === 'finish', note: note(`hit ${ph.attack}`) });
       } else {
         hold(Y, ta - 0.01, 'reads it');
-        endY = play(Y, ansName, ta);
+        endY = play(Y, ansName, ta, { cutAfter: ph.quick && ans.key !== undefined ? ans.key + 1 : null });
       }
       if (result === 'clash') {
         // the clash aim turns the defender's wrist the last centimetres; 35 deg (the default) left the bench's overhead
         // block 4.7 cm short of the cut at the planned instant, so a tight plan gets more turn (the validator warns past 60)
         (film.clashes ??= []).push({ t: r3(tc), until: r3(tc + (ph.hold ?? 0.12)), attacker: S[X].id, defender: S[Y].id, s: r3(sol.s),
-          ...(sol.d > 0.04 ? { maxDeg: 50 } : {}), note: note(`clash ${ph.attack} / ${ansName}`) });
+          ...(sol.d > 0.04 ? { maxDeg: 60 } : {}), note: note(`clash ${ph.attack} / ${ansName}`) });
       }
       // checks on the measured poses at the contact: the bodies apart, a dodge clear of the blade
       const rootX = att.root, rootY = toA([ans.root[0], 0, ans.root[1]], g);
@@ -255,6 +275,7 @@ function compileOne(film, F, { moves, fight, reach, clips }) {
         row.clear = r3(clear);
         if (clear < R.dodgeClear) warn.push(`the dodge clears the blade by ${(clear * 100).toFixed(0)} cm only (want ${R.dodgeClear * 100})`);
       }
+      lifeWins.push([T - 1.2, tc + 0.5]);
       S[X].free = endX; S[Y].free = endY;
       t = Math.max(endX, ph.do === 'finish' ? tc + 0.3 : endY);
       if (ph.do === 'finish') {
@@ -265,8 +286,65 @@ function compileOne(film, F, { moves, fight, reach, clips }) {
         S[X].free = t;
         hold(Y, Math.max(t, endY + 0.5), 'down');
       }
-      Object.assign(row, { by: S[X].id, attack: ph.attack, answer: ansName, result, gap: r3(g), contact: r3(tc), s: r3(sol.s),
-        bladeGap: r3(sol.d), apart: r3(apart), end: r3(t), ...(warn.length ? { warn } : {}) });
+      Object.assign(row, { by: S[X].id, attack: ph.attack, answer: ansName, result, gap: r3(g), s: r3(sol.s),
+        ...(result === 'feint' ? { bait: r3(tc) } : { contact: r3(tc) }), ...(ph.quick ? { quick: true } : {}),
+        ...(ph.flurry !== undefined ? { flurry: ph.flurry } : {}), bladeGap: r3(sol.d), apart: r3(apart), end: r3(t), ...(warn.length ? { warn } : {}) });
+    } else if (ph.do === 'get-up') {
+      // the fighter on the ground rises; the other holds his ground
+      const W = ph.who ?? 'b', t0 = Math.max(t, S[W].free);
+      hold('a', t0, 'set'); hold('b', t0, 'set');
+      const end = play(W, ph.move ?? 'get-up', t0 + 0.05);
+      S[W].free = end;
+      hold(other(W), end, 'waits');
+      t = end;
+      row.end = r3(t); row.who = S[W].id;
+    } else if (ph.do === 'dash-through') {
+      // THE DASH-THROUGH CUT (docs/ANIME-FIGHTS.md): both charge, cut as they pass, run on and stop back to back; a
+      // still beat of `hold` s with nothing happening (the loser stands, unmarked); then he is struck down
+      const X = ph.by ?? 'a', Y = other(X);
+      const t0 = Math.max(t, S.a.free, S.b.free), g0 = dist(S.a, S.b);
+      const ux = (S[Y].x - S[X].x) / g0, uz = (S[Y].z - S[X].z) / g0, px = uz, pz = -ux;   // along the line, and the left of X
+      const off = ph.lateral ?? 0.3, run = ph.run ?? 1.0;
+      const mx = (S.a.x + S.b.x) / 2, mz = (S.a.z + S.b.z) / 2;
+      hold('a', t0, 'set'); hold('b', t0, 'set');
+      const T = t0 + (ph.pause ?? 0.9), charge = ph.charge ?? 0.42, tc = T + charge, tf = tc + (ph.hold ?? 1.1);
+      // d = how far a fighter has come from his start towards the other's; he passes the middle at d = g0 / 2
+      const start = { a: [S.a.x, S.a.z], b: [S.b.x, S.b.z] };
+      const place = (s, d) => {
+        const sg = s === X ? 1 : -1, st = start[s];
+        S[s].x = st[0] + sg * ux * d + sg * px * off; S[s].z = st[1] + sg * uz * d + sg * pz * off;
+      };
+      const aPose = ph.attack ?? 'yoko-contact', dPose = ph.counter ?? 'kesa-contact';
+      const wind = (s) => (s === X ? 'waki-right' : 'kesa-windup');
+      key(X, T - 0.01, S[X].pose, {}, 'dash still'); key(Y, T - 0.01, S[Y].pose, {}, 'dash still');
+      for (const s of [X, Y]) {
+        S[s].ry = unwrap(faceRy(S[s], S[other(s)]), S[s].ry);
+        place(s, g0 / 2 - 0.9);                                 // the load: a step in, the blade drawn back
+        key(s, T + charge * 0.45, wind(s), { ease: 'antic', crouch: 0.2 }, 'dash load');
+        place(s, g0 / 2);                                       // the pass: side by side, mid-way
+        key(s, tc, s === X ? aPose : dPose, { ease: 'snap', drag: 0 }, 'dash cut');
+        place(s, g0 / 2 + run * 0.55);
+        key(s, tc + 0.12, s === X ? 'yoko-finish' : 'kesa-finish', { settle: 0.8 }, 'dash through');
+        place(s, g0 / 2 + run);
+        key(s, tc + 0.45, s === X ? 'yoko-finish' : 'kesa-finish', { ease: 'out', settle: 0.6 }, 'dash stops');
+      }
+      // the stillness: the winner holds his follow-through (the blade out), the loser stands with his back to him
+      hold(X, tf, 'zanshin'); hold(Y, tf - 0.02, 'stands');
+      // the delayed hit: he is cut now, folds, falls
+      key(Y, tf + 0.1, 'stagger', { ease: 'snap', drag: 0 }, 'cut lands');
+      key(Y, tf + 0.55, 'stagger', { crouch: 0.2 }, 'reel');
+      key(Y, tf + 1.05, 'kneel-collapse', { settle: 0.6 }, 'falls');
+      let endY = tf + 1.05;
+      if ((ph.fall ?? 'kneel') === 'down') endY = play(Y, 'fall-back', tf + 1.15);
+      S[Y].one.push([tf, Infinity]);
+      (film.impacts ??= []).push({ t: r3(tf + 0.1), at: `${S[Y].id}.${ph.part ?? 'chest'}`, intensity: 1.0, ink: true, note: note('dash-through: the cut lands') });
+      // the blades meet once, as they pass: a clash window so the engine shows sparks on the pass
+      (film.clashes ??= []).push({ t: r3(tc), until: r3(tc + 0.1), attacker: S[X].id, defender: S[Y].id, s: 0.5, maxDeg: 60, note: note('dash-through: the blades touch') });
+      lifeWins.push([T - 0.3, tc + 0.6]);
+      S[X].free = tf + 0.5; S[Y].free = endY;
+      t = Math.max(S[X].free, endY) + (ph.after ?? 0.2);
+      hold(X, t, 'after'); hold(Y, t, 'down');
+      Object.assign(row, { by: S[X].id, pass: r3(tc), contact: r3(tc), delayed: r3(tf + 0.1), end: r3(t), gap: r3(g0) });
     } else if (ph.do === 'bind') {
       // tsubazeriai: both step in, blades locked near the guards, a push, the loser is shoved back
       const b = info('bind', 'bind');
@@ -290,6 +368,7 @@ function compileOne(film, F, { moves, fight, reach, clips }) {
       // the struggle: a push and a give, then the winner's shove
       key(W, T + dur - 0.35, 'bind', { tx: 0.32, crouch: 0.24 }, 'bind push');
       key(L, T + dur - 0.35, 'bind', { tx: 0.12, crouch: 0.16 }, 'bind give');
+      lifeWins.push([T - 0.2, T + dur]);
       (film.clashes ??= []).push({ t: r3(T + 0.25), until: r3(T + dur), attacker: S[W].id, defender: S[L].id, s: r3(best.s), note: note('bind') });
       const endL = play(L, 'stagger-back', T + dur);
       const endW = play(W, 'step-in', T + dur + 0.05);
@@ -297,7 +376,7 @@ function compileOne(film, F, { moves, fight, reach, clips }) {
       t = Math.max(endW, endL);
       Object.assign(row, { winner: S[W].id, gap: r3(best.g), contact: r3(T + 0.25), s: r3(best.s), bladeGap: r3(best.d), end: r3(t) });
     } else {
-      throw new Error(`fight ${id} phrase ${pi}: unknown "do": ${ph.do} (face-off, exchange, bind, pause, reset, finish)`);
+      throw new Error(`fight ${id} phrase ${pi}: unknown "do": ${ph.do} (face-off, exchange, flurry, feint via result, bind, pause, reset, dash-through, get-up, finish)`);
     }
     plan.push(row);
   }
@@ -322,6 +401,14 @@ function compileOne(film, F, { moves, fight, reach, clips }) {
     }
     const made = wins.map(([u, v]) => [r3(u), r3(Math.min(v, tEnd))]);
     p.twoHand = [...(p.twoHand ?? []), ...made].sort((u, v) => u[0] - v[0]);
+    // the life envelope: 1 in the stillnesses, damped to 0 around every blade contact (a held pause let the hand drift
+    // bring a planned clash 5 cm off the block: measured 29 Nov, the verify found no contact)
+    const lwins = lifeWins.map((w) => [...w]).sort((u, v) => u[0] - v[0]).reduce((m, w) => (m.length && w[0] - m[m.length - 1][1] < 0.9 ? (m[m.length - 1][1] = Math.max(m[m.length - 1][1], w[1]), m) : [...m, w]), []);
+    const env = lwins.flatMap(([a, b]) => [[r3(a - 0.35), 1], [r3(a), 0], [r3(b), 0], [r3(b + 0.5), 1]]);
+    const madeLife = env.map((e) => e.join(','));
+    const old = (p.life ?? []).filter((e) => !(F._life?.[S[s].id] ?? []).includes(e.join(',')));
+    p.life = [...old, ...env].sort((u, v) => u[0] - v[0]);
+    (F._life ??= {})[S[s].id] = madeLife;
     (F._twoHand ??= {})[S[s].id] = made;
   }
   (film.duels ??= []).push({ a: F.a, b: F.b, from: r3(F.t), to: r3(tEnd), note: note('duel') });
@@ -371,6 +458,7 @@ function fightCamera(film, F, plan, ids, note) {
   const beats = [], ramps = [];
   let faceoffs = 0;
   let curRow = null;
+  const MINCUT = F.minCut ?? 0.5;                               // no two cuts closer than this (a flurry would strobe)
   const push = (b) => {
     if (b.subjects?.length === 2 && !b.basis) {               // a two-shot: turn it so both fit the narrow frame
       const sz = Math.min(...['size', 'size0', 'size1'].map((k) => b[k]).filter((v) => v));
@@ -378,7 +466,9 @@ function fightCamera(film, F, plan, ids, note) {
       delete b.fit;
       for (const k of ['az', 'az0', 'az1']) if (b[k] !== undefined) b[k] = r3(b[k] + d);
     }
-    if (!beats.length || b.tb > beats[beats.length - 1].tb + 0.05) beats.push(b); };
+    const force = b.force; delete b.force;
+    if (!beats.length || b.tb >= beats[beats.length - 1].tb + (force ? 0.05 : MINCUT)) beats.push(b);
+  };
   for (const r of plan) {
     curRow = r;
     const L = lineAz(r);
@@ -397,11 +487,33 @@ function fightCamera(film, F, plan, ids, note) {
         push({ ...W, tb: r3(r.contact + 0.9), cut: true, subjects: [ids[X], ids[Y]], az0: r3(L - 24), az1: r3(L - 32), elev: 7,
           size0: 0.36, size1: 0.44, screen: [0.5, 0.56], feel: 'crane', note: note('camera: the aftermath, wide') });
       } else {
-        push({ ...W, tb: r3(r.t + 0.1), cut: true, subjects: [ids[X]], basis: 'target', target: ids[Y], az: r3(ots(r, X, 24)), elev: 3,
+        const c = r.contact ?? r.bait, k = r.flurry ?? 0;
+        if (!r.quick) push({ ...W, tb: r3(r.t + 0.1), cut: true, subjects: [ids[X]], basis: 'target', target: ids[Y], az: r3(ots(r, X, 24)), elev: 3,
           size: 1.0, screen: [0.5, 0.55], fov: 32, note: note(`camera: ${ids[X]} winds up (${r.attack}) over ${ids[Y]}'s shoulder`) });
-        push({ ...W, tb: r3(r.contact - 0.22), cut: true, subjects: [ids[X], ids[Y]], az0: r3(L + (X === 'a' ? 10 : -10)), az1: r3(L), elev: 2,
-          size: 0.56, screen: [0.5, 0.56], feel: 'handheld', note: note(`camera: the ${r.result}, side-on`) });
+        // a flurry alternates its angles blow by blow (low, high, close): the cuts keep the rhythm of the blows
+        push({ ...W, tb: r3(c - (r.quick ? 0.12 : 0.22)), cut: true, subjects: [ids[X], ids[Y]], az0: r3(L + (X === 'a' ? 10 : -10) + (r.quick ? 14 * (k % 2 ? 1 : -1) : 0)), az1: r3(L), elev: r.quick ? (k % 2 ? 7 : -6) : 2,
+          size: r.quick ? 0.5 + 0.08 * (k % 3) : 0.56, screen: [0.5, 0.56], feel: 'handheld', note: note(`camera: the ${r.result}, side-on`) });
+        if (r.result === 'late') ramps.push({ tb: r3(c - 0.1), rate: 0.4, in: 0.05, hold: 0.25, out: 0.15, note: note('the late block: the hit goes through') });
       }
+    } else if (r.do === 'dash-through') {
+      const X = r.by === ids.a ? 'a' : 'b', Y = X === 'a' ? 'b' : 'a';
+      push({ ...W, tb: r3(r.t + 0.05), cut: true, subjects: both, az0: r3(L - 6), az1: r3(L + 6), elev: 2, size0: 0.4, size1: 0.48, screen: [0.5, 0.56],
+        feel: 'locked', note: note('camera: the stillness before the dash, a slow push') });
+      push({ ...W, tb: r3(r.pass - 0.34), cut: true, subjects: both, az0: r3(L + 20), az1: r3(L + 10), elev: -10, size0: 0.5, size1: 0.56, screen: [0.5, 0.58],
+        fit: 0.3, feel: 'torpedo', force: true, note: note('camera: the charge, low') });
+      ramps.push({ tb: r3(r.pass - 0.1), rate: 0.3, in: 0.04, hold: 0.45, out: 0.25, note: note('the pass') });
+      (film.cameraMoves ??= []).push({ move: 'whip', t: r3(r.pass - 0.34), dur: 0.14, deg: 35, dir: X === 'a' ? 1 : -1, note: note('whip into the charge') });
+      push({ ...W, tb: r3(r.pass + 0.62), cut: true, subjects: both, az0: r3(L - 20), az1: r3(L - 24), elev: 8, size0: 0.34, size1: 0.36, screen: [0.5, 0.56],
+        feel: 'locked', note: note('camera: after the pass, wide and still: nothing has happened yet') });
+      push({ ...W, tb: r3(r.delayed - 0.5), cut: true, subjects: [ids[Y]], basis: 'target', target: ids[X], az: r3(ots(r, Y, 20)), elev: 0,
+        aim: 'head', size: 2.2, screen: [0.5, 0.5], fov: 28, feel: 'locked', force: true, note: note(`camera: ${ids[Y]}'s face as the cut is realised`) });
+      ramps.push({ tb: r3(r.delayed - 0.05), rate: 0.25, in: 0.04, hold: 0.8, out: 0.3, note: note('the delayed cut lands') });
+      (film.cameraMoves ??= []).push({ move: 'dutch', t: r3(r.delayed - 0.02), deg: 6, in: 0.08, hold: 0.4, out: 0.3, note: note('dutch on the delayed hit') });
+      push({ ...W, tb: r3(r.delayed + 0.9), cut: true, subjects: both, az0: r3(L + 10), az1: r3(L), elev: 4, size0: 0.4, size1: 0.44, screen: [0.5, 0.56],
+        feel: 'crane', note: note('camera: he falls, wide') });
+    } else if (r.do === 'get-up') {
+      push({ ...W, tb: r3(r.t + 0.05), cut: true, subjects: both, az0: r3(L - 10), az1: r3(L + 6), elev: -3, size0: 0.4, size1: 0.44, screen: [0.5, 0.56],
+        note: note('camera: he gets up') });
     } else if (r.do === 'bind') {
       push({ ...W, tb: r3(r.t + 0.15), cut: true, subjects: both, az: r3(L + 28), elev: -8, size0: 0.5, size1: 0.72, screen: [0.5, 0.6], fit: 1.5,
         note: note('camera: the bind, low, pushing in') });
@@ -417,6 +529,7 @@ function fightCamera(film, F, plan, ids, note) {
   if (!keep.length && beats.length) beats[0] = { ...beats[0], tb: 0 };   // nothing before the fight: its first shot opens the film
   film.camera = [...keep, ...beats].sort((u, v) => (u.tb ?? u.act ?? u.t) - (v.tb ?? v.act ?? v.t));
   if (!film.camera.length || (film.camera[0].tb ?? film.camera[0].act ?? film.camera[0].t) > 0) film.camera[0] = { ...film.camera[0], cut: false };
+  if (film.cameraMoves) film.cameraMoves = film.cameraMoves.sort((u, v) => u.t - v.t);
   film.ramps = [...(film.ramps ?? []).filter((x) => !mine(x.note)), ...ramps].sort((u, v) => (u.tb ?? u.t) - (v.tb ?? v.t));
   if (!film.ramps.length) delete film.ramps;
   (film.cameraOpts ??= {}).solver = 2;

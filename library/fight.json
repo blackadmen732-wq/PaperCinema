@@ -35,6 +35,8 @@
   "noto": {"role": "finish", "hands": 1},
   "gyaku-kesa": {"role": "attack", "line": "gyaku-kesa", "hands": 2, "from": "chudan"},
   "parry-right": {"role": "parry", "covers": ["gyaku-kesa", "tsuki"], "hands": 2, "key": 1},
-  "parry-low": {"role": "parry", "covers": ["kiri-age", "yoko"], "hands": 2, "key": 1}
+  "parry-low": {"role": "parry", "covers": ["kiri-age", "yoko"], "hands": 2, "key": 1},
+  "leap-cut": {"role": "attack", "line": "shomen", "hands": 2, "from": "jodan"},
+  "knock-flight": {"role": "react", "hands": 1}
  }
 }
