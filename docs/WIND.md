@@ -64,8 +64,8 @@ top-level `"wind"`); `build_set.py --wind-film film/x.json` takes a film's, `--n
 `wind.apply_pine_sway(scene, W)` finds every kit `pine` (root empty with `kit == "pine"`, children `_trunk` and
 `_needles`, origin at the base) and keys `rotation_quaternion` on both children for frames 1-240:
 the trunk leans as a 0.45 Hz spring pushed by `wind_at` at the tree's own position, the needle object adds a
-1.3 Hz spring on top (the pads whip, the trunk sways). Gain scales with `height / 7`; trunk lean is capped at 7 deg,
-the pads add up to 3 deg. Pivot is the tree base. Test: section 5.
+1.3 Hz spring on top (the pads whip, the trunk sways). Gain scales with `height / 7`; trunk lean is capped at 9 deg,
+the pads add up to 4 deg. Pivot is the tree base. Test: section 5.
 
 ## 5. Test render
 

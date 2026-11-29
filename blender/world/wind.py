@@ -86,7 +86,7 @@ def apply_pine_sway(scene, W, fps=24, frames=(1, 240)):
         fx, fz = wp.x, -wp.y                                    # film coordinates
         h = max(trunk.dimensions.z, 3.0)
         s = h / 7.0
-        slow, quick = Spring(0.45, 0.18, 0.0075 * s), Spring(1.3, 0.12, 0.0025 * s, 3.0)
+        slow, quick = Spring(0.45, 0.18, 0.016 * s, 9.0), Spring(1.3, 0.12, 0.005 * s, 4.0)
         inv = root.matrix_world.to_quaternion().inverted()
         for ob in (trunk, needles):
             ob.rotation_mode = 'QUATERNION'
