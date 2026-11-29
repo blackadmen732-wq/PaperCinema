@@ -1,0 +1,6 @@
+{
+  "_about": "Variants of the ONE doll head shell (blender/character/doll_head.py). size scales the whole shell about the chin, skull_len the front-to-back depth, jaw_w the jaw and cheek width, neck_len the sleeve into the collar (m), recess how far the face socket steps back (m). A recipe says {\"part\": \"doll_head\", \"params\": {\"variant\": \"standard\"}}.",
+  "standard": {"size": 1.0, "skull_len": 1.0, "jaw_w": 1.0, "neck_len": 0.11, "recess": 0.005},
+  "narrow":   {"size": 0.96, "skull_len": 0.95, "jaw_w": 0.88, "neck_len": 0.11, "recess": 0.005},
+  "broad":    {"size": 1.04, "skull_len": 1.02, "jaw_w": 1.12, "neck_len": 0.11, "recess": 0.005}
+}

@@ -5,7 +5,7 @@
   "clear": 1.6,
   "polyhaven": true,
   "lighting": {
-    "preset": "dusk",
+    "preset": "dusk-2d5",
     "sun": {
       "elev": 2.5,
       "az": 12,

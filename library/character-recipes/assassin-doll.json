@@ -1,0 +1,4 @@
+{"id": "assassin-doll", "extends": "assassin-ai.json", "drop": ["face", "neck"],
+ "add": [{"part": "doll_head", "params": {"variant": "narrow"}}, {"part": "doll_hood", "params": {"style": "hood"}}],
+ "face": "face-long-jaw",
+ "note": "Assassin on the DOLL HEAD: a hood cut from the shell's rings (open at the front), the long-jaw face mask in it."}

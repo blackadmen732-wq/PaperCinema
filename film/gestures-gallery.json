@@ -1,0 +1,388 @@
+{
+ "title": "Gestures gallery: the upper-body acting library, one character on the beach",
+ "note": "every gesture once, 0.5 s apart; same names and timings on every character. Built by film/src/gestures-gallery.py",
+ "page": "engine/motion.html",
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "format": "vertical",
+ "duration": 77.971,
+ "mode": "dawn",
+ "motion": {
+  "overlap": true,
+  "lockFeet": true
+ },
+ "stage": {
+  "mark": "MARK_center",
+  "origin": true,
+  "turn": 0
+ },
+ "cast": {
+  "hero": {
+   "character": "musashi",
+   "face": "eyes",
+   "recipe": "musashi-ai"
+  },
+  "target": {
+   "character": "kojiro",
+   "face": "eyes",
+   "recipe": "kojiro-ai2",
+   "hidden": true
+  }
+ },
+ "index": [
+  {
+   "move": "hand-on-hilt",
+   "t": 1.0,
+   "end": 2.79,
+   "peak": 1.764,
+   "peakFrame": 53
+  },
+  {
+   "move": "ready-to-draw",
+   "t": 3.29,
+   "end": 6.56,
+   "peak": 5.105,
+   "peakFrame": 153
+  },
+  {
+   "move": "point",
+   "t": 7.06,
+   "end": 9.655,
+   "peak": 8.419,
+   "peakFrame": 253
+  },
+  {
+   "move": "reach-and-take",
+   "t": 10.155,
+   "end": 13.03,
+   "peak": 12.094,
+   "peakFrame": 363
+  },
+  {
+   "move": "give",
+   "t": 13.53,
+   "end": 17.671,
+   "peak": 15.958,
+   "peakFrame": 479
+  },
+  {
+   "move": "two-hand-hold",
+   "t": 18.171,
+   "end": 20.678,
+   "peak": 19.183,
+   "peakFrame": 575
+  },
+  {
+   "move": "wave",
+   "t": 21.178,
+   "end": 23.815,
+   "peak": 22.307,
+   "peakFrame": 669
+  },
+  {
+   "move": "beckon",
+   "t": 24.315,
+   "end": 27.211,
+   "peak": 25.775,
+   "peakFrame": 773
+  },
+  {
+   "move": "hand-to-chest",
+   "t": 27.711,
+   "end": 29.908,
+   "peak": 28.471,
+   "peakFrame": 854
+  },
+  {
+   "move": "cover-face",
+   "t": 30.408,
+   "end": 33.911,
+   "peak": 31.195,
+   "peakFrame": 936
+  },
+  {
+   "move": "fists-tense",
+   "t": 34.411,
+   "end": 37.159,
+   "peak": 34.971,
+   "peakFrame": 1049
+  },
+  {
+   "move": "shrug",
+   "t": 37.659,
+   "end": 40.701,
+   "peak": 38.577,
+   "peakFrame": 1157
+  },
+  {
+   "move": "nod",
+   "t": 41.201,
+   "end": 42.501,
+   "peak": 41.541,
+   "peakFrame": 1246
+  },
+  {
+   "move": "head-shake",
+   "t": 43.001,
+   "end": 44.401,
+   "peak": 43.561,
+   "peakFrame": 1307
+  },
+  {
+   "move": "look-around",
+   "t": 44.901,
+   "end": 48.117,
+   "peak": 45.597,
+   "peakFrame": 1368
+  },
+  {
+   "move": "idle-calm",
+   "t": 48.617,
+   "end": 51.717,
+   "peak": 49.717,
+   "peakFrame": 1492
+  },
+  {
+   "move": "idle-tense",
+   "t": 52.217,
+   "end": 55.736,
+   "peak": 53.855,
+   "peakFrame": 1616
+  },
+  {
+   "move": "idle-tired",
+   "t": 56.236,
+   "end": 60.228,
+   "peak": 58.478,
+   "peakFrame": 1754
+  },
+  {
+   "move": "idle-angry",
+   "t": 60.728,
+   "end": 65.756,
+   "peak": 63.54,
+   "peakFrame": 1906
+  },
+  {
+   "move": "flinch",
+   "t": 66.256,
+   "end": 69.62,
+   "peak": 67.062,
+   "peakFrame": 2012
+  },
+  {
+   "move": "surprise",
+   "t": 70.12,
+   "end": 72.781,
+   "peak": 70.857,
+   "peakFrame": 2126
+  },
+  {
+   "move": "hit-reaction",
+   "t": 73.281,
+   "end": 76.971,
+   "peak": 73.691,
+   "peakFrame": 2211
+  }
+ ],
+ "performances": {
+  "hero": {
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": "g-rest",
+     "x": 0.0,
+     "z": 0.0,
+     "ry": 0.0
+    },
+    {
+     "t": 1.0,
+     "move": "hand-on-hilt",
+     "note": "hand-on-hilt"
+    },
+    {
+     "t": 3.29,
+     "move": "ready-to-draw",
+     "note": "ready-to-draw"
+    },
+    {
+     "t": 7.06,
+     "move": "point",
+     "note": "point"
+    },
+    {
+     "t": 10.155,
+     "move": "reach-and-take",
+     "note": "reach-and-take"
+    },
+    {
+     "t": 13.53,
+     "move": "give",
+     "note": "give"
+    },
+    {
+     "t": 18.171,
+     "move": "two-hand-hold",
+     "note": "two-hand-hold"
+    },
+    {
+     "t": 21.178,
+     "move": "wave",
+     "note": "wave"
+    },
+    {
+     "t": 24.315,
+     "move": "beckon",
+     "note": "beckon"
+    },
+    {
+     "t": 27.711,
+     "move": "hand-to-chest",
+     "note": "hand-to-chest"
+    },
+    {
+     "t": 30.408,
+     "move": "cover-face",
+     "note": "cover-face"
+    },
+    {
+     "t": 34.411,
+     "move": "fists-tense",
+     "note": "fists-tense"
+    },
+    {
+     "t": 37.659,
+     "move": "shrug",
+     "note": "shrug"
+    },
+    {
+     "t": 41.201,
+     "move": "nod",
+     "note": "nod"
+    },
+    {
+     "t": 43.001,
+     "move": "head-shake",
+     "note": "head-shake"
+    },
+    {
+     "t": 44.901,
+     "move": "look-around",
+     "note": "look-around"
+    },
+    {
+     "t": 48.617,
+     "move": "idle-calm",
+     "note": "idle-calm"
+    },
+    {
+     "t": 52.217,
+     "move": "idle-tense",
+     "note": "idle-tense"
+    },
+    {
+     "t": 56.236,
+     "move": "idle-tired",
+     "note": "idle-tired"
+    },
+    {
+     "t": 60.728,
+     "move": "idle-angry",
+     "note": "idle-angry"
+    },
+    {
+     "t": 66.256,
+     "move": "flinch",
+     "note": "flinch"
+    },
+    {
+     "t": 70.12,
+     "move": "surprise",
+     "note": "surprise"
+    },
+    {
+     "t": 73.281,
+     "move": "hit-reaction",
+     "note": "hit-reaction"
+    },
+    {
+     "t": 77.471,
+     "pose": "g-rest"
+    }
+   ],
+   "life": [
+    [
+     0,
+     0.35
+    ]
+   ]
+  },
+  "target": {
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": "neutral",
+     "x": 30.0,
+     "z": 30.0,
+     "ry": 0.0
+    }
+   ]
+  }
+ },
+ "paperSurface": {
+  "angle": 36.0,
+  "ink": 0.85,
+  "width": 0.003,
+  "light": 0.55,
+  "mottle": 0.12,
+  "mottle_scale": 7.0,
+  "ao": 0.35
+ },
+ "wind": {
+  "to": [
+   0.15,
+   -1.0
+  ],
+  "strength": 3.2,
+  "gust": 0.6,
+  "seed": 2
+ },
+ "cameraOpts": {
+  "solver": 2,
+  "aperture": 4.0
+ },
+ "effects": {
+  "dof": 4.0,
+  "motionBlur": 0.5,
+  "vignette": 0.3,
+  "postFx": true
+ },
+ "fade": {
+  "in": 0,
+  "out": 0.0
+ },
+ "camera": [
+  {
+   "t": 0.0,
+   "rig": "compose",
+   "subjects": [
+    "hero"
+   ],
+   "basis": "facing",
+   "az0": -25,
+   "az1": -25,
+   "elev": 2,
+   "size": 1.1,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "fov": 30,
+   "feel": "dolly",
+   "note": "FRONT: the upper body, the arms and the head"
+  }
+ ],
+ "sounds": [],
+ "titles": []
+}

@@ -1,2962 +1,4414 @@
 {
-  "_about": "Generated parts (Tripo, TRELLIS, ...) as DATA. Each entry is prepared once by tools/ai_part.py (raw model -> cut, fitted, reduced, painted paper part in <prepared>/) and registered automatically by blender/character/part_registry.py as a rigid part a recipe can name. Rigid only: a generated mesh is one fused shell, so it is a hat, a head, a mask, a plate, a prop - never a body that bends. cut = keep above this fraction of the model height; fit = where the cut plane goes in the rig (bottom_z, metres), how tall the kept piece is (height, metres) and where the neck skin is centred (neck_xy); faces = facets after reduction; dark_below = sRGB luminance under which paint counts as dark (hair sheet, ink); glow = which paint glows. lantern = how much of the character's inner glow comes through each sheet (the folded mask takes 1.0; ink blocks it). Body sections (fit.mode 'body'): one fit for the whole generated figure, then `keep` = the section's box in rig metres, `palette` = the paint colours it may contain (nearest wins), `rigid`/`bones` = bound like the folded part it replaces.",
-  "kojiro_head_t1": {
-    "label": "Sasaki Kojiro: head, face and hair (Tripo test 1)",
-    "slot": "face",
-    "socket": "face",
-    "bone": "head",
-    "layer": 40,
-    "raw": "output/tripo/kojiro-head-model-1.pbr.glb",
-    "prepared": "assets/models/ai/kojiro_head_t1",
-    "source": {
-      "service": "Tripo API (commercial use with an API key)",
-      "reference": "research/ref-origami-samurai-standing.jpg (head crop: output/tripo/ref-head-crop.png)",
-      "concept_task": "ac3b022a-dcb8-48fa-89ca-f90cb0cdb798 (generate_image, 5 credits)",
-      "model_task": "58e6aa09-14ae-4198-81f9-d1301821b52a (image_to_model, v3.0-20250812, 30 credits)",
-      "date": "2026-11-27"
-    },
-    "cut": 0.355,
-    "fit": {
-      "bottom_z": 1.499,
-      "height": 0.284,
-      "neck_xy": [
-        0.0,
-        0.0
-      ],
-      "why": "chin to crown = 0.225 m (the rig's head: today's mask runs 1.506-1.731), so the kept piece (cut just under the chin to the top of the bun) is 0.284 m and the chin lands at 1.506; the head is then 0.147 m wide, about a third of the shoulders, as on a person"
-    },
-    "faces": 4000,
-    "dark_below": 0.3,
-    "glow": {
-      "min_sat": 0.35,
-      "hue": [
-        20,
-        65
-      ],
-      "rgb": [
-        1.0,
-        0.52,
-        0.14
-      ],
-      "strength": 3.5
-    },
-    "sheets": {
-      "skin": "washi_natural",
-      "hair": "washi_sumi"
-    },
-    "ink": [
-      0.018,
-      0.016,
-      0.015
-    ],
-    "lantern": {
-      "skin": 0.4,
-      "hair": 0.0
-    }
+ "_about": "Generated parts (Tripo, TRELLIS, ...) as DATA. Each entry is prepared once by tools/ai_part.py (raw model -> cut, fitted, reduced, painted paper part in <prepared>/) and registered automatically by blender/character/part_registry.py as a rigid part a recipe can name. Rigid only: a generated mesh is one fused shell, so it is a hat, a head, a mask, a plate, a prop - never a body that bends. cut = keep above this fraction of the model height; fit = where the cut plane goes in the rig (bottom_z, metres), how tall the kept piece is (height, metres) and where the neck skin is centred (neck_xy); faces = facets after reduction; dark_below = sRGB luminance under which paint counts as dark (hair sheet, ink); glow = which paint glows. lantern = how much of the character's inner glow comes through each sheet (the folded mask takes 1.0; ink blocks it). Body sections (fit.mode 'body'): one fit for the whole generated figure, then `keep` = the section's box in rig metres, `palette` = the paint colours it may contain (nearest wins), `rigid`/`bones` = bound like the folded part it replaces.",
+ "kojiro_head_t1": {
+  "label": "Sasaki Kojiro: head, face and hair (Tripo test 1)",
+  "slot": "face",
+  "socket": "face",
+  "bone": "head",
+  "layer": 40,
+  "raw": "output/tripo/kojiro-head-model-1.pbr.glb",
+  "prepared": "assets/models/ai/kojiro_head_t1",
+  "source": {
+   "service": "Tripo API (commercial use with an API key)",
+   "reference": "research/ref-origami-samurai-standing.jpg (head crop: output/tripo/ref-head-crop.png)",
+   "concept_task": "ac3b022a-dcb8-48fa-89ca-f90cb0cdb798 (generate_image, 5 credits)",
+   "model_task": "58e6aa09-14ae-4198-81f9-d1301821b52a (image_to_model, v3.0-20250812, 30 credits)",
+   "date": "2026-11-27"
   },
-  "kojiro_torso_t1": {
-    "raw": "output/tripo/kojiro-body-model-1.pbr.glb",
-    "facing": "+x",
-    "source": {
-      "service": "Tripo API",
-      "concept_task": "text_to_image (5 credits): output/tripo/kojiro-body-concept-3.image.png",
-      "model_task": "932f8eff-e1e4-41ac-8f67-2b9bcafc61a9 (image_to_model v3.0, 30 credits)",
-      "date": "2026-11-27"
-    },
-    "fit": {
-      "mode": "body",
-      "shoulder_frac": 0.74,
-      "shoulder_z": 1.4,
-      "why": "one fit for the whole body: feet at 0, the shoulder line (74% of the figure) at 1.40 m; the obi then lands at ~0.93 and the chin at ~1.50, on the rig"
-    },
-    "label": "Kojiro torso: haori body, kosode, obi (Tripo body t1)",
-    "slot": "torso",
-    "socket": "chest",
-    "prepared": "assets/models/ai/kojiro_torso_t1",
-    "keep": {
-      "x": [
-        -0.215,
-        0.215
-      ],
-      "z": [
-        0.86,
-        1.5
-      ]
-    },
-    "faces": 5000,
-    "palette": [
-      {
-        "name": "crimson",
-        "rgb": [
-          [
-            0.745,
-            0.216,
-            0.137
-          ],
-          [
-            0.635,
-            0.18,
-            0.114
-          ],
-          [
-            0.518,
-            0.141,
-            0.094
-          ]
-        ]
-      },
-      {
-        "name": "cream",
-        "rgb": [
-          [
-            0.827,
-            0.757,
-            0.651
-          ]
-        ]
-      },
-      {
-        "name": "black",
-        "rgb": [
-          [
-            0.165,
-            0.129,
-            0.129
-          ]
-        ]
-      },
-      {
-        "name": "oxblood",
-        "rgb": [
-          [
-            0.435,
-            0.192,
-            0.18
-          ],
-          [
-            0.314,
-            0.129,
-            0.125
-          ]
-        ]
-      }
-    ],
-    "sheets": {
-      "crimson": "washi_crimson",
-      "cream": "washi_natural",
-      "black": "washi_sumi",
-      "oxblood": "card_oxblood"
-    },
-    "rigid": false,
-    "bones": [
-      "hips",
-      "torso",
-      "upper"
-    ]
+  "cut": 0.355,
+  "fit": {
+   "bottom_z": 1.499,
+   "height": 0.284,
+   "neck_xy": [
+    0.0,
+    0.0
+   ],
+   "why": "chin to crown = 0.225 m (the rig's head: today's mask runs 1.506-1.731), so the kept piece (cut just under the chin to the top of the bun) is 0.284 m and the chin lands at 1.506; the head is then 0.147 m wide, about a third of the shoulders, as on a person"
   },
-  "kojiro_sleeve_L_t1": {
-    "raw": "output/tripo/kojiro-body-model-1.pbr.glb",
-    "facing": "+x",
-    "source": {
-      "service": "Tripo API",
-      "concept_task": "text_to_image (5 credits): output/tripo/kojiro-body-concept-3.image.png",
-      "model_task": "932f8eff-e1e4-41ac-8f67-2b9bcafc61a9 (image_to_model v3.0, 30 credits)",
-      "date": "2026-11-27"
-    },
-    "fit": {
-      "mode": "body",
-      "shoulder_frac": 0.74,
-      "shoulder_z": 1.4,
-      "why": "one fit for the whole body: feet at 0, the shoulder line (74% of the figure) at 1.40 m; the obi then lands at ~0.93 and the chin at ~1.50, on the rig"
-    },
-    "label": "Kojiro left haori sleeve, shoulder to cuff (Tripo body t1)",
-    "slot": "sleeve_upper",
-    "socket": "shoulder.L",
-    "prepared": "assets/models/ai/kojiro_sleeve_L_t1",
-    "keep": {
-      "x": [
-        0.2,
-        0.75
-      ],
-      "z": [
-        0.92,
-        1.55
-      ]
-    },
-    "faces": 2500,
-    "palette": [
-      {
-        "name": "crimson",
-        "rgb": [
-          [
-            0.745,
-            0.216,
-            0.137
-          ],
-          [
-            0.635,
-            0.18,
-            0.114
-          ],
-          [
-            0.518,
-            0.141,
-            0.094
-          ]
-        ]
-      },
-      {
-        "name": "cream",
-        "rgb": [
-          [
-            0.827,
-            0.757,
-            0.651
-          ]
-        ]
-      }
-    ],
-    "sheets": {
-      "crimson": "washi_crimson",
-      "cream": "washi_natural"
-    },
-    "rigid": false,
-    "bones": [
-      "lS",
-      "lT"
-    ]
+  "faces": 4000,
+  "dark_below": 0.3,
+  "glow": {
+   "min_sat": 0.35,
+   "hue": [
+    20,
+    65
+   ],
+   "rgb": [
+    1.0,
+    0.52,
+    0.14
+   ],
+   "strength": 3.5
   },
-  "kojiro_sleeve_R_t1": {
-    "raw": "output/tripo/kojiro-body-model-1.pbr.glb",
-    "facing": "+x",
-    "source": {
-      "service": "Tripo API",
-      "concept_task": "text_to_image (5 credits): output/tripo/kojiro-body-concept-3.image.png",
-      "model_task": "932f8eff-e1e4-41ac-8f67-2b9bcafc61a9 (image_to_model v3.0, 30 credits)",
-      "date": "2026-11-27"
-    },
-    "fit": {
-      "mode": "body",
-      "shoulder_frac": 0.74,
-      "shoulder_z": 1.4,
-      "why": "one fit for the whole body: feet at 0, the shoulder line (74% of the figure) at 1.40 m; the obi then lands at ~0.93 and the chin at ~1.50, on the rig"
-    },
-    "label": "Kojiro right haori sleeve, shoulder to cuff (Tripo body t1)",
-    "slot": "sleeve_upper",
-    "socket": "shoulder.R",
-    "prepared": "assets/models/ai/kojiro_sleeve_R_t1",
-    "keep": {
-      "x": [
-        -0.75,
-        -0.2
-      ],
-      "z": [
-        0.92,
-        1.55
-      ]
-    },
-    "faces": 2500,
-    "palette": [
-      {
-        "name": "crimson",
-        "rgb": [
-          [
-            0.745,
-            0.216,
-            0.137
-          ],
-          [
-            0.635,
-            0.18,
-            0.114
-          ],
-          [
-            0.518,
-            0.141,
-            0.094
-          ]
-        ]
-      },
-      {
-        "name": "cream",
-        "rgb": [
-          [
-            0.827,
-            0.757,
-            0.651
-          ]
-        ]
-      }
-    ],
-    "sheets": {
-      "crimson": "washi_crimson",
-      "cream": "washi_natural"
-    },
-    "rigid": false,
-    "bones": [
-      "lS",
-      "lT"
-    ]
+  "sheets": {
+   "skin": "washi_natural",
+   "hair": "washi_sumi"
   },
-  "kojiro_hakama_t1": {
-    "raw": "output/tripo/kojiro-body-model-1.pbr.glb",
-    "facing": "+x",
-    "source": {
-      "service": "Tripo API",
-      "concept_task": "text_to_image (5 credits): output/tripo/kojiro-body-concept-3.image.png",
-      "model_task": "932f8eff-e1e4-41ac-8f67-2b9bcafc61a9 (image_to_model v3.0, 30 credits)",
-      "date": "2026-11-27"
-    },
-    "fit": {
-      "mode": "body",
-      "shoulder_frac": 0.74,
-      "shoulder_z": 1.4,
-      "why": "one fit for the whole body: feet at 0, the shoulder line (74% of the figure) at 1.40 m; the obi then lands at ~0.93 and the chin at ~1.50, on the rig"
-    },
-    "label": "Kojiro hakama: waist and skirt above the split (Tripo body t1)",
-    "slot": "armor",
-    "socket": "obi",
-    "prepared": "assets/models/ai/kojiro_hakama_t1",
-    "keep": {
-      "x": [
-        -0.32,
-        0.32
-      ],
-      "z": [
-        0.52,
-        0.93
-      ]
-    },
-    "faces": 3000,
-    "palette": [
-      {
-        "name": "oxblood",
-        "rgb": [
-          [
-            0.435,
-            0.192,
-            0.18
-          ],
-          [
-            0.314,
-            0.129,
-            0.125
-          ],
-          [
-            0.518,
-            0.141,
-            0.094
-          ]
-        ]
-      },
-      {
-        "name": "black",
-        "rgb": [
-          [
-            0.165,
-            0.129,
-            0.129
-          ]
-        ]
-      }
-    ],
-    "sheets": {
-      "oxblood": "card_oxblood",
-      "black": "washi_sumi"
-    },
-    "rigid": false,
-    "bones": [
-      "hips",
-      "lthigh",
-      "rthigh"
-    ],
-    "layer": 52
-  },
-  "kojiro_leg_L_t1": {
-    "raw": "output/tripo/kojiro-body-model-1.pbr.glb",
-    "facing": "+x",
-    "source": {
-      "service": "Tripo API",
-      "concept_task": "text_to_image (5 credits): output/tripo/kojiro-body-concept-3.image.png",
-      "model_task": "932f8eff-e1e4-41ac-8f67-2b9bcafc61a9 (image_to_model v3.0, 30 credits)",
-      "date": "2026-11-27"
-    },
-    "fit": {
-      "mode": "body",
-      "shoulder_frac": 0.74,
-      "shoulder_z": 1.4,
-      "why": "one fit for the whole body: feet at 0, the shoulder line (74% of the figure) at 1.40 m; the obi then lands at ~0.93 and the chin at ~1.50, on the rig"
-    },
-    "label": "Kojiro hakama left leg below the split (Tripo body t1)",
-    "slot": "shin",
-    "socket": "knee.L",
-    "prepared": "assets/models/ai/kojiro_leg_L_t1",
-    "keep": {
-      "x": [
-        0.0,
-        0.4
-      ],
-      "z": [
-        0.12,
-        0.56
-      ]
-    },
-    "faces": 2500,
-    "palette": [
-      {
-        "name": "oxblood",
-        "rgb": [
-          [
-            0.435,
-            0.192,
-            0.18
-          ],
-          [
-            0.314,
-            0.129,
-            0.125
-          ],
-          [
-            0.518,
-            0.141,
-            0.094
-          ]
-        ]
-      },
-      {
-        "name": "black",
-        "rgb": [
-          [
-            0.165,
-            0.129,
-            0.129
-          ]
-        ]
-      }
-    ],
-    "sheets": {
-      "oxblood": "card_oxblood",
-      "black": "washi_sumi"
-    },
-    "rigid": false,
-    "bones": [
-      "lthigh",
-      "lshin",
-      "hips"
-    ]
-  },
-  "kojiro_leg_R_t1": {
-    "raw": "output/tripo/kojiro-body-model-1.pbr.glb",
-    "facing": "+x",
-    "source": {
-      "service": "Tripo API",
-      "concept_task": "text_to_image (5 credits): output/tripo/kojiro-body-concept-3.image.png",
-      "model_task": "932f8eff-e1e4-41ac-8f67-2b9bcafc61a9 (image_to_model v3.0, 30 credits)",
-      "date": "2026-11-27"
-    },
-    "fit": {
-      "mode": "body",
-      "shoulder_frac": 0.74,
-      "shoulder_z": 1.4,
-      "why": "one fit for the whole body: feet at 0, the shoulder line (74% of the figure) at 1.40 m; the obi then lands at ~0.93 and the chin at ~1.50, on the rig"
-    },
-    "label": "Kojiro hakama right leg below the split (Tripo body t1)",
-    "slot": "shin",
-    "socket": "knee.R",
-    "prepared": "assets/models/ai/kojiro_leg_R_t1",
-    "keep": {
-      "x": [
-        -0.4,
-        0.0
-      ],
-      "z": [
-        0.12,
-        0.56
-      ]
-    },
-    "faces": 2500,
-    "palette": [
-      {
-        "name": "oxblood",
-        "rgb": [
-          [
-            0.435,
-            0.192,
-            0.18
-          ],
-          [
-            0.314,
-            0.129,
-            0.125
-          ],
-          [
-            0.518,
-            0.141,
-            0.094
-          ]
-        ]
-      },
-      {
-        "name": "black",
-        "rgb": [
-          [
-            0.165,
-            0.129,
-            0.129
-          ]
-        ]
-      }
-    ],
-    "sheets": {
-      "oxblood": "card_oxblood",
-      "black": "washi_sumi"
-    },
-    "rigid": false,
-    "bones": [
-      "lthigh",
-      "lshin",
-      "hips"
-    ]
-  },
-  "kojiro_foot_L_t1": {
-    "raw": "output/tripo/kojiro-body-model-1.pbr.glb",
-    "facing": "+x",
-    "source": {
-      "service": "Tripo API",
-      "concept_task": "text_to_image (5 credits): output/tripo/kojiro-body-concept-3.image.png",
-      "model_task": "932f8eff-e1e4-41ac-8f67-2b9bcafc61a9 (image_to_model v3.0, 30 credits)",
-      "date": "2026-11-27"
-    },
-    "fit": {
-      "mode": "body",
-      "shoulder_frac": 0.74,
-      "shoulder_z": 1.4,
-      "why": "one fit for the whole body: feet at 0, the shoulder line (74% of the figure) at 1.40 m; the obi then lands at ~0.93 and the chin at ~1.50, on the rig"
-    },
-    "label": "Kojiro left tabi and sandal (Tripo body t1)",
-    "slot": "foot",
-    "socket": "ankle.L",
-    "prepared": "assets/models/ai/kojiro_foot_L_t1",
-    "keep": {
-      "x": [
-        0.0,
-        0.35
-      ],
-      "z": [
-        -0.02,
-        0.15
-      ]
-    },
-    "faces": 900,
-    "palette": [
-      {
-        "name": "cream",
-        "rgb": [
-          [
-            0.827,
-            0.757,
-            0.651
-          ]
-        ]
-      },
-      {
-        "name": "straw",
-        "rgb": [
-          [
-            0.659,
-            0.494,
-            0.349
-          ]
-        ]
-      },
-      {
-        "name": "black",
-        "rgb": [
-          [
-            0.165,
-            0.129,
-            0.129
-          ]
-        ]
-      }
-    ],
-    "sheets": {
-      "cream": "washi_bleached",
-      "straw": "washi_hat",
-      "black": "washi_sumi"
-    },
-    "rigid": true,
-    "bone": "lfoot"
-  },
-  "kojiro_foot_R_t1": {
-    "raw": "output/tripo/kojiro-body-model-1.pbr.glb",
-    "facing": "+x",
-    "source": {
-      "service": "Tripo API",
-      "concept_task": "text_to_image (5 credits): output/tripo/kojiro-body-concept-3.image.png",
-      "model_task": "932f8eff-e1e4-41ac-8f67-2b9bcafc61a9 (image_to_model v3.0, 30 credits)",
-      "date": "2026-11-27"
-    },
-    "fit": {
-      "mode": "body",
-      "shoulder_frac": 0.74,
-      "shoulder_z": 1.4,
-      "why": "one fit for the whole body: feet at 0, the shoulder line (74% of the figure) at 1.40 m; the obi then lands at ~0.93 and the chin at ~1.50, on the rig"
-    },
-    "label": "Kojiro right tabi and sandal (Tripo body t1)",
-    "slot": "foot",
-    "socket": "ankle.R",
-    "prepared": "assets/models/ai/kojiro_foot_R_t1",
-    "keep": {
-      "x": [
-        -0.35,
-        0.0
-      ],
-      "z": [
-        -0.02,
-        0.15
-      ]
-    },
-    "faces": 900,
-    "palette": [
-      {
-        "name": "cream",
-        "rgb": [
-          [
-            0.827,
-            0.757,
-            0.651
-          ]
-        ]
-      },
-      {
-        "name": "straw",
-        "rgb": [
-          [
-            0.659,
-            0.494,
-            0.349
-          ]
-        ]
-      },
-      {
-        "name": "black",
-        "rgb": [
-          [
-            0.165,
-            0.129,
-            0.129
-          ]
-        ]
-      }
-    ],
-    "sheets": {
-      "cream": "washi_bleached",
-      "straw": "washi_hat",
-      "black": "washi_sumi"
-    },
-    "rigid": true,
-    "bone": "rfoot"
-  },
-  "musashi": {
-    "kind": "body",
-    "label": "Miyamoto Musashi (Tripo body t1)",
-    "raw": "output/tripo/musashi-body-model-1.pbr.glb",
-    "facing": "+x",
-    "head": false,
-    "source": {
-      "service": "Tripo API",
-      "concept": "text_to_image 5 credits: output/tripo/musashi-body-concept-1.image.png",
-      "model_task": "54a77931-ea38-4545-b48c-c10f1d145c43 (image_to_model v3.0, 30 credits)",
-      "date": "2026-11-27"
-    },
-    "colors": {
-      "robe": [
-        [
-          0.169,
-          0.184,
-          0.216
-        ],
-        [
-          0.122,
-          0.145,
-          0.176
-        ],
-        [
-          0.09,
-          0.106,
-          0.129
-        ],
-        [
-          0.161,
-          0.18,
-          0.208
-        ],
-        [
-          0.118,
-          0.133,
-          0.161
-        ]
-      ],
-      "under": [
-        [
-          0.812,
-          0.714,
-          0.525
-        ]
-      ],
-      "obi": [
-        [
-          0.106,
-          0.106,
-          0.106
-        ],
-        [
-          0.125,
-          0.114,
-          0.094
-        ],
-        [
-          0.078,
-          0.078,
-          0.078
-        ],
-        [
-          0.188,
-          0.165,
-          0.137
-        ],
-        [
-          0.165,
-          0.122,
-          0.082
-        ]
-      ],
-      "hakama": [
-        [
-          0.502,
-          0.333,
-          0.224
-        ],
-        [
-          0.435,
-          0.282,
-          0.18
-        ],
-        [
-          0.337,
-          0.216,
-          0.137
-        ],
-        [
-          0.216,
-          0.165,
-          0.122
-        ],
-        [
-          0.192,
-          0.137,
-          0.094
-        ],
-        [
-          0.455,
-          0.294,
-          0.192
-        ],
-        [
-          0.373,
-          0.235,
-          0.145
-        ],
-        [
-          0.278,
-          0.204,
-          0.141
-        ],
-        [
-          0.424,
-          0.322,
-          0.235
-        ]
-      ],
-      "tabi": [
-        [
-          0.741,
-          0.729,
-          0.714
-        ],
-        [
-          0.682,
-          0.671,
-          0.667
-        ]
-      ],
-      "straw": [
-        [
-          0.729,
-          0.584,
-          0.349
-        ],
-        [
-          0.6,
-          0.447,
-          0.224
-        ],
-        [
-          0.427,
-          0.286,
-          0.149
-        ]
-      ],
-      "skin": [
-        [
-          0.78,
-          0.624,
-          0.341
-        ],
-        [
-          0.863,
-          0.761,
-          0.584
-        ],
-        [
-          0.482,
-          0.408,
-          0.263
-        ]
-      ],
-      "hair": [
-        [
-          0.106,
-          0.102,
-          0.094
-        ],
-        [
-          0.255,
-          0.239,
-          0.212
-        ]
-      ],
-      "band": [
-        [
-          0.8,
-          0.8,
-          0.792
-        ],
-        [
-          0.624,
-          0.608,
-          0.58
-        ]
-      ]
-    },
-    "sheets": {
-      "robe": "card_indigo",
-      "under": "washi_natural",
-      "obi": "washi_sumi",
-      "hakama": "card_umber",
-      "tabi": "washi_bleached",
-      "straw": "washi_hat",
-      "skin": "washi_natural",
-      "hair": "washi_sumi",
-      "band": "washi_bleached"
-    },
-    "why": "the story bible (library/characters/musashi.json): slate indigo kosode, brown hakama, cream collar, white headband, wild hair; his chin sits at 82.6% of the figure (Kojiro 79%), so the head is cut from 1.53 m to keep the collar off the head bone",
-    "colors_from": "the 3D model's OWN paint (k-means per section of the facet paint, AI_PART_DUMP=1, 27 Nov), not the concept image: Tripo painted the robe a near-black navy, so concept colours sent 56% of the torso to \"obi\"",
-    "zones": {
-      "obi": [
-        {
-          "z": [
-            0.66,
-            1.09
-          ]
-        },
-        {
-          "z": [
-            -0.05,
-            0.16
-          ]
-        }
-      ]
-    },
-    "zones_why": "the black obi is a band at 0.98-1.08 m with its knot tails hanging to 0.69 m (plus the sandal thongs on the feet); anywhere else a black facet is a robe fold",
-    "head_why": "the face needs its paint baked (ink brows/eyes): musashi_head_t1 is the head-mode cut of this same model"
-  },
-  "musashi_head_t1": {
-    "label": "Miyamoto Musashi: head, face, hair, headband (cut from the Tripo body t1)",
-    "slot": "face",
-    "socket": "face",
-    "bone": "head",
-    "layer": 40,
-    "raw": "output/tripo/musashi-body-model-1.pbr.glb",
-    "facing": "+x",
-    "prepared": "assets/models/ai/musashi_head_t1",
-    "source": {
-      "service": "Tripo API",
-      "concept": "text_to_image 5 credits: output/tripo/musashi-body-concept-1.image.png",
-      "model_task": "54a77931-ea38-4545-b48c-c10f1d145c43 (image_to_model v3.0, 30 credits)",
-      "date": "2026-11-27"
-    },
-    "cut": 0.8203,
-    "fit": {
-      "bottom_z": 1.51,
-      "height": 0.34,
-      "neck_xy": [
-        0.0,
-        0.0
-      ],
-      "why": "the same scale as his body sections (0.340 m kept = chin to crown at the figure's own scale); the cut sits just under the chin (at 1.53 m it caught the top of the collar and left a flat shelf under the chin), and the cut goes to 1.51 m, the top of the folded neck (at the figure's own 1.552 m the head floated 4 cm above it; 27 Nov)"
-    },
-    "faces": 4000,
-    "dark_below": 0.3,
-    "palette": [
-      {
-        "name": "skin",
-        "rgb": [
-          [
-            0.78,
-            0.624,
-            0.341
-          ],
-          [
-            0.863,
-            0.761,
-            0.584
-          ],
-          [
-            0.482,
-            0.408,
-            0.263
-          ]
-        ]
-      },
-      {
-        "name": "hair",
-        "rgb": [
-          [
-            0.106,
-            0.102,
-            0.094
-          ],
-          [
-            0.255,
-            0.239,
-            0.212
-          ]
-        ]
-      },
-      {
-        "name": "band",
-        "rgb": [
-          [
-            0.8,
-            0.8,
-            0.792
-          ],
-          [
-            0.624,
-            0.608,
-            0.58
-          ]
-        ]
-      }
-    ],
-    "sheets": {
-      "skin": "washi_natural",
-      "hair": "washi_sumi",
-      "band": "washi_bleached"
-    },
-    "ink": [
-      0.018,
-      0.016,
-      0.015
-    ],
-    "lantern": {
-      "skin": 0.4,
-      "hair": 0.0,
-      "band": 0.0
-    }
-  },
-  "hood_ninja_t1": {
-    "label": "Ninja hood and face wrap, amber eyes (look board: Assassin)",
-    "slot": "face",
-    "socket": "face",
-    "bone": "head",
-    "layer": 40,
-    "raw": "output/tripo/board/model-hood.pbr.glb",
-    "prepared": "assets/models/ai/hood_ninja_t1",
-    "source": {
-      "service": "Tripo API",
-      "concept": "output/tripo/board/concept-hood.image.png (text_to_image, 5 credits)",
-      "model": "output/tripo/board/model-hood.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
-      "prompt": "output/tripo/board/prompts.txt",
-      "date": "2026-11-27"
-    },
-    "facing": "+x",
-    "cut": 0.37,
-    "fit": {
-      "mode": "box",
-      "size": {
-        "x_at_eyes": 0.2
-      },
-      "anchor": {
-        "x": [
-          "eyes",
-          0.0
-        ],
-        "y": [
-          "eyes",
-          -0.095
-        ],
-        "z": [
-          "eyes",
-          1.615
-        ]
-      },
-      "why": "a hood over a head: 0.20 m across the eyes (the AI heads are ~0.15 m + cloth), eyes where the heads have them (1.615 m, just behind the face front at -0.125); the concept's toy bust below the shoulders cut off (cut 0.37)"
-    },
-    "faces": 3000,
-    "dark_below": 0.3,
-    "glow": {
-      "min_sat": 0.35,
-      "hue": [
-        20,
-        65
-      ],
-      "rgb": [
-        1.0,
-        0.52,
-        0.14
-      ],
-      "strength": 3.5
-    },
-    "palette": [
-      {
-        "name": "cloth",
-        "rgb": [
-          [
-            0.094,
-            0.094,
-            0.102
-          ],
-          [
-            0.176,
-            0.176,
-            0.188
-          ],
-          [
-            0.275,
-            0.275,
-            0.29
-          ]
-        ]
-      }
-    ],
-    "sheets": {
-      "cloth": "washi_sumi"
-    },
-    "paint_on": [
-      "cloth"
-    ],
-    "lantern": {
-      "cloth": 0.0
-    }
-  },
-  "kabuto_t1": {
-    "label": "Kabuto helmet: black lacquer bowl, gold crescent crest, red lacing (look board: Samurai/Warrior)",
-    "slot": "hat",
-    "socket": "head_top",
-    "bone": "head",
-    "raw": "output/tripo/board/model-kabuto.pbr.glb",
-    "prepared": "assets/models/ai/kabuto_t1",
-    "source": {
-      "service": "Tripo API",
-      "concept": "output/tripo/board/concept-kabuto.image.png (text_to_image, 5 credits)",
-      "model": "output/tripo/board/model-kabuto.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
-      "prompt": "output/tripo/board/prompts.txt",
-      "date": "2026-11-27"
-    },
-    "facing": "+x",
-    "fit": {
-      "mode": "box",
-      "size": {
-        "x": 0.42
-      },
-      "anchor": {
-        "x": [
-          "mid",
-          0.0
-        ],
-        "y": [
-          "mid",
-          0.015
-        ],
-        "z": [
-          "min",
-          1.5
-        ]
-      },
-      "why": "the bowl is ~56% of the width with its side flaps, so 0.42 m makes a ~0.24 m bowl over a 0.15-0.17 m head; the neck guard's lowest edge at 1.50 m (the nape)"
-    },
-    "faces": 4000,
-    "dark_below": 0.3,
-    "palette": [
-      {
-        "name": "lacquer",
-        "rgb": [
-          [
-            0.086,
-            0.086,
-            0.094
-          ],
-          [
-            0.176,
-            0.176,
-            0.188
-          ],
-          [
-            0.294,
-            0.294,
-            0.314
-          ]
-        ]
-      },
-      {
-        "name": "gold",
-        "rgb": [
-          [
-            0.745,
-            0.588,
-            0.275
-          ],
-          [
-            0.902,
-            0.784,
-            0.471
-          ],
-          [
-            0.588,
-            0.451,
-            0.196
-          ]
-        ]
-      },
-      {
-        "name": "cord",
-        "rgb": [
-          [
-            0.667,
-            0.118,
-            0.118
-          ],
-          [
-            0.824,
-            0.216,
-            0.176
-          ],
-          [
-            0.471,
-            0.078,
-            0.078
-          ]
-        ]
-      }
-    ],
-    "sheets": {
-      "lacquer": "card_charcoal",
-      "gold": "card_gold",
-      "cord": "washi_crimson"
-    }
-  },
-  "oni_light_t1": {
-    "label": "Oni mask, cream washi with crimson horns (look board: masks)",
-    "slot": "face",
-    "socket": "face",
-    "bone": "head",
-    "layer": 40,
-    "raw": "output/tripo/board/model-oni_light.pbr.glb",
-    "prepared": "assets/models/ai/oni_light_t1",
-    "source": {
-      "service": "Tripo API",
-      "concept": "output/tripo/board/concept-oni_light.image.png (text_to_image, 5 credits)",
-      "model": "output/tripo/board/model-oni_light.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
-      "prompt": "output/tripo/board/prompts.txt",
-      "date": "2026-11-27"
-    },
-    "facing": "+x",
-    "fit": {
-      "mode": "box",
-      "size": {
-        "z": 0.31
-      },
-      "anchor": {
-        "x": [
-          "mid",
-          0.0
-        ],
-        "y": [
-          "min",
-          -0.15
-        ],
-        "z": [
-          "min",
-          1.5
-        ]
-      },
-      "why": "a mask that is a whole head shell: chin to horn tips 0.31 m (a face is ~0.20 m chin to brow), chin at 1.50 m like the AI heads, its front 2.5 cm ahead of the AI faces (-0.125)"
-    },
-    "faces": 4000,
-    "dark_below": 0.3,
-    "palette": [
-      {
-        "name": "paper",
-        "rgb": [
-          [
-            0.882,
-            0.824,
-            0.647
-          ],
-          [
-            0.765,
-            0.706,
-            0.529
-          ],
-          [
-            0.627,
-            0.569,
-            0.412
-          ]
-        ]
-      },
-      {
-        "name": "red",
-        "rgb": [
-          [
-            0.784,
-            0.275,
-            0.176
-          ],
-          [
-            0.627,
-            0.176,
-            0.118
-          ],
-          [
-            0.882,
-            0.431,
-            0.314
-          ]
-        ]
-      },
-      {
-        "name": "dark",
-        "rgb": [
-          [
-            0.176,
-            0.137,
-            0.11
-          ],
-          [
-            0.314,
-            0.235,
-            0.176
-          ]
-        ]
-      }
-    ],
-    "sheets": {
-      "paper": "washi_natural",
-      "red": "washi_crimson",
-      "dark": "washi_sumi"
-    }
-  },
-  "oni_dark_t1": {
-    "label": "Oni mask, black lacquer with crimson horns, gold eyes, white fangs (look board: masks)",
-    "slot": "face",
-    "socket": "face",
-    "bone": "head",
-    "layer": 40,
-    "raw": "output/tripo/board/model-oni_dark.pbr.glb",
-    "prepared": "assets/models/ai/oni_dark_t1",
-    "source": {
-      "service": "Tripo API",
-      "concept": "output/tripo/board/concept-oni_dark.image.png (text_to_image, 5 credits)",
-      "model": "output/tripo/board/model-oni_dark.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
-      "prompt": "output/tripo/board/prompts.txt",
-      "date": "2026-11-27"
-    },
-    "facing": "+x",
-    "fit": {
-      "mode": "box",
-      "size": {
-        "z": 0.31
-      },
-      "anchor": {
-        "x": [
-          "mid",
-          0.0
-        ],
-        "y": [
-          "min",
-          -0.15
-        ],
-        "z": [
-          "min",
-          1.5
-        ]
-      },
-      "why": "a mask that is a whole head shell: chin to horn tips 0.31 m (a face is ~0.20 m chin to brow), chin at 1.50 m like the AI heads, its front 2.5 cm ahead of the AI faces (-0.125)"
-    },
-    "faces": 4000,
-    "dark_below": 0.3,
-    "palette": [
-      {
-        "name": "lacquer",
-        "rgb": [
-          [
-            0.086,
-            0.086,
-            0.094
-          ],
-          [
-            0.176,
-            0.176,
-            0.188
-          ],
-          [
-            0.294,
-            0.294,
-            0.314
-          ]
-        ]
-      },
-      {
-        "name": "red",
-        "rgb": [
-          [
-            0.667,
-            0.157,
-            0.137
-          ],
-          [
-            0.51,
-            0.098,
-            0.098
-          ],
-          [
-            0.824,
-            0.275,
-            0.216
-          ]
-        ]
-      },
-      {
-        "name": "gold",
-        "rgb": [
-          [
-            0.784,
-            0.627,
-            0.275
-          ],
-          [
-            0.902,
-            0.765,
-            0.431
-          ]
-        ]
-      },
-      {
-        "name": "white",
-        "rgb": [
-          [
-            0.902,
-            0.894,
-            0.863
-          ],
-          [
-            0.784,
-            0.776,
-            0.745
-          ]
-        ]
-      }
-    ],
-    "sheets": {
-      "lacquer": "card_charcoal",
-      "red": "washi_crimson",
-      "gold": "card_gold",
-      "white": "washi_bleached"
-    },
-    "glow": {
-      "min_sat": 0.35,
-      "hue": [
-        20,
-        65
-      ],
-      "rgb": [
-        1.0,
-        0.52,
-        0.14
-      ],
-      "strength": 3.5
-    },
-    "paint_on": [
-      "gold",
-      "lacquer"
-    ]
-  },
-  "fan_t1": {
-    "label": "Folding fan (sensu): cream washi, red sun, black ribs (look board: props)",
-    "slot": "accessory",
-    "socket": "hand.L",
-    "bone": "lH",
-    "raw": "output/tripo/board/model-fan.pbr.glb",
-    "prepared": "assets/models/ai/fan_t1",
-    "source": {
-      "service": "Tripo API",
-      "concept": "output/tripo/board/concept-fan.image.png (text_to_image, 5 credits)",
-      "model": "output/tripo/board/model-fan.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
-      "prompt": "output/tripo/board/prompts.txt",
-      "date": "2026-11-27"
-    },
-    "facing": "+x",
-    "fit": {
-      "mode": "box",
-      "rotate": [
-        0,
-        180,
-        0
-      ],
-      "size": {
-        "x": 0.44
-      },
-      "anchor": {
-        "x": [
-          "mid",
-          0.23
-        ],
-        "y": [
-          "mid",
-          -0.03
-        ],
-        "z": [
-          "max",
-          0.8
-        ]
-      },
-      "why": "an open sensu ~0.44 m across; held in the left hand, pivot in the grip (0.80 m), the leaf hanging below the hand and facing front in the rest pose"
-    },
-    "faces": 2500,
-    "dark_below": 0.3,
-    "palette": [
-      {
-        "name": "paper",
-        "rgb": [
-          [
-            0.882,
-            0.843,
-            0.706
-          ],
-          [
-            0.784,
-            0.745,
-            0.608
-          ],
-          [
-            0.667,
-            0.627,
-            0.51
-          ]
-        ]
-      },
-      {
-        "name": "red",
-        "rgb": [
-          [
-            0.784,
-            0.157,
-            0.137
-          ],
-          [
-            0.627,
-            0.118,
-            0.098
-          ]
-        ]
-      },
-      {
-        "name": "ribs",
-        "rgb": [
-          [
-            0.118,
-            0.118,
-            0.125
-          ],
-          [
-            0.235,
-            0.235,
-            0.243
-          ]
-        ]
-      }
-    ],
-    "sheets": {
-      "paper": "washi_natural",
-      "red": "washi_crimson",
-      "ribs": "card_charcoal"
-    }
-  },
-  "armored": {
-    "kind": "body",
-    "label": "Armoured samurai (Tripo body, look board: Samurai)",
-    "raw": "output/tripo/board/model-armored.pbr.glb",
-    "facing": "+x",
-    "head": true,
-    "fit": {
-      "mode": "body",
-      "shoulder_frac": 0.69,
-      "shoulder_z": 1.4,
-      "why": "the crest horns add 8% on top: the helmet bowl tops out at 0.92 of the figure where Musashi's hair does at 1.0, so his 0.74 becomes ~0.69 (the width profile: the neck guard starts at 0.78-0.80)"
-    },
-    "source": {
-      "service": "Tripo API",
-      "concept": "output/tripo/board/concept-armored.image.png (text_to_image, 5 credits)",
-      "model": "output/tripo/board/model-armored.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
-      "date": "2026-11-27"
-    },
-    "colors": {
-      "robe": [
-        [
-          0.267,
-          0.224,
-          0.204
-        ],
-        [
-          0.227,
-          0.18,
-          0.169
-        ],
-        [
-          0.094,
-          0.086,
-          0.078
-        ],
-        [
-          0.161,
-          0.137,
-          0.125
-        ],
-        [
-          0.376,
-          0.204,
-          0.192
-        ]
-      ],
-      "under": [
-        [
-          0.561,
-          0.165,
-          0.184
-        ],
-        [
-          0.576,
-          0.204,
-          0.212
-        ],
-        [
-          0.471,
-          0.157,
-          0.157
-        ]
-      ],
-      "obi": [
-        [
-          0.667,
-          0.529,
-          0.38
-        ],
-        [
-          0.627,
-          0.502,
-          0.376
-        ]
-      ],
-      "hakama": [
-        [
-          0.247,
-          0.216,
-          0.204
-        ],
-        [
-          0.204,
-          0.173,
-          0.165
-        ],
-        [
-          0.114,
-          0.106,
-          0.098
-        ],
-        [
-          0.255,
-          0.239,
-          0.227
-        ],
-        [
-          0.165,
-          0.157,
-          0.145
-        ],
-        [
-          0.098,
-          0.094,
-          0.09
-        ]
-      ],
-      "tabi": [
-        [
-          0.776,
-          0.765,
-          0.745
-        ]
-      ],
-      "straw": [
-        [
-          0.443,
-          0.341,
-          0.251
-        ],
-        [
-          0.58,
-          0.482,
-          0.384
-        ]
-      ],
-      "skin": [
-        [
-          0.431,
-          0.09,
-          0.051
-        ],
-        [
-          0.729,
-          0.133,
-          0.063
-        ]
-      ],
-      "hair": [
-        [
-          0.259,
-          0.239,
-          0.224
-        ],
-        [
-          0.161,
-          0.114,
-          0.106
-        ],
-        [
-          0.098,
-          0.098,
-          0.106
-        ]
-      ],
-      "band": [
-        [
-          0.831,
-          0.69,
-          0.467
-        ],
-        [
-          0.62,
-          0.518,
-          0.361
-        ]
-      ]
-    },
-    "sheets": {
-      "robe": "card_charcoal",
-      "under": "washi_crimson",
-      "obi": "washi_hat",
-      "hakama": "washi_sumi",
-      "tabi": "washi_bleached",
-      "straw": "washi_hat",
-      "skin": "washi_crimson",
-      "hair": "card_charcoal",
-      "band": "card_gold"
-    },
-    "classes_why": "the section classes are colour slots: robe = the black lacquer plates, under = the crimson lacing, obi = the tan belt, hakama = the charcoal hakama and skirt plates; on the head skin = the red menpo, hair = the black helmet, band = the gold crest",
-    "keep": {
-      "head": {
-        "z": [
-          1.58,
-          2.2
-        ]
-      }
-    },
-    "colors_from": "the model's own paint (AI_PART_DUMP=1 + k-means per section, 27 Nov)",
-    "classes": {
-      "sleeve_L": [
-        "robe",
-        "under",
-        "obi"
-      ],
-      "sleeve_R": [
-        "robe",
-        "under",
-        "obi"
-      ],
-      "hakama": [
-        "hakama",
-        "under",
-        "obi"
-      ],
-      "foot_L": [
-        "tabi",
-        "straw",
-        "hakama"
-      ],
-      "foot_R": [
-        "tabi",
-        "straw",
-        "hakama"
-      ]
-    },
-    "zones": {
-      "hakama": [
-        {
-          "z": [
-            -0.1,
-            0.95
-          ]
-        }
-      ]
-    },
-    "zones_why": "above the waist every dark facet is a lacquer plate (card_charcoal), never the matte hakama",
-    "shift": {
-      "head": [
-        0.0,
-        0.0,
-        -0.055
-      ]
-    },
-    "shift_why": "the helmet's lowest edge is at 1.58 m on the figure and the folded neck tops out at ~1.52 m: 5.5 cm down seats it (validator joint_gap limit 4 cm)"
-  },
-  "tsuba_shiokaze_t1": {
-    "label": "Tsuba for Shiokaze: round dark iron, openwork sea waves, gold crests (research/katana-design.md)",
-    "slot": "accessory",
-    "socket": "hip_side.L",
-    "bone": "torso",
-    "kind_of": "sword fitting (blender/props/katana_real.py reads it; not worn)",
-    "raw": "output/tripo/board/model-tsuba.pbr.glb",
-    "prepared": "assets/models/ai/tsuba_shiokaze_t1",
-    "source": {
-      "service": "Tripo API",
-      "concept": "output/tripo/board/concept-tsuba.image.png (text_to_image, 5 credits)",
-      "model": "output/tripo/board/model-tsuba.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
-      "date": "2026-11-27"
-    },
-    "facing": "+x",
-    "fit": {
-      "mode": "box",
-      "rotate": [
-        180,
-        0,
-        -90
-      ],
-      "size": {
-        "y": 0.082
-      },
-      "squash": {
-        "x": 0.007
-      },
-      "anchor": {
-        "x": [
-          "min",
-          0.0
-        ],
-        "y": [
-          "mid",
-          0.0
-        ],
-        "z": [
-          "mid",
-          0.0
-        ]
-      },
-      "why": "in the SWORD's frame (guard at x 0, blade +x, edge -z as katana_real builds it): an 82 mm plate (the procedural guard is 82), 7 mm thick (the model was a 42%-deep puck), its face toward the blade, the narrow end of the blade hole toward the edge"
-    },
-    "faces": 3000,
-    "dark_below": 0.3,
-    "palette": [
-      {
-        "name": "iron",
-        "rgb": [
-          [
-            0.275,
-            0.275,
-            0.282
-          ],
-          [
-            0.373,
-            0.369,
-            0.361
-          ],
-          [
-            0.196,
-            0.196,
-            0.204
-          ]
-        ]
-      },
-      {
-        "name": "void",
-        "rgb": [
-          [
-            0.055,
-            0.055,
-            0.063
-          ],
-          [
-            0.11,
-            0.11,
-            0.118
-          ]
-        ]
-      },
-      {
-        "name": "gold",
-        "rgb": [
-          [
-            0.784,
-            0.647,
-            0.353
-          ],
-          [
-            0.882,
-            0.765,
-            0.471
-          ],
-          [
-            0.667,
-            0.529,
-            0.275
-          ]
-        ]
-      }
-    ],
-    "sheets": {
-      "iron": "card_charcoal",
-      "void": "washi_sumi",
-      "gold": "card_gold"
-    },
-    "metals": {
-      "iron": "iron",
-      "void": "void",
-      "gold": "gold"
-    }
-  },
-  "bokken_oar_t1": {
-    "label": "Musashi's oar bokken: one rough-hewn piece of dark oak (research/ganryujima.md, tradition)",
-    "slot": "accessory",
-    "socket": "hip_side.R",
-    "bone": "torso",
-    "kind_of": "weapon (blender/film_modular.py builds it for an actor whose cast says \"weaponPart\"; not worn)",
-    "raw": "output/tripo/board/model-bokken.pbr.glb",
-    "prepared": "assets/models/ai/bokken_oar_t1",
-    "source": {
-      "service": "Tripo API",
-      "concepts": "output/tripo/board/concept-bokken{,2,3}.image.png (3 x 5 credits: the first two had guards)",
-      "model": "output/tripo/board/model-bokken.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
-      "date": "2026-11-27"
-    },
-    "facing": "+x",
-    "fit": {
-      "mode": "box",
-      "rotate": [
-        -90,
-        0,
-        0
-      ],
-      "size": {
-        "x": 1.38
-      },
-      "anchor": {
-        "x": [
-          "min",
-          -0.33
-        ],
-        "y": [
-          "mid",
-          0.0
-        ],
-        "z": [
-          "mid",
-          0.0
-        ]
-      },
-      "why": "the weapon frame of swords.build_bokken: 1.38 m (handle 0.33 + blade 0.91 x 1.15), the handle end at -0.33; the facing turn lays the length on +x (the tip), the -90 deg turn about x puts the bow (+z in the concept) toward +y, the back. film_modular scales it to each film's handle + blade; the model was a 10 cm-thick club (7% of its length), so y (the edge-back axis, which also holds the bow) is squashed to 5.5 cm and z to 3.5 cm: an oar-carved grip a hand closes on",
-      "squash": {
-        "y": 0.055,
-        "z": 0.035
-      }
-    },
-    "faces": 1500,
-    "dark_below": 0.3,
-    "palette": [
-      {
-        "name": "wood",
-        "rgb": [
-          [
-            0.376,
-            0.259,
-            0.173
-          ],
-          [
-            0.275,
-            0.188,
-            0.125
-          ],
-          [
-            0.51,
-            0.373,
-            0.255
-          ]
-        ]
-      }
-    ],
-    "sheets": {
-      "wood": "card_umber"
-    }
-  },
-  "kojiro_sleeve_R_hi": {
-    "raw": "output/tripo/kojiro-body-model-1.pbr.glb",
-    "facing": "+x",
-    "source": {
-      "service": "Tripo API",
-      "concept_task": "text_to_image (5 credits): output/tripo/kojiro-body-concept-3.image.png",
-      "model_task": "932f8eff-e1e4-41ac-8f67-2b9bcafc61a9 (image_to_model v3.0, 30 credits)",
-      "date": "2026-11-27"
-    },
-    "fit": {
-      "mode": "body",
-      "shoulder_frac": 0.74,
-      "shoulder_z": 1.4,
-      "why": "one fit for the whole body: feet at 0, the shoulder line (74% of the figure) at 1.40 m; the obi then lands at ~0.93 and the chin at ~1.50, on the rig"
-    },
-    "label": "TEST (Mark's one-arm test, 27 Nov): Kojiro's right sleeve cut from the whole body as today, kept at 6000 faces instead of 2500",
-    "slot": "sleeve_upper",
-    "socket": "shoulder.R",
-    "prepared": "assets/models/ai/kojiro_sleeve_R_hi",
-    "keep": {
-      "x": [
-        -0.75,
-        -0.2
-      ],
-      "z": [
-        0.92,
-        1.55
-      ]
-    },
-    "faces": 6000,
-    "palette": [
-      {
-        "name": "crimson",
-        "rgb": [
-          [
-            0.745,
-            0.216,
-            0.137
-          ],
-          [
-            0.635,
-            0.18,
-            0.114
-          ],
-          [
-            0.518,
-            0.141,
-            0.094
-          ]
-        ]
-      },
-      {
-        "name": "cream",
-        "rgb": [
-          [
-            0.827,
-            0.757,
-            0.651
-          ]
-        ]
-      }
-    ],
-    "sheets": {
-      "crimson": "washi_crimson",
-      "cream": "washi_natural"
-    },
-    "rigid": false,
-    "bones": [
-      "lS",
-      "lT"
-    ]
-  },
-  "kojiro_arm_R_t2": {
-    "label": "TEST (Mark's one-arm test, 27 Nov): Kojiro's right arm made ON ITS OWN (a kit-part concept from a crop of his body concept, then 3D), cut above its hand, fitted where the body-cut sleeve sits",
-    "raw": "output/tripo/arm/kojiro-arm-model-1.pbr.glb",
-    "facing": "+x",
-    "source": {
-      "service": "Tripo API",
-      "concepts": "output/tripo/arm/kojiro-arm-concept-1.image.png (5: drew a whole jacket), kojiro-arm-concept-2.image.png (5: a detached arm)",
-      "model": "output/tripo/arm/kojiro-arm-model-1.pbr.glb (image_to_model, 30 credits)",
-      "date": "2026-11-27"
-    },
-    "cut": 0.22,
-    "fit": {
-      "mode": "box",
-      "size": {
-        "z": 0.52
-      },
-      "anchor": {
-        "z": [
-          "max",
-          1.439
-        ],
-        "x": [
-          "mid",
-          -0.3306
-        ],
-        "y": [
-          "mid",
-          0.0093
-        ]
-      },
-      "why": "the same place as the body-cut sleeve (its measured bbox: x -0.461..-0.200, z 0.920..1.439); the service made it 1.0 m deep from one front view (a deep cone): its depth is squashed to the body-cut sleeve's 0.28 m",
-      "squash": {
-        "y": 0.28
-      }
-    },
-    "slot": "sleeve_upper",
-    "socket": "shoulder.R",
-    "prepared": "assets/models/ai/kojiro_arm_R_t2",
-    "faces": 6000,
-    "palette": [
-      {
-        "name": "crimson",
-        "rgb": [
-          [
-            0.745,
-            0.216,
-            0.137
-          ],
-          [
-            0.635,
-            0.18,
-            0.114
-          ],
-          [
-            0.518,
-            0.141,
-            0.094
-          ]
-        ]
-      },
-      {
-        "name": "cream",
-        "rgb": [
-          [
-            0.827,
-            0.757,
-            0.651
-          ]
-        ]
-      }
-    ],
-    "sheets": {
-      "crimson": "washi_crimson",
-      "cream": "washi_natural"
-    },
-    "rigid": false,
-    "bones": [
-      "lS",
-      "lT"
-    ],
-    "dark_below": 0.1
-  },
-  "ronin": {
-    "kind": "body",
-    "label": "Ronin (Tripo body, look board: Ronin)",
-    "raw": "output/tripo/cast/ronin-model-1.pbr.glb",
-    "facing": "+x",
-    "head": false,
-    "fit": {
-      "mode": "body",
-      "shoulder_frac": 0.8,
-      "shoulder_z": 1.4
-    },
-    "source": {
-      "service": "Tripo API",
-      "concept": "output/tripo/cast/ronin-concept-1.image.png (text_to_image, 5 credits)",
-      "model": "output/tripo/cast/ronin-model-1.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
-      "date": "2026-11-27"
-    },
-    "colors": {
-      "robe": [
-        [
-          0.763,
-          0.704,
-          0.616
-        ],
-        [
-          0.755,
-          0.675,
-          0.562
-        ],
-        [
-          0.726,
-          0.627,
-          0.505
-        ],
-        [
-          0.772,
-          0.658,
-          0.488
-        ],
-        [
-          0.698,
-          0.57,
-          0.417
-        ]
-      ],
-      "torn": [
-        [
-          0.645,
-          0.49,
-          0.327
-        ],
-        [
-          0.586,
-          0.387,
-          0.227
-        ],
-        [
-          0.437,
-          0.276,
-          0.148
-        ]
-      ],
-      "obi": [
-        [
-          0.645,
-          0.05,
-          0.011
-        ]
-      ],
-      "hakama": [
-        [
-          0.763,
-          0.704,
-          0.616
-        ],
-        [
-          0.755,
-          0.675,
-          0.562
-        ],
-        [
-          0.726,
-          0.627,
-          0.505
-        ],
-        [
-          0.772,
-          0.658,
-          0.488
-        ],
-        [
-          0.698,
-          0.57,
-          0.417
-        ]
-      ],
-      "straw": [
-        [
-          0.645,
-          0.49,
-          0.327
-        ],
-        [
-          0.586,
-          0.387,
-          0.227
-        ],
-        [
-          0.437,
-          0.276,
-          0.148
-        ],
-        [
-          0.698,
-          0.57,
-          0.417
-        ]
-      ],
-      "wrap": [
-        [
-          0.157,
-          0.137,
-          0.12
-        ]
-      ]
-    },
-    "sheets": {
-      "robe": "washi_natural",
-      "torn": "washi_shade",
-      "obi": "washi_crimson",
-      "hakama": "washi_natural",
-      "straw": "washi_hat",
-      "wrap": "card_charcoal"
-    },
-    "classes": {
-      "torso": [
-        "robe",
-        "torn",
-        "obi"
-      ],
-      "sleeve_L": [
-        "robe",
-        "torn"
-      ],
-      "sleeve_R": [
-        "robe",
-        "torn"
-      ],
-      "hakama": [
-        "hakama",
-        "torn",
-        "obi"
-      ],
-      "leg_L": [
-        "hakama",
-        "torn",
-        "wrap"
-      ],
-      "leg_R": [
-        "hakama",
-        "torn",
-        "wrap"
-      ],
-      "foot_L": [
-        "straw",
-        "wrap"
-      ],
-      "foot_R": [
-        "straw",
-        "wrap"
-      ]
-    },
-    "zones": {
-      "obi": [
-        {
-          "z": [
-            0.86,
-            1.09
-          ]
-        }
-      ],
-      "wrap": [
-        {
-          "z": [
-            -0.05,
-            0.2
-          ]
-        }
-      ]
-    },
-    "colors_from": "the model's own paint (AI_PART_DUMP=1 + k-means over every section, 28 Nov): five creams (the kimono and trousers), three tans (the shadowed torn edges; the straw on the sandals), one red (the obi, 0.92-1.03 m), one near-black (the ankle wraps, under 0.15 m)",
-    "why": "the look board's Ronin: torn cream kimono and trousers with ragged hems, red obi, straw sandals with black ankle wraps (library/staging/cast-plan.json). The fit is the plan's: shoulder line 4% under the measured shoulder top (body_plan: 84%), as Kojiro's"
-  },
-  "monk": {
-    "kind": "body",
-    "label": "Monk (Tripo body, look board: Monk)",
-    "raw": "output/tripo/cast/monk-model-1.pbr.glb",
-    "facing": "+x",
-    "head": false,
-    "fit": {
-      "mode": "body",
-      "shoulder_frac": 0.78,
-      "shoulder_z": 1.4
-    },
-    "source": {
-      "service": "Tripo API",
-      "concept": "output/tripo/cast/monk-concept-1.image.png (text_to_image, 5 credits)",
-      "model": "output/tripo/cast/monk-model-1.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
-      "date": "2026-11-27"
-    },
-    "colors": {
-      "robe": [
-        [
-          0.275,
-          0.215,
-          0.182
-        ],
-        [
-          0.187,
-          0.15,
-          0.12
-        ],
-        [
-          0.345,
-          0.282,
-          0.247
-        ]
-      ],
-      "kesa": [
-        [
-          0.775,
-          0.657,
-          0.47
-        ],
-        [
-          0.764,
-          0.616,
-          0.394
-        ],
-        [
-          0.64,
-          0.52,
-          0.361
-        ]
-      ],
-      "beads": [
-        [
-          0.359,
-          0.202,
-          0.096
-        ],
-        [
-          0.508,
-          0.379,
-          0.24
-        ]
-      ],
-      "trousers": [
-        [
-          0.775,
-          0.657,
-          0.47
-        ],
-        [
-          0.764,
-          0.616,
-          0.394
-        ],
-        [
-          0.64,
-          0.52,
-          0.361
-        ]
-      ],
-      "tabi": [
-        [
-          0.717,
-          0.696,
-          0.669
-        ]
-      ],
-      "straw": [
-        [
-          0.698,
-          0.5,
-          0.238
-        ],
-        [
-          0.508,
-          0.379,
-          0.24
-        ]
-      ]
-    },
-    "sheets": {
-      "robe": "card_umber",
-      "kesa": "washi_natural",
-      "beads": "card_oxblood",
-      "trousers": "washi_natural",
-      "tabi": "washi_bleached",
-      "straw": "washi_hat"
-    },
-    "classes": {
-      "torso": [
-        "robe",
-        "kesa",
-        "beads"
-      ],
-      "sleeve_L": [
-        "robe",
-        "kesa"
-      ],
-      "sleeve_R": [
-        "robe",
-        "kesa"
-      ],
-      "hakama": [
-        "robe",
-        "kesa"
-      ],
-      "leg_L": [
-        "trousers",
-        "robe"
-      ],
-      "leg_R": [
-        "trousers",
-        "robe"
-      ],
-      "foot_L": [
-        "tabi",
-        "straw",
-        "trousers"
-      ],
-      "foot_R": [
-        "tabi",
-        "straw",
-        "trousers"
-      ]
-    },
-    "zones": {
-      "beads": [
-        {
-          "z": [
-            1.05,
-            1.6
-          ],
-          "x": [
-            -0.2,
-            0.2
-          ]
-        }
-      ],
-      "kesa": [
-        {
-          "z": [
-            0.75,
-            1.6
-          ]
-        }
-      ],
-      "tabi": [
-        {
-          "z": [
-            -0.05,
-            0.2
-          ]
-        }
-      ]
-    },
-    "keep": {
-      "torso": {
-        "z": [
-          0.62,
-          1.5
-        ]
-      },
-      "hakama": {
-        "x": [
-          -0.25,
-          0.25
-        ],
-        "z": [
-          0.28,
-          0.64
-        ]
-      },
-      "leg_L": {
-        "z": [
-          0.12,
-          0.4
-        ]
-      },
-      "leg_R": {
-        "z": [
-          0.12,
-          0.4
-        ]
-      }
-    },
-    "faces": {
-      "torso": 6000,
-      "hakama": 3500
-    },
-    "colors_from": "the model's own paint (AI_PART_DUMP=1 + k-means, 28 Nov): three browns (the robe), three creams (the kesa stole and the trousers), a red-brown (the prayer beads, only on the chest), a grey-white (the tabi), an ochre (the sandal straw)",
-    "why": "the look board's Monk: dark brown robe falling below the knee, cream kesa across the chest, wooden beads, cream trousers, white tabi and sandals. The robe is ONE skirt section from the obi line to its hem at 0.28 m (the 'hakama' section with its box lowered, skinned on the hips and both thighs); the legs keep only the trousers under it (0.12-0.40 m)",
-    "keep_why": "the robe skirt is +-0.24 m wide below 0.6 m; at 0.6-0.93 m the bottoms of the hanging sleeves widen it to +-0.32 m and, cut at the box side, they stood out as flat blocks at the waist (sweeps 1-3, 28 Nov). So the torso (+-0.215 m) takes the robe down to 0.62 m and the skirt keeps 0.28-0.64 m",
-    "bind": {
-      "hakama": {
-        "skin": "skirt",
-        "bones": [
-          "hips",
-          "lthigh",
-          "rthigh"
-        ]
-      }
-    },
-    "bind_why": "a skirt to the knee or the floor is skinned by height and side (modular_builder.skin_skirt): by distance alone its back panel followed the rear thigh and tore from the front in a stride (sweep 2, 28 Nov)"
-  },
-  "noblewoman": {
-    "kind": "body",
-    "label": "Noblewoman (Tripo body, look board: Noblewoman)",
-    "raw": "output/tripo/cast/noblewoman-model-1.pbr.glb",
-    "facing": "+x",
-    "head": false,
-    "fit": {
-      "mode": "body",
-      "shoulder_frac": 0.76,
-      "shoulder_z": 1.4
-    },
-    "source": {
-      "service": "Tripo API",
-      "concept": "output/tripo/cast/noblewoman-concept-1.image.png (text_to_image, 5 credits)",
-      "model": "output/tripo/cast/noblewoman-model-1.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
-      "date": "2026-11-27"
-    },
-    "sections": [
-      "torso",
-      "sleeve_L",
-      "sleeve_R",
-      "hakama",
-      "foot_L",
-      "foot_R"
-    ],
-    "colors": {
-      "kimono": [
-        [
-          0.796,
-          0.677,
-          0.472
-        ],
-        [
-          0.789,
-          0.698,
-          0.543
-        ],
-        [
-          0.777,
-          0.623,
-          0.405
-        ],
-        [
-          0.755,
-          0.561,
-          0.328
-        ],
-        [
-          0.714,
-          0.469,
-          0.237
-        ]
-      ],
-      "obi": [
-        [
-          0.669,
-          0.082,
-          0.015
-        ],
-        [
-          0.595,
-          0.064,
-          0.013
-        ],
-        [
-          0.622,
-          0.24,
-          0.151
-        ]
-      ],
-      "under": [
-        [
-          0.669,
-          0.082,
-          0.015
-        ],
-        [
-          0.595,
-          0.064,
-          0.013
-        ],
-        [
-          0.622,
-          0.24,
-          0.151
-        ]
-      ],
-      "tabi": [
-        [
-          0.702,
-          0.659,
-          0.678
-        ],
-        [
-          0.539,
-          0.405,
-          0.398
-        ]
-      ]
-    },
-    "sheets": {
-      "kimono": "washi_natural",
-      "obi": "washi_crimson",
-      "under": "washi_crimson",
-      "tabi": "washi_bleached"
-    },
-    "classes": {
-      "torso": [
-        "kimono",
-        "obi"
-      ],
-      "sleeve_L": [
-        "kimono",
-        "under"
-      ],
-      "sleeve_R": [
-        "kimono",
-        "under"
-      ],
-      "hakama": [
-        "kimono",
-        "under"
-      ],
-      "foot_L": [
-        "tabi",
-        "under"
-      ],
-      "foot_R": [
-        "tabi",
-        "under"
-      ]
-    },
-    "zones": {
-      "tabi": [
-        {
-          "z": [
-            -0.05,
-            0.16
-          ]
-        }
-      ]
-    },
-    "keep": {
-      "hakama": {
-        "z": [
-          0.03,
-          0.93
-        ]
-      },
-      "sleeve_L": {
-        "z": [
-          0.74,
-          1.55
-        ]
-      },
-      "sleeve_R": {
-        "z": [
-          0.74,
-          1.55
-        ]
-      },
-      "foot_L": {
-        "x": [
-          0.02,
-          0.16
-        ],
-        "y": [
-          -0.16,
-          0.1
-        ],
-        "z": [
-          -0.02,
-          0.1
-        ]
-      },
-      "foot_R": {
-        "x": [
-          -0.16,
-          -0.02
-        ],
-        "y": [
-          -0.16,
-          0.1
-        ],
-        "z": [
-          -0.02,
-          0.1
-        ]
-      }
-    },
-    "faces": {
-      "hakama": 5000,
-      "sleeve_L": 3000,
-      "sleeve_R": 3000
-    },
-    "colors_from": "the model's own paint (AI_PART_DUMP=1 + k-means, 28 Nov): five creams (the kimono), three reds (obi, collar and the under-skirt, all washi_crimson), the tabi",
-    "why": "the look board's Noblewoman: cream kimono with long furisode sleeves, red obi, red under-skirt, white tabi. No legs to cut (body_plan found no gap between them): the kimono and the under-skirt are ONE skirt section, the 'hakama' section with its box lowered to the hem (0.06-0.93 m); the sleeves keep their long hanging drop (to 0.66 m); the feet are only what shows under the hem",
-    "keep_why": "the hem flares to the floor and trails 0.47 m behind her: a foot box of the default size took the red hem and the train, and the rigid foot swung them out as flat red fans (sweep 1, 28 Nov). The feet are now only the tabi tips under the hem; the skirt keeps the hem down to 0.03 m; the sleeves stop at 0.74 m (to 0.66 m their centre sat 38 cm from the shoulder socket, validator limit 35) and the feet reach 0.10 m so they stay joined to the hem when the knees tuck (side silhouette, airborne-guard)",
-    "bind": {
-      "hakama": {
-        "skin": "skirt",
-        "bones": [
-          "hips",
-          "lthigh",
-          "rthigh"
-        ]
-      }
-    },
-    "bind_why": "a skirt to the knee or the floor is skinned by height and side (modular_builder.skin_skirt): by distance alone its back panel followed the rear thigh and tore from the front in a stride (sweep 2, 28 Nov)"
-  },
-  "ronin_head": {
-    "label": "Ronin: head, face and black hair (cut from the Tripo body)",
-    "slot": "face",
-    "socket": "face",
-    "bone": "head",
-    "layer": 40,
-    "raw": "output/tripo/cast/ronin-model-1.pbr.glb",
-    "facing": "+x",
-    "prepared": "assets/models/ai/ronin_head",
-    "source": {
-      "service": "Tripo API",
-      "concept": "output/tripo/cast/ronin-concept-1.image.png (text_to_image, 5 credits)",
-      "model": "output/tripo/cast/ronin-model-1.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
-      "date": "2026-11-27"
-    },
-    "cut": 0.872,
-    "fit": {
-      "bottom_z": 1.51,
-      "height": 0.224,
-      "neck_xy": [
-        0.0,
-        0.0
-      ],
-      "why": "the same scale as the ronin body sections (kept piece = (1 - cut) x the figure's 1.75 m); the cut sits at the neck body_plan measured, and goes to 1.51 m, the top of the folded neck (as musashi_head_t1)"
-    },
-    "faces": 4000,
-    "dark_below": 0.3,
-    "palette": [
-      {
-        "name": "skin",
-        "rgb": [
-          [
-            0.86,
-            0.78,
-            0.64
-          ],
-          [
-            0.75,
-            0.64,
-            0.5
-          ]
-        ]
-      },
-      {
-        "name": "hair",
-        "rgb": [
-          [
-            0.1,
-            0.1,
-            0.1
-          ],
-          [
-            0.25,
-            0.23,
-            0.21
-          ]
-        ]
-      }
-    ],
-    "sheets": {
-      "skin": "washi_natural",
-      "hair": "washi_sumi"
-    },
-    "ink": [
-      0.018,
-      0.016,
-      0.015
-    ],
-    "lantern": {
-      "skin": 0.4,
-      "hair": 0.0
-    }
-  },
-  "monk_head": {
-    "label": "Monk: shaved head and face (cut from the Tripo body)",
-    "slot": "face",
-    "socket": "face",
-    "bone": "head",
-    "layer": 40,
-    "raw": "output/tripo/cast/monk-model-1.pbr.glb",
-    "facing": "+x",
-    "prepared": "assets/models/ai/monk_head",
-    "source": {
-      "service": "Tripo API",
-      "concept": "output/tripo/cast/monk-concept-1.image.png (text_to_image, 5 credits)",
-      "model": "output/tripo/cast/monk-model-1.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
-      "date": "2026-11-27"
-    },
-    "cut": 0.845,
-    "fit": {
-      "bottom_z": 1.51,
-      "height": 0.278,
-      "neck_xy": [
-        0.0,
-        0.0
-      ],
-      "why": "the same scale as the monk body sections (kept piece = (1 - cut) x the figure's 1.795 m); the cut sits at the neck body_plan measured, and goes to 1.51 m, the top of the folded neck (as musashi_head_t1)"
-    },
-    "faces": 4000,
-    "dark_below": 0.3,
-    "palette": [
-      {
-        "name": "skin",
-        "rgb": [
-          [
-            0.88,
-            0.8,
-            0.62
-          ],
-          [
-            0.76,
-            0.64,
-            0.45
-          ]
-        ]
-      },
-      {
-        "name": "hair",
-        "rgb": [
-          [
-            0.1,
-            0.1,
-            0.1
-          ]
-        ]
-      },
-      {
-        "name": "band",
-        "rgb": [
-          [
-            0.9,
-            0.6,
-            0.25
-          ],
-          [
-            0.8,
-            0.5,
-            0.2
-          ]
-        ]
-      }
-    ],
-    "sheets": {
-      "skin": "washi_natural",
-      "hair": "washi_sumi",
-      "band": "washi_hat"
-    },
-    "ink": [
-      0.018,
-      0.016,
-      0.015
-    ],
-    "lantern": {
-      "skin": 0.4,
-      "hair": 0.0,
-      "band": 0.0
-    }
-  },
-  "noblewoman_head": {
-    "label": "Noblewoman: face, black hair in a bun, red kanzashi (cut from the Tripo body)",
-    "slot": "face",
-    "socket": "face",
-    "bone": "head",
-    "layer": 40,
-    "raw": "output/tripo/cast/noblewoman-model-1.pbr.glb",
-    "facing": "+x",
-    "prepared": "assets/models/ai/noblewoman_head",
-    "source": {
-      "service": "Tripo API",
-      "concept": "output/tripo/cast/noblewoman-concept-1.image.png (text_to_image, 5 credits)",
-      "model": "output/tripo/cast/noblewoman-model-1.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
-      "date": "2026-11-27"
-    },
-    "cut": 0.815,
-    "fit": {
-      "bottom_z": 1.51,
-      "height": 0.341,
-      "neck_xy": [
-        0.0,
-        0.0
-      ],
-      "why": "the same scale as the noblewoman body sections (kept piece = (1 - cut) x the figure's 1.842 m); the cut sits at the neck body_plan measured, and goes to 1.51 m, the top of the folded neck (as musashi_head_t1)"
-    },
-    "faces": 4000,
-    "dark_below": 0.3,
-    "palette": [
-      {
-        "name": "skin",
-        "rgb": [
-          [
-            0.9,
-            0.86,
-            0.78
-          ],
-          [
-            0.8,
-            0.74,
-            0.66
-          ]
-        ]
-      },
-      {
-        "name": "hair",
-        "rgb": [
-          [
-            0.08,
-            0.08,
-            0.08
-          ],
-          [
-            0.22,
-            0.21,
-            0.2
-          ]
-        ]
-      },
-      {
-        "name": "band",
-        "rgb": [
-          [
-            0.8,
-            0.08,
-            0.05
-          ],
-          [
-            0.6,
-            0.06,
-            0.03
-          ]
-        ]
-      }
-    ],
-    "sheets": {
-      "skin": "washi_bleached",
-      "hair": "washi_sumi",
-      "band": "washi_crimson"
-    },
-    "ink": [
-      0.018,
-      0.016,
-      0.015
-    ],
-    "lantern": {
-      "skin": 0.4,
-      "hair": 0.0,
-      "band": 0.0
-    }
+  "ink": [
+   0.018,
+   0.016,
+   0.015
+  ],
+  "lantern": {
+   "skin": 0.4,
+   "hair": 0.0
   }
+ },
+ "kojiro_torso_t1": {
+  "raw": "output/tripo/kojiro-body-model-1.pbr.glb",
+  "facing": "+x",
+  "source": {
+   "service": "Tripo API",
+   "concept_task": "text_to_image (5 credits): output/tripo/kojiro-body-concept-3.image.png",
+   "model_task": "932f8eff-e1e4-41ac-8f67-2b9bcafc61a9 (image_to_model v3.0, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "fit": {
+   "mode": "body",
+   "shoulder_frac": 0.74,
+   "shoulder_z": 1.4,
+   "why": "one fit for the whole body: feet at 0, the shoulder line (74% of the figure) at 1.40 m; the obi then lands at ~0.93 and the chin at ~1.50, on the rig"
+  },
+  "label": "Kojiro torso: haori body, kosode, obi (Tripo body t1)",
+  "slot": "torso",
+  "socket": "chest",
+  "prepared": "assets/models/ai/kojiro_torso_t1",
+  "keep": {
+   "x": [
+    -0.215,
+    0.215
+   ],
+   "z": [
+    0.86,
+    1.5
+   ]
+  },
+  "faces": 5000,
+  "palette": [
+   {
+    "name": "crimson",
+    "rgb": [
+     [
+      0.745,
+      0.216,
+      0.137
+     ],
+     [
+      0.635,
+      0.18,
+      0.114
+     ],
+     [
+      0.518,
+      0.141,
+      0.094
+     ]
+    ]
+   },
+   {
+    "name": "cream",
+    "rgb": [
+     [
+      0.827,
+      0.757,
+      0.651
+     ]
+    ]
+   },
+   {
+    "name": "black",
+    "rgb": [
+     [
+      0.165,
+      0.129,
+      0.129
+     ]
+    ]
+   },
+   {
+    "name": "oxblood",
+    "rgb": [
+     [
+      0.435,
+      0.192,
+      0.18
+     ],
+     [
+      0.314,
+      0.129,
+      0.125
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "crimson": "washi_crimson",
+   "cream": "washi_natural",
+   "black": "washi_sumi",
+   "oxblood": "card_oxblood"
+  },
+  "rigid": false,
+  "bones": [
+   "hips",
+   "torso",
+   "upper"
+  ]
+ },
+ "kojiro_sleeve_L_t1": {
+  "raw": "output/tripo/kojiro-body-model-1.pbr.glb",
+  "facing": "+x",
+  "source": {
+   "service": "Tripo API",
+   "concept_task": "text_to_image (5 credits): output/tripo/kojiro-body-concept-3.image.png",
+   "model_task": "932f8eff-e1e4-41ac-8f67-2b9bcafc61a9 (image_to_model v3.0, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "fit": {
+   "mode": "body",
+   "shoulder_frac": 0.74,
+   "shoulder_z": 1.4,
+   "why": "one fit for the whole body: feet at 0, the shoulder line (74% of the figure) at 1.40 m; the obi then lands at ~0.93 and the chin at ~1.50, on the rig"
+  },
+  "label": "Kojiro left haori sleeve, shoulder to cuff (Tripo body t1)",
+  "slot": "sleeve_upper",
+  "socket": "shoulder.L",
+  "prepared": "assets/models/ai/kojiro_sleeve_L_t1",
+  "keep": {
+   "x": [
+    0.2,
+    0.75
+   ],
+   "z": [
+    0.92,
+    1.55
+   ]
+  },
+  "faces": 2500,
+  "palette": [
+   {
+    "name": "crimson",
+    "rgb": [
+     [
+      0.745,
+      0.216,
+      0.137
+     ],
+     [
+      0.635,
+      0.18,
+      0.114
+     ],
+     [
+      0.518,
+      0.141,
+      0.094
+     ]
+    ]
+   },
+   {
+    "name": "cream",
+    "rgb": [
+     [
+      0.827,
+      0.757,
+      0.651
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "crimson": "washi_crimson",
+   "cream": "washi_natural"
+  },
+  "rigid": false,
+  "bones": [
+   "lS",
+   "lT"
+  ]
+ },
+ "kojiro_sleeve_R_t1": {
+  "raw": "output/tripo/kojiro-body-model-1.pbr.glb",
+  "facing": "+x",
+  "source": {
+   "service": "Tripo API",
+   "concept_task": "text_to_image (5 credits): output/tripo/kojiro-body-concept-3.image.png",
+   "model_task": "932f8eff-e1e4-41ac-8f67-2b9bcafc61a9 (image_to_model v3.0, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "fit": {
+   "mode": "body",
+   "shoulder_frac": 0.74,
+   "shoulder_z": 1.4,
+   "why": "one fit for the whole body: feet at 0, the shoulder line (74% of the figure) at 1.40 m; the obi then lands at ~0.93 and the chin at ~1.50, on the rig"
+  },
+  "label": "Kojiro right haori sleeve, shoulder to cuff (Tripo body t1)",
+  "slot": "sleeve_upper",
+  "socket": "shoulder.R",
+  "prepared": "assets/models/ai/kojiro_sleeve_R_t1",
+  "keep": {
+   "x": [
+    -0.75,
+    -0.2
+   ],
+   "z": [
+    0.92,
+    1.55
+   ]
+  },
+  "faces": 2500,
+  "palette": [
+   {
+    "name": "crimson",
+    "rgb": [
+     [
+      0.745,
+      0.216,
+      0.137
+     ],
+     [
+      0.635,
+      0.18,
+      0.114
+     ],
+     [
+      0.518,
+      0.141,
+      0.094
+     ]
+    ]
+   },
+   {
+    "name": "cream",
+    "rgb": [
+     [
+      0.827,
+      0.757,
+      0.651
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "crimson": "washi_crimson",
+   "cream": "washi_natural"
+  },
+  "rigid": false,
+  "bones": [
+   "lS",
+   "lT"
+  ]
+ },
+ "kojiro_hakama_t1": {
+  "raw": "output/tripo/kojiro-body-model-1.pbr.glb",
+  "facing": "+x",
+  "source": {
+   "service": "Tripo API",
+   "concept_task": "text_to_image (5 credits): output/tripo/kojiro-body-concept-3.image.png",
+   "model_task": "932f8eff-e1e4-41ac-8f67-2b9bcafc61a9 (image_to_model v3.0, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "fit": {
+   "mode": "body",
+   "shoulder_frac": 0.74,
+   "shoulder_z": 1.4,
+   "why": "one fit for the whole body: feet at 0, the shoulder line (74% of the figure) at 1.40 m; the obi then lands at ~0.93 and the chin at ~1.50, on the rig"
+  },
+  "label": "Kojiro hakama: waist and skirt above the split (Tripo body t1)",
+  "slot": "armor",
+  "socket": "obi",
+  "prepared": "assets/models/ai/kojiro_hakama_t1",
+  "keep": {
+   "x": [
+    -0.32,
+    0.32
+   ],
+   "z": [
+    0.52,
+    0.93
+   ]
+  },
+  "faces": 3000,
+  "palette": [
+   {
+    "name": "oxblood",
+    "rgb": [
+     [
+      0.435,
+      0.192,
+      0.18
+     ],
+     [
+      0.314,
+      0.129,
+      0.125
+     ],
+     [
+      0.518,
+      0.141,
+      0.094
+     ]
+    ]
+   },
+   {
+    "name": "black",
+    "rgb": [
+     [
+      0.165,
+      0.129,
+      0.129
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "oxblood": "card_oxblood",
+   "black": "washi_sumi"
+  },
+  "rigid": false,
+  "bones": [
+   "hips",
+   "lthigh",
+   "rthigh"
+  ],
+  "layer": 52
+ },
+ "kojiro_leg_L_t1": {
+  "raw": "output/tripo/kojiro-body-model-1.pbr.glb",
+  "facing": "+x",
+  "source": {
+   "service": "Tripo API",
+   "concept_task": "text_to_image (5 credits): output/tripo/kojiro-body-concept-3.image.png",
+   "model_task": "932f8eff-e1e4-41ac-8f67-2b9bcafc61a9 (image_to_model v3.0, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "fit": {
+   "mode": "body",
+   "shoulder_frac": 0.74,
+   "shoulder_z": 1.4,
+   "why": "one fit for the whole body: feet at 0, the shoulder line (74% of the figure) at 1.40 m; the obi then lands at ~0.93 and the chin at ~1.50, on the rig"
+  },
+  "label": "Kojiro hakama left leg below the split (Tripo body t1)",
+  "slot": "shin",
+  "socket": "knee.L",
+  "prepared": "assets/models/ai/kojiro_leg_L_t1",
+  "keep": {
+   "x": [
+    0.0,
+    0.4
+   ],
+   "z": [
+    0.12,
+    0.56
+   ]
+  },
+  "faces": 2500,
+  "palette": [
+   {
+    "name": "oxblood",
+    "rgb": [
+     [
+      0.435,
+      0.192,
+      0.18
+     ],
+     [
+      0.314,
+      0.129,
+      0.125
+     ],
+     [
+      0.518,
+      0.141,
+      0.094
+     ]
+    ]
+   },
+   {
+    "name": "black",
+    "rgb": [
+     [
+      0.165,
+      0.129,
+      0.129
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "oxblood": "card_oxblood",
+   "black": "washi_sumi"
+  },
+  "rigid": false,
+  "bones": [
+   "lthigh",
+   "lshin",
+   "hips"
+  ]
+ },
+ "kojiro_leg_R_t1": {
+  "raw": "output/tripo/kojiro-body-model-1.pbr.glb",
+  "facing": "+x",
+  "source": {
+   "service": "Tripo API",
+   "concept_task": "text_to_image (5 credits): output/tripo/kojiro-body-concept-3.image.png",
+   "model_task": "932f8eff-e1e4-41ac-8f67-2b9bcafc61a9 (image_to_model v3.0, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "fit": {
+   "mode": "body",
+   "shoulder_frac": 0.74,
+   "shoulder_z": 1.4,
+   "why": "one fit for the whole body: feet at 0, the shoulder line (74% of the figure) at 1.40 m; the obi then lands at ~0.93 and the chin at ~1.50, on the rig"
+  },
+  "label": "Kojiro hakama right leg below the split (Tripo body t1)",
+  "slot": "shin",
+  "socket": "knee.R",
+  "prepared": "assets/models/ai/kojiro_leg_R_t1",
+  "keep": {
+   "x": [
+    -0.4,
+    0.0
+   ],
+   "z": [
+    0.12,
+    0.56
+   ]
+  },
+  "faces": 2500,
+  "palette": [
+   {
+    "name": "oxblood",
+    "rgb": [
+     [
+      0.435,
+      0.192,
+      0.18
+     ],
+     [
+      0.314,
+      0.129,
+      0.125
+     ],
+     [
+      0.518,
+      0.141,
+      0.094
+     ]
+    ]
+   },
+   {
+    "name": "black",
+    "rgb": [
+     [
+      0.165,
+      0.129,
+      0.129
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "oxblood": "card_oxblood",
+   "black": "washi_sumi"
+  },
+  "rigid": false,
+  "bones": [
+   "lthigh",
+   "lshin",
+   "hips"
+  ]
+ },
+ "kojiro_foot_L_t1": {
+  "raw": "output/tripo/kojiro-body-model-1.pbr.glb",
+  "facing": "+x",
+  "source": {
+   "service": "Tripo API",
+   "concept_task": "text_to_image (5 credits): output/tripo/kojiro-body-concept-3.image.png",
+   "model_task": "932f8eff-e1e4-41ac-8f67-2b9bcafc61a9 (image_to_model v3.0, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "fit": {
+   "mode": "body",
+   "shoulder_frac": 0.74,
+   "shoulder_z": 1.4,
+   "why": "one fit for the whole body: feet at 0, the shoulder line (74% of the figure) at 1.40 m; the obi then lands at ~0.93 and the chin at ~1.50, on the rig"
+  },
+  "label": "Kojiro left tabi and sandal (Tripo body t1)",
+  "slot": "foot",
+  "socket": "ankle.L",
+  "prepared": "assets/models/ai/kojiro_foot_L_t1",
+  "keep": {
+   "x": [
+    0.0,
+    0.35
+   ],
+   "z": [
+    -0.02,
+    0.15
+   ]
+  },
+  "faces": 900,
+  "palette": [
+   {
+    "name": "cream",
+    "rgb": [
+     [
+      0.827,
+      0.757,
+      0.651
+     ]
+    ]
+   },
+   {
+    "name": "straw",
+    "rgb": [
+     [
+      0.659,
+      0.494,
+      0.349
+     ]
+    ]
+   },
+   {
+    "name": "black",
+    "rgb": [
+     [
+      0.165,
+      0.129,
+      0.129
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "cream": "washi_bleached",
+   "straw": "washi_hat",
+   "black": "washi_sumi"
+  },
+  "rigid": true,
+  "bone": "lfoot"
+ },
+ "kojiro_foot_R_t1": {
+  "raw": "output/tripo/kojiro-body-model-1.pbr.glb",
+  "facing": "+x",
+  "source": {
+   "service": "Tripo API",
+   "concept_task": "text_to_image (5 credits): output/tripo/kojiro-body-concept-3.image.png",
+   "model_task": "932f8eff-e1e4-41ac-8f67-2b9bcafc61a9 (image_to_model v3.0, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "fit": {
+   "mode": "body",
+   "shoulder_frac": 0.74,
+   "shoulder_z": 1.4,
+   "why": "one fit for the whole body: feet at 0, the shoulder line (74% of the figure) at 1.40 m; the obi then lands at ~0.93 and the chin at ~1.50, on the rig"
+  },
+  "label": "Kojiro right tabi and sandal (Tripo body t1)",
+  "slot": "foot",
+  "socket": "ankle.R",
+  "prepared": "assets/models/ai/kojiro_foot_R_t1",
+  "keep": {
+   "x": [
+    -0.35,
+    0.0
+   ],
+   "z": [
+    -0.02,
+    0.15
+   ]
+  },
+  "faces": 900,
+  "palette": [
+   {
+    "name": "cream",
+    "rgb": [
+     [
+      0.827,
+      0.757,
+      0.651
+     ]
+    ]
+   },
+   {
+    "name": "straw",
+    "rgb": [
+     [
+      0.659,
+      0.494,
+      0.349
+     ]
+    ]
+   },
+   {
+    "name": "black",
+    "rgb": [
+     [
+      0.165,
+      0.129,
+      0.129
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "cream": "washi_bleached",
+   "straw": "washi_hat",
+   "black": "washi_sumi"
+  },
+  "rigid": true,
+  "bone": "rfoot"
+ },
+ "musashi": {
+  "kind": "body",
+  "label": "Miyamoto Musashi (Tripo body t1)",
+  "raw": "output/tripo/musashi-body-model-1.pbr.glb",
+  "facing": "+x",
+  "head": false,
+  "source": {
+   "service": "Tripo API",
+   "concept": "text_to_image 5 credits: output/tripo/musashi-body-concept-1.image.png",
+   "model_task": "54a77931-ea38-4545-b48c-c10f1d145c43 (image_to_model v3.0, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "colors": {
+   "robe": [
+    [
+     0.169,
+     0.184,
+     0.216
+    ],
+    [
+     0.122,
+     0.145,
+     0.176
+    ],
+    [
+     0.09,
+     0.106,
+     0.129
+    ],
+    [
+     0.161,
+     0.18,
+     0.208
+    ],
+    [
+     0.118,
+     0.133,
+     0.161
+    ]
+   ],
+   "under": [
+    [
+     0.812,
+     0.714,
+     0.525
+    ]
+   ],
+   "obi": [
+    [
+     0.106,
+     0.106,
+     0.106
+    ],
+    [
+     0.125,
+     0.114,
+     0.094
+    ],
+    [
+     0.078,
+     0.078,
+     0.078
+    ],
+    [
+     0.188,
+     0.165,
+     0.137
+    ],
+    [
+     0.165,
+     0.122,
+     0.082
+    ]
+   ],
+   "hakama": [
+    [
+     0.502,
+     0.333,
+     0.224
+    ],
+    [
+     0.435,
+     0.282,
+     0.18
+    ],
+    [
+     0.337,
+     0.216,
+     0.137
+    ],
+    [
+     0.216,
+     0.165,
+     0.122
+    ],
+    [
+     0.192,
+     0.137,
+     0.094
+    ],
+    [
+     0.455,
+     0.294,
+     0.192
+    ],
+    [
+     0.373,
+     0.235,
+     0.145
+    ],
+    [
+     0.278,
+     0.204,
+     0.141
+    ],
+    [
+     0.424,
+     0.322,
+     0.235
+    ]
+   ],
+   "tabi": [
+    [
+     0.741,
+     0.729,
+     0.714
+    ],
+    [
+     0.682,
+     0.671,
+     0.667
+    ]
+   ],
+   "straw": [
+    [
+     0.729,
+     0.584,
+     0.349
+    ],
+    [
+     0.6,
+     0.447,
+     0.224
+    ],
+    [
+     0.427,
+     0.286,
+     0.149
+    ]
+   ],
+   "skin": [
+    [
+     0.78,
+     0.624,
+     0.341
+    ],
+    [
+     0.863,
+     0.761,
+     0.584
+    ],
+    [
+     0.482,
+     0.408,
+     0.263
+    ]
+   ],
+   "hair": [
+    [
+     0.106,
+     0.102,
+     0.094
+    ],
+    [
+     0.255,
+     0.239,
+     0.212
+    ]
+   ],
+   "band": [
+    [
+     0.8,
+     0.8,
+     0.792
+    ],
+    [
+     0.624,
+     0.608,
+     0.58
+    ]
+   ]
+  },
+  "sheets": {
+   "robe": "card_indigo",
+   "under": "washi_natural",
+   "obi": "washi_sumi",
+   "hakama": "card_umber",
+   "tabi": "washi_bleached",
+   "straw": "washi_hat",
+   "skin": "washi_natural",
+   "hair": "washi_sumi",
+   "band": "washi_bleached"
+  },
+  "why": "the story bible (library/characters/musashi.json): slate indigo kosode, brown hakama, cream collar, white headband, wild hair; his chin sits at 82.6% of the figure (Kojiro 79%), so the head is cut from 1.53 m to keep the collar off the head bone",
+  "colors_from": "the 3D model's OWN paint (k-means per section of the facet paint, AI_PART_DUMP=1, 27 Nov), not the concept image: Tripo painted the robe a near-black navy, so concept colours sent 56% of the torso to \"obi\"",
+  "zones": {
+   "obi": [
+    {
+     "z": [
+      0.66,
+      1.09
+     ]
+    },
+    {
+     "z": [
+      -0.05,
+      0.16
+     ]
+    }
+   ]
+  },
+  "zones_why": "the black obi is a band at 0.98-1.08 m with its knot tails hanging to 0.69 m (plus the sandal thongs on the feet); anywhere else a black facet is a robe fold",
+  "head_why": "the face needs its paint baked (ink brows/eyes): musashi_head_t1 is the head-mode cut of this same model"
+ },
+ "musashi_head_t1": {
+  "label": "Miyamoto Musashi: head, face, hair, headband (cut from the Tripo body t1)",
+  "slot": "face",
+  "socket": "face",
+  "bone": "head",
+  "layer": 40,
+  "raw": "output/tripo/musashi-body-model-1.pbr.glb",
+  "facing": "+x",
+  "prepared": "assets/models/ai/musashi_head_t1",
+  "source": {
+   "service": "Tripo API",
+   "concept": "text_to_image 5 credits: output/tripo/musashi-body-concept-1.image.png",
+   "model_task": "54a77931-ea38-4545-b48c-c10f1d145c43 (image_to_model v3.0, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "cut": 0.8203,
+  "fit": {
+   "bottom_z": 1.51,
+   "height": 0.34,
+   "neck_xy": [
+    0.0,
+    0.0
+   ],
+   "why": "the same scale as his body sections (0.340 m kept = chin to crown at the figure's own scale); the cut sits just under the chin (at 1.53 m it caught the top of the collar and left a flat shelf under the chin), and the cut goes to 1.51 m, the top of the folded neck (at the figure's own 1.552 m the head floated 4 cm above it; 27 Nov)"
+  },
+  "faces": 4000,
+  "dark_below": 0.3,
+  "palette": [
+   {
+    "name": "skin",
+    "rgb": [
+     [
+      0.78,
+      0.624,
+      0.341
+     ],
+     [
+      0.863,
+      0.761,
+      0.584
+     ],
+     [
+      0.482,
+      0.408,
+      0.263
+     ]
+    ]
+   },
+   {
+    "name": "hair",
+    "rgb": [
+     [
+      0.106,
+      0.102,
+      0.094
+     ],
+     [
+      0.255,
+      0.239,
+      0.212
+     ]
+    ]
+   },
+   {
+    "name": "band",
+    "rgb": [
+     [
+      0.8,
+      0.8,
+      0.792
+     ],
+     [
+      0.624,
+      0.608,
+      0.58
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "skin": "washi_natural",
+   "hair": "washi_sumi",
+   "band": "washi_bleached"
+  },
+  "ink": [
+   0.018,
+   0.016,
+   0.015
+  ],
+  "lantern": {
+   "skin": 0.4,
+   "hair": 0.0,
+   "band": 0.0
+  }
+ },
+ "hood_ninja_t1": {
+  "label": "Ninja hood and face wrap, amber eyes (look board: Assassin)",
+  "slot": "face",
+  "socket": "face",
+  "bone": "head",
+  "layer": 40,
+  "raw": "output/tripo/board/model-hood.pbr.glb",
+  "prepared": "assets/models/ai/hood_ninja_t1",
+  "source": {
+   "service": "Tripo API",
+   "concept": "output/tripo/board/concept-hood.image.png (text_to_image, 5 credits)",
+   "model": "output/tripo/board/model-hood.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
+   "prompt": "output/tripo/board/prompts.txt",
+   "date": "2026-11-27"
+  },
+  "facing": "+x",
+  "cut": 0.37,
+  "fit": {
+   "mode": "box",
+   "size": {
+    "x_at_eyes": 0.2
+   },
+   "anchor": {
+    "x": [
+     "eyes",
+     0.0
+    ],
+    "y": [
+     "eyes",
+     -0.095
+    ],
+    "z": [
+     "eyes",
+     1.615
+    ]
+   },
+   "why": "a hood over a head: 0.20 m across the eyes (the AI heads are ~0.15 m + cloth), eyes where the heads have them (1.615 m, just behind the face front at -0.125); the concept's toy bust below the shoulders cut off (cut 0.37)"
+  },
+  "faces": 3000,
+  "dark_below": 0.3,
+  "glow": {
+   "min_sat": 0.35,
+   "hue": [
+    20,
+    65
+   ],
+   "rgb": [
+    1.0,
+    0.52,
+    0.14
+   ],
+   "strength": 3.5
+  },
+  "palette": [
+   {
+    "name": "cloth",
+    "rgb": [
+     [
+      0.094,
+      0.094,
+      0.102
+     ],
+     [
+      0.176,
+      0.176,
+      0.188
+     ],
+     [
+      0.275,
+      0.275,
+      0.29
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "cloth": "washi_sumi"
+  },
+  "paint_on": [
+   "cloth"
+  ],
+  "lantern": {
+   "cloth": 0.0
+  }
+ },
+ "kabuto_t1": {
+  "label": "Kabuto helmet: black lacquer bowl, gold crescent crest, red lacing (look board: Samurai/Warrior)",
+  "slot": "hat",
+  "socket": "head_top",
+  "bone": "head",
+  "raw": "output/tripo/board/model-kabuto.pbr.glb",
+  "prepared": "assets/models/ai/kabuto_t1",
+  "source": {
+   "service": "Tripo API",
+   "concept": "output/tripo/board/concept-kabuto.image.png (text_to_image, 5 credits)",
+   "model": "output/tripo/board/model-kabuto.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
+   "prompt": "output/tripo/board/prompts.txt",
+   "date": "2026-11-27"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "x": 0.42
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     0.0
+    ],
+    "y": [
+     "mid",
+     0.015
+    ],
+    "z": [
+     "min",
+     1.5
+    ]
+   },
+   "why": "the bowl is ~56% of the width with its side flaps, so 0.42 m makes a ~0.24 m bowl over a 0.15-0.17 m head; the neck guard's lowest edge at 1.50 m (the nape)"
+  },
+  "faces": 4000,
+  "dark_below": 0.3,
+  "palette": [
+   {
+    "name": "lacquer",
+    "rgb": [
+     [
+      0.086,
+      0.086,
+      0.094
+     ],
+     [
+      0.176,
+      0.176,
+      0.188
+     ],
+     [
+      0.294,
+      0.294,
+      0.314
+     ]
+    ]
+   },
+   {
+    "name": "gold",
+    "rgb": [
+     [
+      0.745,
+      0.588,
+      0.275
+     ],
+     [
+      0.902,
+      0.784,
+      0.471
+     ],
+     [
+      0.588,
+      0.451,
+      0.196
+     ]
+    ]
+   },
+   {
+    "name": "cord",
+    "rgb": [
+     [
+      0.667,
+      0.118,
+      0.118
+     ],
+     [
+      0.824,
+      0.216,
+      0.176
+     ],
+     [
+      0.471,
+      0.078,
+      0.078
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "lacquer": "card_charcoal",
+   "gold": "card_gold",
+   "cord": "washi_crimson"
+  }
+ },
+ "oni_light_t1": {
+  "label": "Oni mask, cream washi with crimson horns (look board: masks)",
+  "slot": "face",
+  "socket": "face",
+  "bone": "head",
+  "layer": 40,
+  "raw": "output/tripo/board/model-oni_light.pbr.glb",
+  "prepared": "assets/models/ai/oni_light_t1",
+  "source": {
+   "service": "Tripo API",
+   "concept": "output/tripo/board/concept-oni_light.image.png (text_to_image, 5 credits)",
+   "model": "output/tripo/board/model-oni_light.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
+   "prompt": "output/tripo/board/prompts.txt",
+   "date": "2026-11-27"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "z": 0.31
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     0.0
+    ],
+    "y": [
+     "min",
+     -0.15
+    ],
+    "z": [
+     "min",
+     1.5
+    ]
+   },
+   "why": "a mask that is a whole head shell: chin to horn tips 0.31 m (a face is ~0.20 m chin to brow), chin at 1.50 m like the AI heads, its front 2.5 cm ahead of the AI faces (-0.125)"
+  },
+  "faces": 4000,
+  "dark_below": 0.3,
+  "palette": [
+   {
+    "name": "paper",
+    "rgb": [
+     [
+      0.882,
+      0.824,
+      0.647
+     ],
+     [
+      0.765,
+      0.706,
+      0.529
+     ],
+     [
+      0.627,
+      0.569,
+      0.412
+     ]
+    ]
+   },
+   {
+    "name": "red",
+    "rgb": [
+     [
+      0.784,
+      0.275,
+      0.176
+     ],
+     [
+      0.627,
+      0.176,
+      0.118
+     ],
+     [
+      0.882,
+      0.431,
+      0.314
+     ]
+    ]
+   },
+   {
+    "name": "dark",
+    "rgb": [
+     [
+      0.176,
+      0.137,
+      0.11
+     ],
+     [
+      0.314,
+      0.235,
+      0.176
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "paper": "washi_natural",
+   "red": "washi_crimson",
+   "dark": "washi_sumi"
+  }
+ },
+ "oni_dark_t1": {
+  "label": "Oni mask, black lacquer with crimson horns, gold eyes, white fangs (look board: masks)",
+  "slot": "face",
+  "socket": "face",
+  "bone": "head",
+  "layer": 40,
+  "raw": "output/tripo/board/model-oni_dark.pbr.glb",
+  "prepared": "assets/models/ai/oni_dark_t1",
+  "source": {
+   "service": "Tripo API",
+   "concept": "output/tripo/board/concept-oni_dark.image.png (text_to_image, 5 credits)",
+   "model": "output/tripo/board/model-oni_dark.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
+   "prompt": "output/tripo/board/prompts.txt",
+   "date": "2026-11-27"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "z": 0.31
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     0.0
+    ],
+    "y": [
+     "min",
+     -0.15
+    ],
+    "z": [
+     "min",
+     1.5
+    ]
+   },
+   "why": "a mask that is a whole head shell: chin to horn tips 0.31 m (a face is ~0.20 m chin to brow), chin at 1.50 m like the AI heads, its front 2.5 cm ahead of the AI faces (-0.125)"
+  },
+  "faces": 4000,
+  "dark_below": 0.3,
+  "palette": [
+   {
+    "name": "lacquer",
+    "rgb": [
+     [
+      0.086,
+      0.086,
+      0.094
+     ],
+     [
+      0.176,
+      0.176,
+      0.188
+     ],
+     [
+      0.294,
+      0.294,
+      0.314
+     ]
+    ]
+   },
+   {
+    "name": "red",
+    "rgb": [
+     [
+      0.667,
+      0.157,
+      0.137
+     ],
+     [
+      0.51,
+      0.098,
+      0.098
+     ],
+     [
+      0.824,
+      0.275,
+      0.216
+     ]
+    ]
+   },
+   {
+    "name": "gold",
+    "rgb": [
+     [
+      0.784,
+      0.627,
+      0.275
+     ],
+     [
+      0.902,
+      0.765,
+      0.431
+     ]
+    ]
+   },
+   {
+    "name": "white",
+    "rgb": [
+     [
+      0.902,
+      0.894,
+      0.863
+     ],
+     [
+      0.784,
+      0.776,
+      0.745
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "lacquer": "card_charcoal",
+   "red": "washi_crimson",
+   "gold": "card_gold",
+   "white": "washi_bleached"
+  },
+  "glow": {
+   "min_sat": 0.35,
+   "hue": [
+    20,
+    65
+   ],
+   "rgb": [
+    1.0,
+    0.52,
+    0.14
+   ],
+   "strength": 3.5
+  },
+  "paint_on": [
+   "gold",
+   "lacquer"
+  ]
+ },
+ "fan_t1": {
+  "label": "Folding fan (sensu): cream washi, red sun, black ribs (look board: props)",
+  "slot": "accessory",
+  "socket": "hand.L",
+  "bone": "lH",
+  "raw": "output/tripo/board/model-fan.pbr.glb",
+  "prepared": "assets/models/ai/fan_t1",
+  "source": {
+   "service": "Tripo API",
+   "concept": "output/tripo/board/concept-fan.image.png (text_to_image, 5 credits)",
+   "model": "output/tripo/board/model-fan.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
+   "prompt": "output/tripo/board/prompts.txt",
+   "date": "2026-11-27"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "rotate": [
+    0,
+    180,
+    0
+   ],
+   "size": {
+    "x": 0.44
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     0.23
+    ],
+    "y": [
+     "mid",
+     -0.03
+    ],
+    "z": [
+     "max",
+     0.8
+    ]
+   },
+   "why": "an open sensu ~0.44 m across; held in the left hand, pivot in the grip (0.80 m), the leaf hanging below the hand and facing front in the rest pose"
+  },
+  "faces": 2500,
+  "dark_below": 0.3,
+  "palette": [
+   {
+    "name": "paper",
+    "rgb": [
+     [
+      0.882,
+      0.843,
+      0.706
+     ],
+     [
+      0.784,
+      0.745,
+      0.608
+     ],
+     [
+      0.667,
+      0.627,
+      0.51
+     ]
+    ]
+   },
+   {
+    "name": "red",
+    "rgb": [
+     [
+      0.784,
+      0.157,
+      0.137
+     ],
+     [
+      0.627,
+      0.118,
+      0.098
+     ]
+    ]
+   },
+   {
+    "name": "ribs",
+    "rgb": [
+     [
+      0.118,
+      0.118,
+      0.125
+     ],
+     [
+      0.235,
+      0.235,
+      0.243
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "paper": "washi_natural",
+   "red": "washi_crimson",
+   "ribs": "card_charcoal"
+  }
+ },
+ "armored": {
+  "kind": "body",
+  "label": "Armoured samurai (Tripo body, look board: Samurai)",
+  "raw": "output/tripo/board/model-armored.pbr.glb",
+  "facing": "+x",
+  "head": true,
+  "fit": {
+   "mode": "body",
+   "shoulder_frac": 0.69,
+   "shoulder_z": 1.4,
+   "why": "the crest horns add 8% on top: the helmet bowl tops out at 0.92 of the figure where Musashi's hair does at 1.0, so his 0.74 becomes ~0.69 (the width profile: the neck guard starts at 0.78-0.80)"
+  },
+  "source": {
+   "service": "Tripo API",
+   "concept": "output/tripo/board/concept-armored.image.png (text_to_image, 5 credits)",
+   "model": "output/tripo/board/model-armored.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "colors": {
+   "robe": [
+    [
+     0.267,
+     0.224,
+     0.204
+    ],
+    [
+     0.227,
+     0.18,
+     0.169
+    ],
+    [
+     0.094,
+     0.086,
+     0.078
+    ],
+    [
+     0.161,
+     0.137,
+     0.125
+    ],
+    [
+     0.376,
+     0.204,
+     0.192
+    ]
+   ],
+   "under": [
+    [
+     0.561,
+     0.165,
+     0.184
+    ],
+    [
+     0.576,
+     0.204,
+     0.212
+    ],
+    [
+     0.471,
+     0.157,
+     0.157
+    ]
+   ],
+   "obi": [
+    [
+     0.667,
+     0.529,
+     0.38
+    ],
+    [
+     0.627,
+     0.502,
+     0.376
+    ]
+   ],
+   "hakama": [
+    [
+     0.247,
+     0.216,
+     0.204
+    ],
+    [
+     0.204,
+     0.173,
+     0.165
+    ],
+    [
+     0.114,
+     0.106,
+     0.098
+    ],
+    [
+     0.255,
+     0.239,
+     0.227
+    ],
+    [
+     0.165,
+     0.157,
+     0.145
+    ],
+    [
+     0.098,
+     0.094,
+     0.09
+    ]
+   ],
+   "tabi": [
+    [
+     0.776,
+     0.765,
+     0.745
+    ]
+   ],
+   "straw": [
+    [
+     0.443,
+     0.341,
+     0.251
+    ],
+    [
+     0.58,
+     0.482,
+     0.384
+    ]
+   ],
+   "skin": [
+    [
+     0.431,
+     0.09,
+     0.051
+    ],
+    [
+     0.729,
+     0.133,
+     0.063
+    ]
+   ],
+   "hair": [
+    [
+     0.259,
+     0.239,
+     0.224
+    ],
+    [
+     0.161,
+     0.114,
+     0.106
+    ],
+    [
+     0.098,
+     0.098,
+     0.106
+    ]
+   ],
+   "band": [
+    [
+     0.831,
+     0.69,
+     0.467
+    ],
+    [
+     0.62,
+     0.518,
+     0.361
+    ]
+   ]
+  },
+  "sheets": {
+   "robe": "card_charcoal",
+   "under": "washi_crimson",
+   "obi": "washi_hat",
+   "hakama": "washi_sumi",
+   "tabi": "washi_bleached",
+   "straw": "washi_hat",
+   "skin": "washi_crimson",
+   "hair": "card_charcoal",
+   "band": "card_gold"
+  },
+  "classes_why": "the section classes are colour slots: robe = the black lacquer plates, under = the crimson lacing, obi = the tan belt, hakama = the charcoal hakama and skirt plates; on the head skin = the red menpo, hair = the black helmet, band = the gold crest",
+  "keep": {
+   "head": {
+    "z": [
+     1.58,
+     2.2
+    ]
+   }
+  },
+  "colors_from": "the model's own paint (AI_PART_DUMP=1 + k-means per section, 27 Nov)",
+  "classes": {
+   "sleeve_L": [
+    "robe",
+    "under",
+    "obi"
+   ],
+   "sleeve_R": [
+    "robe",
+    "under",
+    "obi"
+   ],
+   "hakama": [
+    "hakama",
+    "under",
+    "obi"
+   ],
+   "foot_L": [
+    "tabi",
+    "straw",
+    "hakama"
+   ],
+   "foot_R": [
+    "tabi",
+    "straw",
+    "hakama"
+   ]
+  },
+  "zones": {
+   "hakama": [
+    {
+     "z": [
+      -0.1,
+      0.95
+     ]
+    }
+   ]
+  },
+  "zones_why": "above the waist every dark facet is a lacquer plate (card_charcoal), never the matte hakama",
+  "shift": {
+   "head": [
+    0.0,
+    0.0,
+    -0.055
+   ]
+  },
+  "shift_why": "the helmet's lowest edge is at 1.58 m on the figure and the folded neck tops out at ~1.52 m: 5.5 cm down seats it (validator joint_gap limit 4 cm)"
+ },
+ "tsuba_shiokaze_t1": {
+  "label": "Tsuba for Shiokaze: round dark iron, openwork sea waves, gold crests (research/katana-design.md)",
+  "slot": "accessory",
+  "socket": "hip_side.L",
+  "bone": "torso",
+  "kind_of": "sword fitting (blender/props/katana_real.py reads it; not worn)",
+  "raw": "output/tripo/board/model-tsuba.pbr.glb",
+  "prepared": "assets/models/ai/tsuba_shiokaze_t1",
+  "source": {
+   "service": "Tripo API",
+   "concept": "output/tripo/board/concept-tsuba.image.png (text_to_image, 5 credits)",
+   "model": "output/tripo/board/model-tsuba.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "rotate": [
+    180,
+    0,
+    -90
+   ],
+   "size": {
+    "y": 0.082
+   },
+   "squash": {
+    "x": 0.007
+   },
+   "anchor": {
+    "x": [
+     "min",
+     0.0
+    ],
+    "y": [
+     "mid",
+     0.0
+    ],
+    "z": [
+     "mid",
+     0.0
+    ]
+   },
+   "why": "in the SWORD's frame (guard at x 0, blade +x, edge -z as katana_real builds it): an 82 mm plate (the procedural guard is 82), 7 mm thick (the model was a 42%-deep puck), its face toward the blade, the narrow end of the blade hole toward the edge"
+  },
+  "faces": 3000,
+  "dark_below": 0.3,
+  "palette": [
+   {
+    "name": "iron",
+    "rgb": [
+     [
+      0.275,
+      0.275,
+      0.282
+     ],
+     [
+      0.373,
+      0.369,
+      0.361
+     ],
+     [
+      0.196,
+      0.196,
+      0.204
+     ]
+    ]
+   },
+   {
+    "name": "void",
+    "rgb": [
+     [
+      0.055,
+      0.055,
+      0.063
+     ],
+     [
+      0.11,
+      0.11,
+      0.118
+     ]
+    ]
+   },
+   {
+    "name": "gold",
+    "rgb": [
+     [
+      0.784,
+      0.647,
+      0.353
+     ],
+     [
+      0.882,
+      0.765,
+      0.471
+     ],
+     [
+      0.667,
+      0.529,
+      0.275
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "iron": "card_charcoal",
+   "void": "washi_sumi",
+   "gold": "card_gold"
+  },
+  "metals": {
+   "iron": "iron",
+   "void": "void",
+   "gold": "gold"
+  }
+ },
+ "bokken_oar_t1": {
+  "label": "Musashi's oar bokken: one rough-hewn piece of dark oak (research/ganryujima.md, tradition)",
+  "slot": "accessory",
+  "socket": "hip_side.R",
+  "bone": "torso",
+  "kind_of": "weapon (blender/film_modular.py builds it for an actor whose cast says \"weaponPart\"; not worn)",
+  "raw": "output/tripo/board/model-bokken.pbr.glb",
+  "prepared": "assets/models/ai/bokken_oar_t1",
+  "source": {
+   "service": "Tripo API",
+   "concepts": "output/tripo/board/concept-bokken{,2,3}.image.png (3 x 5 credits: the first two had guards)",
+   "model": "output/tripo/board/model-bokken.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "rotate": [
+    -90,
+    0,
+    0
+   ],
+   "size": {
+    "x": 1.38
+   },
+   "anchor": {
+    "x": [
+     "min",
+     -0.33
+    ],
+    "y": [
+     "mid",
+     0.0
+    ],
+    "z": [
+     "mid",
+     0.0
+    ]
+   },
+   "why": "the weapon frame of swords.build_bokken: 1.38 m (handle 0.33 + blade 0.91 x 1.15), the handle end at -0.33; the facing turn lays the length on +x (the tip), the -90 deg turn about x puts the bow (+z in the concept) toward +y, the back. film_modular scales it to each film's handle + blade; the model was a 10 cm-thick club (7% of its length), so y (the edge-back axis, which also holds the bow) is squashed to 5.5 cm and z to 3.5 cm: an oar-carved grip a hand closes on",
+   "squash": {
+    "y": 0.055,
+    "z": 0.035
+   }
+  },
+  "faces": 1500,
+  "dark_below": 0.3,
+  "palette": [
+   {
+    "name": "wood",
+    "rgb": [
+     [
+      0.376,
+      0.259,
+      0.173
+     ],
+     [
+      0.275,
+      0.188,
+      0.125
+     ],
+     [
+      0.51,
+      0.373,
+      0.255
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "wood": "card_umber"
+  }
+ },
+ "kojiro_sleeve_R_hi": {
+  "raw": "output/tripo/kojiro-body-model-1.pbr.glb",
+  "facing": "+x",
+  "source": {
+   "service": "Tripo API",
+   "concept_task": "text_to_image (5 credits): output/tripo/kojiro-body-concept-3.image.png",
+   "model_task": "932f8eff-e1e4-41ac-8f67-2b9bcafc61a9 (image_to_model v3.0, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "fit": {
+   "mode": "body",
+   "shoulder_frac": 0.74,
+   "shoulder_z": 1.4,
+   "why": "one fit for the whole body: feet at 0, the shoulder line (74% of the figure) at 1.40 m; the obi then lands at ~0.93 and the chin at ~1.50, on the rig"
+  },
+  "label": "TEST (Mark's one-arm test, 27 Nov): Kojiro's right sleeve cut from the whole body as today, kept at 6000 faces instead of 2500",
+  "slot": "sleeve_upper",
+  "socket": "shoulder.R",
+  "prepared": "assets/models/ai/kojiro_sleeve_R_hi",
+  "keep": {
+   "x": [
+    -0.75,
+    -0.2
+   ],
+   "z": [
+    0.92,
+    1.55
+   ]
+  },
+  "faces": 6000,
+  "palette": [
+   {
+    "name": "crimson",
+    "rgb": [
+     [
+      0.745,
+      0.216,
+      0.137
+     ],
+     [
+      0.635,
+      0.18,
+      0.114
+     ],
+     [
+      0.518,
+      0.141,
+      0.094
+     ]
+    ]
+   },
+   {
+    "name": "cream",
+    "rgb": [
+     [
+      0.827,
+      0.757,
+      0.651
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "crimson": "washi_crimson",
+   "cream": "washi_natural"
+  },
+  "rigid": false,
+  "bones": [
+   "lS",
+   "lT"
+  ]
+ },
+ "kojiro_arm_R_t2": {
+  "label": "TEST (Mark's one-arm test, 27 Nov): Kojiro's right arm made ON ITS OWN (a kit-part concept from a crop of his body concept, then 3D), cut above its hand, fitted where the body-cut sleeve sits",
+  "raw": "output/tripo/arm/kojiro-arm-model-1.pbr.glb",
+  "facing": "+x",
+  "source": {
+   "service": "Tripo API",
+   "concepts": "output/tripo/arm/kojiro-arm-concept-1.image.png (5: drew a whole jacket), kojiro-arm-concept-2.image.png (5: a detached arm)",
+   "model": "output/tripo/arm/kojiro-arm-model-1.pbr.glb (image_to_model, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "cut": 0.22,
+  "fit": {
+   "mode": "box",
+   "size": {
+    "z": 0.52
+   },
+   "anchor": {
+    "z": [
+     "max",
+     1.439
+    ],
+    "x": [
+     "mid",
+     -0.3306
+    ],
+    "y": [
+     "mid",
+     0.0093
+    ]
+   },
+   "why": "the same place as the body-cut sleeve (its measured bbox: x -0.461..-0.200, z 0.920..1.439); the service made it 1.0 m deep from one front view (a deep cone): its depth is squashed to the body-cut sleeve's 0.28 m",
+   "squash": {
+    "y": 0.28
+   }
+  },
+  "slot": "sleeve_upper",
+  "socket": "shoulder.R",
+  "prepared": "assets/models/ai/kojiro_arm_R_t2",
+  "faces": 6000,
+  "palette": [
+   {
+    "name": "crimson",
+    "rgb": [
+     [
+      0.745,
+      0.216,
+      0.137
+     ],
+     [
+      0.635,
+      0.18,
+      0.114
+     ],
+     [
+      0.518,
+      0.141,
+      0.094
+     ]
+    ]
+   },
+   {
+    "name": "cream",
+    "rgb": [
+     [
+      0.827,
+      0.757,
+      0.651
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "crimson": "washi_crimson",
+   "cream": "washi_natural"
+  },
+  "rigid": false,
+  "bones": [
+   "lS",
+   "lT"
+  ],
+  "dark_below": 0.1
+ },
+ "ronin": {
+  "kind": "body",
+  "label": "Ronin (Tripo body, look board: Ronin)",
+  "raw": "output/tripo/cast/ronin-model-1.pbr.glb",
+  "facing": "+x",
+  "head": false,
+  "fit": {
+   "mode": "body",
+   "shoulder_frac": 0.8,
+   "shoulder_z": 1.4
+  },
+  "source": {
+   "service": "Tripo API",
+   "concept": "output/tripo/cast/ronin-concept-1.image.png (text_to_image, 5 credits)",
+   "model": "output/tripo/cast/ronin-model-1.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "colors": {
+   "robe": [
+    [
+     0.763,
+     0.704,
+     0.616
+    ],
+    [
+     0.755,
+     0.675,
+     0.562
+    ],
+    [
+     0.726,
+     0.627,
+     0.505
+    ],
+    [
+     0.772,
+     0.658,
+     0.488
+    ],
+    [
+     0.698,
+     0.57,
+     0.417
+    ]
+   ],
+   "torn": [
+    [
+     0.645,
+     0.49,
+     0.327
+    ],
+    [
+     0.586,
+     0.387,
+     0.227
+    ],
+    [
+     0.437,
+     0.276,
+     0.148
+    ]
+   ],
+   "obi": [
+    [
+     0.645,
+     0.05,
+     0.011
+    ]
+   ],
+   "hakama": [
+    [
+     0.763,
+     0.704,
+     0.616
+    ],
+    [
+     0.755,
+     0.675,
+     0.562
+    ],
+    [
+     0.726,
+     0.627,
+     0.505
+    ],
+    [
+     0.772,
+     0.658,
+     0.488
+    ],
+    [
+     0.698,
+     0.57,
+     0.417
+    ]
+   ],
+   "straw": [
+    [
+     0.645,
+     0.49,
+     0.327
+    ],
+    [
+     0.586,
+     0.387,
+     0.227
+    ],
+    [
+     0.437,
+     0.276,
+     0.148
+    ],
+    [
+     0.698,
+     0.57,
+     0.417
+    ]
+   ],
+   "wrap": [
+    [
+     0.157,
+     0.137,
+     0.12
+    ]
+   ]
+  },
+  "sheets": {
+   "robe": "washi_natural",
+   "torn": "washi_shade",
+   "obi": "washi_crimson",
+   "hakama": "washi_natural",
+   "straw": "washi_hat",
+   "wrap": "card_charcoal"
+  },
+  "classes": {
+   "torso": [
+    "robe",
+    "torn",
+    "obi"
+   ],
+   "sleeve_L": [
+    "robe",
+    "torn"
+   ],
+   "sleeve_R": [
+    "robe",
+    "torn"
+   ],
+   "hakama": [
+    "hakama",
+    "torn",
+    "obi"
+   ],
+   "leg_L": [
+    "hakama",
+    "torn",
+    "wrap"
+   ],
+   "leg_R": [
+    "hakama",
+    "torn",
+    "wrap"
+   ],
+   "foot_L": [
+    "straw",
+    "wrap"
+   ],
+   "foot_R": [
+    "straw",
+    "wrap"
+   ]
+  },
+  "zones": {
+   "obi": [
+    {
+     "z": [
+      0.86,
+      1.09
+     ]
+    }
+   ],
+   "wrap": [
+    {
+     "z": [
+      -0.05,
+      0.2
+     ]
+    }
+   ]
+  },
+  "colors_from": "the model's own paint (AI_PART_DUMP=1 + k-means over every section, 28 Nov): five creams (the kimono and trousers), three tans (the shadowed torn edges; the straw on the sandals), one red (the obi, 0.92-1.03 m), one near-black (the ankle wraps, under 0.15 m)",
+  "why": "the look board's Ronin: torn cream kimono and trousers with ragged hems, red obi, straw sandals with black ankle wraps (library/staging/cast-plan.json). The fit is the plan's: shoulder line 4% under the measured shoulder top (body_plan: 84%), as Kojiro's"
+ },
+ "monk": {
+  "kind": "body",
+  "label": "Monk (Tripo body, look board: Monk)",
+  "raw": "output/tripo/cast/monk-model-1.pbr.glb",
+  "facing": "+x",
+  "head": false,
+  "fit": {
+   "mode": "body",
+   "shoulder_frac": 0.78,
+   "shoulder_z": 1.4
+  },
+  "source": {
+   "service": "Tripo API",
+   "concept": "output/tripo/cast/monk-concept-1.image.png (text_to_image, 5 credits)",
+   "model": "output/tripo/cast/monk-model-1.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "colors": {
+   "robe": [
+    [
+     0.275,
+     0.215,
+     0.182
+    ],
+    [
+     0.187,
+     0.15,
+     0.12
+    ],
+    [
+     0.345,
+     0.282,
+     0.247
+    ]
+   ],
+   "kesa": [
+    [
+     0.775,
+     0.657,
+     0.47
+    ],
+    [
+     0.764,
+     0.616,
+     0.394
+    ],
+    [
+     0.64,
+     0.52,
+     0.361
+    ]
+   ],
+   "beads": [
+    [
+     0.359,
+     0.202,
+     0.096
+    ],
+    [
+     0.508,
+     0.379,
+     0.24
+    ]
+   ],
+   "trousers": [
+    [
+     0.775,
+     0.657,
+     0.47
+    ],
+    [
+     0.764,
+     0.616,
+     0.394
+    ],
+    [
+     0.64,
+     0.52,
+     0.361
+    ]
+   ],
+   "tabi": [
+    [
+     0.717,
+     0.696,
+     0.669
+    ]
+   ],
+   "straw": [
+    [
+     0.698,
+     0.5,
+     0.238
+    ],
+    [
+     0.508,
+     0.379,
+     0.24
+    ]
+   ]
+  },
+  "sheets": {
+   "robe": "card_umber",
+   "kesa": "washi_natural",
+   "beads": "card_oxblood",
+   "trousers": "washi_natural",
+   "tabi": "washi_bleached",
+   "straw": "washi_hat"
+  },
+  "classes": {
+   "torso": [
+    "robe",
+    "kesa",
+    "beads"
+   ],
+   "sleeve_L": [
+    "robe",
+    "kesa"
+   ],
+   "sleeve_R": [
+    "robe",
+    "kesa"
+   ],
+   "hakama": [
+    "robe",
+    "kesa"
+   ],
+   "leg_L": [
+    "trousers",
+    "robe"
+   ],
+   "leg_R": [
+    "trousers",
+    "robe"
+   ],
+   "foot_L": [
+    "tabi",
+    "straw",
+    "trousers"
+   ],
+   "foot_R": [
+    "tabi",
+    "straw",
+    "trousers"
+   ]
+  },
+  "zones": {
+   "beads": [
+    {
+     "z": [
+      1.05,
+      1.6
+     ],
+     "x": [
+      -0.2,
+      0.2
+     ]
+    }
+   ],
+   "kesa": [
+    {
+     "z": [
+      0.75,
+      1.6
+     ]
+    }
+   ],
+   "tabi": [
+    {
+     "z": [
+      -0.05,
+      0.2
+     ]
+    }
+   ]
+  },
+  "keep": {
+   "torso": {
+    "z": [
+     0.62,
+     1.5
+    ]
+   },
+   "hakama": {
+    "x": [
+     -0.25,
+     0.25
+    ],
+    "z": [
+     0.28,
+     0.64
+    ]
+   },
+   "leg_L": {
+    "z": [
+     0.12,
+     0.4
+    ]
+   },
+   "leg_R": {
+    "z": [
+     0.12,
+     0.4
+    ]
+   }
+  },
+  "faces": {
+   "torso": 6000,
+   "hakama": 3500
+  },
+  "colors_from": "the model's own paint (AI_PART_DUMP=1 + k-means, 28 Nov): three browns (the robe), three creams (the kesa stole and the trousers), a red-brown (the prayer beads, only on the chest), a grey-white (the tabi), an ochre (the sandal straw)",
+  "why": "the look board's Monk: dark brown robe falling below the knee, cream kesa across the chest, wooden beads, cream trousers, white tabi and sandals. The robe is ONE skirt section from the obi line to its hem at 0.28 m (the 'hakama' section with its box lowered, skinned on the hips and both thighs); the legs keep only the trousers under it (0.12-0.40 m)",
+  "keep_why": "the robe skirt is +-0.24 m wide below 0.6 m; at 0.6-0.93 m the bottoms of the hanging sleeves widen it to +-0.32 m and, cut at the box side, they stood out as flat blocks at the waist (sweeps 1-3, 28 Nov). So the torso (+-0.215 m) takes the robe down to 0.62 m and the skirt keeps 0.28-0.64 m",
+  "bind": {
+   "hakama": {
+    "skin": "skirt",
+    "bones": [
+     "hips",
+     "lthigh",
+     "rthigh"
+    ]
+   }
+  },
+  "bind_why": "a skirt to the knee or the floor is skinned by height and side (modular_builder.skin_skirt): by distance alone its back panel followed the rear thigh and tore from the front in a stride (sweep 2, 28 Nov)"
+ },
+ "noblewoman": {
+  "kind": "body",
+  "label": "Noblewoman (Tripo body, look board: Noblewoman)",
+  "raw": "output/tripo/cast/noblewoman-model-1.pbr.glb",
+  "facing": "+x",
+  "head": false,
+  "fit": {
+   "mode": "body",
+   "shoulder_frac": 0.76,
+   "shoulder_z": 1.4
+  },
+  "source": {
+   "service": "Tripo API",
+   "concept": "output/tripo/cast/noblewoman-concept-1.image.png (text_to_image, 5 credits)",
+   "model": "output/tripo/cast/noblewoman-model-1.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "sections": [
+   "torso",
+   "sleeve_L",
+   "sleeve_R",
+   "hakama",
+   "foot_L",
+   "foot_R"
+  ],
+  "colors": {
+   "kimono": [
+    [
+     0.796,
+     0.677,
+     0.472
+    ],
+    [
+     0.789,
+     0.698,
+     0.543
+    ],
+    [
+     0.777,
+     0.623,
+     0.405
+    ],
+    [
+     0.755,
+     0.561,
+     0.328
+    ],
+    [
+     0.714,
+     0.469,
+     0.237
+    ]
+   ],
+   "obi": [
+    [
+     0.669,
+     0.082,
+     0.015
+    ],
+    [
+     0.595,
+     0.064,
+     0.013
+    ],
+    [
+     0.622,
+     0.24,
+     0.151
+    ]
+   ],
+   "under": [
+    [
+     0.669,
+     0.082,
+     0.015
+    ],
+    [
+     0.595,
+     0.064,
+     0.013
+    ],
+    [
+     0.622,
+     0.24,
+     0.151
+    ]
+   ],
+   "tabi": [
+    [
+     0.702,
+     0.659,
+     0.678
+    ],
+    [
+     0.539,
+     0.405,
+     0.398
+    ]
+   ]
+  },
+  "sheets": {
+   "kimono": "washi_natural",
+   "obi": "washi_crimson",
+   "under": "washi_crimson",
+   "tabi": "washi_bleached"
+  },
+  "classes": {
+   "torso": [
+    "kimono",
+    "obi"
+   ],
+   "sleeve_L": [
+    "kimono",
+    "under"
+   ],
+   "sleeve_R": [
+    "kimono",
+    "under"
+   ],
+   "hakama": [
+    "kimono",
+    "under"
+   ],
+   "foot_L": [
+    "tabi",
+    "under"
+   ],
+   "foot_R": [
+    "tabi",
+    "under"
+   ]
+  },
+  "zones": {
+   "tabi": [
+    {
+     "z": [
+      -0.05,
+      0.16
+     ]
+    }
+   ]
+  },
+  "keep": {
+   "hakama": {
+    "z": [
+     0.03,
+     0.93
+    ]
+   },
+   "sleeve_L": {
+    "z": [
+     0.74,
+     1.55
+    ]
+   },
+   "sleeve_R": {
+    "z": [
+     0.74,
+     1.55
+    ]
+   },
+   "foot_L": {
+    "x": [
+     0.02,
+     0.16
+    ],
+    "y": [
+     -0.16,
+     0.1
+    ],
+    "z": [
+     -0.02,
+     0.1
+    ]
+   },
+   "foot_R": {
+    "x": [
+     -0.16,
+     -0.02
+    ],
+    "y": [
+     -0.16,
+     0.1
+    ],
+    "z": [
+     -0.02,
+     0.1
+    ]
+   }
+  },
+  "faces": {
+   "hakama": 5000,
+   "sleeve_L": 3000,
+   "sleeve_R": 3000
+  },
+  "colors_from": "the model's own paint (AI_PART_DUMP=1 + k-means, 28 Nov): five creams (the kimono), three reds (obi, collar and the under-skirt, all washi_crimson), the tabi",
+  "why": "the look board's Noblewoman: cream kimono with long furisode sleeves, red obi, red under-skirt, white tabi. No legs to cut (body_plan found no gap between them): the kimono and the under-skirt are ONE skirt section, the 'hakama' section with its box lowered to the hem (0.06-0.93 m); the sleeves keep their long hanging drop (to 0.66 m); the feet are only what shows under the hem",
+  "keep_why": "the hem flares to the floor and trails 0.47 m behind her: a foot box of the default size took the red hem and the train, and the rigid foot swung them out as flat red fans (sweep 1, 28 Nov). The feet are now only the tabi tips under the hem; the skirt keeps the hem down to 0.03 m; the sleeves stop at 0.74 m (to 0.66 m their centre sat 38 cm from the shoulder socket, validator limit 35) and the feet reach 0.10 m so they stay joined to the hem when the knees tuck (side silhouette, airborne-guard)",
+  "bind": {
+   "hakama": {
+    "skin": "skirt",
+    "bones": [
+     "hips",
+     "lthigh",
+     "rthigh"
+    ]
+   }
+  },
+  "bind_why": "a skirt to the knee or the floor is skinned by height and side (modular_builder.skin_skirt): by distance alone its back panel followed the rear thigh and tore from the front in a stride (sweep 2, 28 Nov)"
+ },
+ "ronin_head": {
+  "label": "Ronin: head, face and black hair (cut from the Tripo body)",
+  "slot": "face",
+  "socket": "face",
+  "bone": "head",
+  "layer": 40,
+  "raw": "output/tripo/cast/ronin-model-1.pbr.glb",
+  "facing": "+x",
+  "prepared": "assets/models/ai/ronin_head",
+  "source": {
+   "service": "Tripo API",
+   "concept": "output/tripo/cast/ronin-concept-1.image.png (text_to_image, 5 credits)",
+   "model": "output/tripo/cast/ronin-model-1.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "cut": 0.872,
+  "fit": {
+   "bottom_z": 1.51,
+   "height": 0.224,
+   "neck_xy": [
+    0.0,
+    0.0
+   ],
+   "why": "the same scale as the ronin body sections (kept piece = (1 - cut) x the figure's 1.75 m); the cut sits at the neck body_plan measured, and goes to 1.51 m, the top of the folded neck (as musashi_head_t1)"
+  },
+  "faces": 4000,
+  "dark_below": 0.3,
+  "palette": [
+   {
+    "name": "skin",
+    "rgb": [
+     [
+      0.86,
+      0.78,
+      0.64
+     ],
+     [
+      0.75,
+      0.64,
+      0.5
+     ]
+    ]
+   },
+   {
+    "name": "hair",
+    "rgb": [
+     [
+      0.1,
+      0.1,
+      0.1
+     ],
+     [
+      0.25,
+      0.23,
+      0.21
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "skin": "washi_natural",
+   "hair": "washi_sumi"
+  },
+  "ink": [
+   0.018,
+   0.016,
+   0.015
+  ],
+  "lantern": {
+   "skin": 0.4,
+   "hair": 0.0
+  }
+ },
+ "monk_head": {
+  "label": "Monk: shaved head and face (cut from the Tripo body)",
+  "slot": "face",
+  "socket": "face",
+  "bone": "head",
+  "layer": 40,
+  "raw": "output/tripo/cast/monk-model-1.pbr.glb",
+  "facing": "+x",
+  "prepared": "assets/models/ai/monk_head",
+  "source": {
+   "service": "Tripo API",
+   "concept": "output/tripo/cast/monk-concept-1.image.png (text_to_image, 5 credits)",
+   "model": "output/tripo/cast/monk-model-1.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "cut": 0.845,
+  "fit": {
+   "bottom_z": 1.51,
+   "height": 0.278,
+   "neck_xy": [
+    0.0,
+    0.0
+   ],
+   "why": "the same scale as the monk body sections (kept piece = (1 - cut) x the figure's 1.795 m); the cut sits at the neck body_plan measured, and goes to 1.51 m, the top of the folded neck (as musashi_head_t1)"
+  },
+  "faces": 4000,
+  "dark_below": 0.3,
+  "palette": [
+   {
+    "name": "skin",
+    "rgb": [
+     [
+      0.88,
+      0.8,
+      0.62
+     ],
+     [
+      0.76,
+      0.64,
+      0.45
+     ]
+    ]
+   },
+   {
+    "name": "hair",
+    "rgb": [
+     [
+      0.1,
+      0.1,
+      0.1
+     ]
+    ]
+   },
+   {
+    "name": "band",
+    "rgb": [
+     [
+      0.9,
+      0.6,
+      0.25
+     ],
+     [
+      0.8,
+      0.5,
+      0.2
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "skin": "washi_natural",
+   "hair": "washi_sumi",
+   "band": "washi_hat"
+  },
+  "ink": [
+   0.018,
+   0.016,
+   0.015
+  ],
+  "lantern": {
+   "skin": 0.4,
+   "hair": 0.0,
+   "band": 0.0
+  }
+ },
+ "noblewoman_head": {
+  "label": "Noblewoman: face, black hair in a bun, red kanzashi (cut from the Tripo body)",
+  "slot": "face",
+  "socket": "face",
+  "bone": "head",
+  "layer": 40,
+  "raw": "output/tripo/cast/noblewoman-model-1.pbr.glb",
+  "facing": "+x",
+  "prepared": "assets/models/ai/noblewoman_head",
+  "source": {
+   "service": "Tripo API",
+   "concept": "output/tripo/cast/noblewoman-concept-1.image.png (text_to_image, 5 credits)",
+   "model": "output/tripo/cast/noblewoman-model-1.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "cut": 0.815,
+  "fit": {
+   "bottom_z": 1.51,
+   "height": 0.341,
+   "neck_xy": [
+    0.0,
+    0.0
+   ],
+   "why": "the same scale as the noblewoman body sections (kept piece = (1 - cut) x the figure's 1.842 m); the cut sits at the neck body_plan measured, and goes to 1.51 m, the top of the folded neck (as musashi_head_t1)"
+  },
+  "faces": 4000,
+  "dark_below": 0.3,
+  "palette": [
+   {
+    "name": "skin",
+    "rgb": [
+     [
+      0.9,
+      0.86,
+      0.78
+     ],
+     [
+      0.8,
+      0.74,
+      0.66
+     ]
+    ]
+   },
+   {
+    "name": "hair",
+    "rgb": [
+     [
+      0.08,
+      0.08,
+      0.08
+     ],
+     [
+      0.22,
+      0.21,
+      0.2
+     ]
+    ]
+   },
+   {
+    "name": "band",
+    "rgb": [
+     [
+      0.8,
+      0.08,
+      0.05
+     ],
+     [
+      0.6,
+      0.06,
+      0.03
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "skin": "washi_bleached",
+   "hair": "washi_sumi",
+   "band": "washi_crimson"
+  },
+  "ink": [
+   0.018,
+   0.016,
+   0.015
+  ],
+  "lantern": {
+   "skin": 0.4,
+   "hair": 0.0,
+   "band": 0.0
+  }
+ },
+ "strap_sandal_L_t1": {
+  "label": "Strap sandal, left: tan paper tabi sole with brown thong straps (look board d: strap-sandal)",
+  "slot": "foot",
+  "socket": "ankle.L",
+  "bone": "lfoot",
+  "rigid": true,
+  "raw": "output/tripo/board3d/strap-sandal.pbr.glb",
+  "prepared": "assets/models/ai/strap_sandal_L_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views front/left/back/right (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/strap-sandal.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "mirror": false,
+   "size": {
+    "y": 0.27
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     0.1
+    ],
+    "y": [
+     "max",
+     0.07
+    ],
+    "z": [
+     "min",
+     0.0
+    ]
+   },
+   "why": "a foot 0.27 m long, heel at y +0.07 and toes to -0.20 (the toe joint at -0.10), sole on the floor, centred on the ankle x; one model, mirrored for the right foot"
+  },
+  "faces": 2500,
+  "dark_below": 0.3,
+  "palette": [
+   {
+    "name": "paper",
+    "rgb": [
+     [
+      0.809,
+      0.703,
+      0.591
+     ],
+     [
+      0.741,
+      0.622,
+      0.514
+     ],
+     [
+      0.644,
+      0.512,
+      0.403
+     ]
+    ]
+   },
+   {
+    "name": "strap",
+    "rgb": [
+     [
+      0.465,
+      0.338,
+      0.249
+     ],
+     [
+      0.263,
+      0.19,
+      0.139
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "paper": "washi_natural",
+   "strap": "card_umber"
+  }
+ },
+ "strap_sandal_R_t1": {
+  "label": "Strap sandal, right: tan paper tabi sole with brown thong straps (look board d: strap-sandal)",
+  "slot": "foot",
+  "socket": "ankle.R",
+  "bone": "rfoot",
+  "rigid": true,
+  "raw": "output/tripo/board3d/strap-sandal.pbr.glb",
+  "prepared": "assets/models/ai/strap_sandal_R_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views front/left/back/right (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/strap-sandal.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "mirror": true,
+   "size": {
+    "y": 0.27
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     -0.1
+    ],
+    "y": [
+     "max",
+     0.07
+    ],
+    "z": [
+     "min",
+     0.0
+    ]
+   },
+   "why": "a foot 0.27 m long, heel at y +0.07 and toes to -0.20 (the toe joint at -0.10), sole on the floor, centred on the ankle x; one model, mirrored for the right foot"
+  },
+  "faces": 2500,
+  "dark_below": 0.3,
+  "palette": [
+   {
+    "name": "paper",
+    "rgb": [
+     [
+      0.809,
+      0.703,
+      0.591
+     ],
+     [
+      0.741,
+      0.622,
+      0.514
+     ],
+     [
+      0.644,
+      0.512,
+      0.403
+     ]
+    ]
+   },
+   {
+    "name": "strap",
+    "rgb": [
+     [
+      0.465,
+      0.338,
+      0.249
+     ],
+     [
+      0.263,
+      0.19,
+      0.139
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "paper": "washi_natural",
+   "strap": "card_umber"
+  }
+ },
+ "armour_boot_L_t1": {
+  "label": "Armour boot: black lacquer, red cord ankle tie (board e: armour-boot) (L)",
+  "slot": "foot",
+  "socket": "ankle.L",
+  "bone": "lfoot",
+  "rigid": true,
+  "raw": "output/tripo/board3d/armour-boot.pbr.glb",
+  "prepared": "assets/models/ai/armour_boot_L_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views armour-boot (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/armour-boot.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "y": 0.28
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     0.1
+    ],
+    "y": [
+     "max",
+     0.075
+    ],
+    "z": [
+     "min",
+     0.0
+    ]
+   },
+   "why": "a boot 0.28 m long on the foot, heel at +0.075, sole on the floor, ankle cuff above the tie; mirrored for the right foot",
+   "mirror": false
+  },
+  "faces": 3000,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "gold",
+    "rgb": [
+     [
+      0.703,
+      0.513,
+      0.396
+     ]
+    ]
+   },
+   {
+    "name": "red",
+    "rgb": [
+     [
+      0.621,
+      0.224,
+      0.163
+     ],
+     [
+      0.381,
+      0.101,
+      0.077
+     ]
+    ]
+   },
+   {
+    "name": "lacquer",
+    "rgb": [
+     [
+      0.135,
+      0.1,
+      0.085
+     ],
+     [
+      0.334,
+      0.277,
+      0.26
+     ],
+     [
+      0.244,
+      0.202,
+      0.185
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "gold": "card_gold",
+   "red": "washi_crimson",
+   "lacquer": "card_charcoal"
+  }
+ },
+ "armour_boot_R_t1": {
+  "label": "Armour boot: black lacquer, red cord ankle tie (board e: armour-boot) (R)",
+  "slot": "foot",
+  "socket": "ankle.R",
+  "bone": "rfoot",
+  "rigid": true,
+  "raw": "output/tripo/board3d/armour-boot.pbr.glb",
+  "prepared": "assets/models/ai/armour_boot_R_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views armour-boot (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/armour-boot.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "y": 0.28
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     -0.1
+    ],
+    "y": [
+     "max",
+     0.075
+    ],
+    "z": [
+     "min",
+     0.0
+    ]
+   },
+   "why": "a boot 0.28 m long on the foot, heel at +0.075, sole on the floor, ankle cuff above the tie; mirrored for the right foot",
+   "mirror": true
+  },
+  "faces": 3000,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "gold",
+    "rgb": [
+     [
+      0.703,
+      0.513,
+      0.396
+     ]
+    ]
+   },
+   {
+    "name": "red",
+    "rgb": [
+     [
+      0.621,
+      0.224,
+      0.163
+     ],
+     [
+      0.381,
+      0.101,
+      0.077
+     ]
+    ]
+   },
+   {
+    "name": "lacquer",
+    "rgb": [
+     [
+      0.135,
+      0.1,
+      0.085
+     ],
+     [
+      0.334,
+      0.277,
+      0.26
+     ],
+     [
+      0.244,
+      0.202,
+      0.185
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "gold": "card_gold",
+   "red": "washi_crimson",
+   "lacquer": "card_charcoal"
+  }
+ },
+ "wrapped_leg_L_t1": {
+  "label": "Wrapped leg: cream paper bandage strips round the shin (board d: wrapped-leg) (L)",
+  "slot": "accessory",
+  "socket": "knee.L",
+  "bone": "lshin",
+  "rigid": true,
+  "raw": "output/tripo/board3d/wrapped-leg.pbr.glb",
+  "prepared": "assets/models/ai/wrapped_leg_L_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views wrapped-leg (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/wrapped-leg.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "z": 0.4
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     0.1
+    ],
+    "y": [
+     "mid",
+     0.0
+    ],
+    "z": [
+     "min",
+     0.12
+    ]
+   },
+   "why": "a shin wrap 0.40 m long from the ankle collar (0.12) toward the knee",
+   "mirror": false
+  },
+  "faces": 3000,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "paper",
+    "rgb": [
+     [
+      0.639,
+      0.476,
+      0.347
+     ],
+     [
+      0.693,
+      0.542,
+      0.422
+     ],
+     [
+      0.551,
+      0.387,
+      0.26
+     ],
+     [
+      0.727,
+      0.587,
+      0.477
+     ],
+     [
+      0.797,
+      0.659,
+      0.551
+     ],
+     [
+      0.764,
+      0.624,
+      0.519
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "paper": "washi_natural"
+  }
+ },
+ "wrapped_leg_R_t1": {
+  "label": "Wrapped leg: cream paper bandage strips round the shin (board d: wrapped-leg) (R)",
+  "slot": "accessory",
+  "socket": "knee.R",
+  "bone": "rshin",
+  "rigid": true,
+  "raw": "output/tripo/board3d/wrapped-leg.pbr.glb",
+  "prepared": "assets/models/ai/wrapped_leg_R_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views wrapped-leg (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/wrapped-leg.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "z": 0.4
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     -0.1
+    ],
+    "y": [
+     "mid",
+     0.0
+    ],
+    "z": [
+     "min",
+     0.12
+    ]
+   },
+   "why": "a shin wrap 0.40 m long from the ankle collar (0.12) toward the knee",
+   "mirror": true
+  },
+  "faces": 3000,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "paper",
+    "rgb": [
+     [
+      0.639,
+      0.476,
+      0.347
+     ],
+     [
+      0.693,
+      0.542,
+      0.422
+     ],
+     [
+      0.551,
+      0.387,
+      0.26
+     ],
+     [
+      0.727,
+      0.587,
+      0.477
+     ],
+     [
+      0.797,
+      0.659,
+      0.551
+     ],
+     [
+      0.764,
+      0.624,
+      0.519
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "paper": "washi_natural"
+  }
+ },
+ "shin_guard_L_t1": {
+  "label": "Shin guard: black lacquer slats with two red cord ties (board e: shin-guard) (L)",
+  "slot": "armor",
+  "socket": "knee.L",
+  "bone": "lshin",
+  "rigid": true,
+  "raw": "output/tripo/board3d/shin-guard.pbr.glb",
+  "prepared": "assets/models/ai/shin_guard_L_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views shin-guard (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/shin-guard.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "z": 0.36
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     0.1
+    ],
+    "y": [
+     "mid",
+     -0.025
+    ],
+    "z": [
+     "min",
+     0.13
+    ]
+   },
+   "why": "a greave 0.36 m on the shin (0.13-0.49), a hand in front of the leg axis so it shows over the armoured trouser",
+   "mirror": false
+  },
+  "faces": 2500,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "lacquer",
+    "rgb": [
+     [
+      0.234,
+      0.191,
+      0.171
+     ],
+     [
+      0.136,
+      0.037,
+      0.027
+     ],
+     [
+      0.34,
+      0.264,
+      0.232
+     ],
+     [
+      0.167,
+      0.134,
+      0.117
+     ]
+    ]
+   },
+   {
+    "name": "red",
+    "rgb": [
+     [
+      0.471,
+      0.089,
+      0.062
+     ],
+     [
+      0.669,
+      0.245,
+      0.166
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "lacquer": "card_charcoal",
+   "red": "washi_crimson"
+  },
+  "min_island_frac": 0.3
+ },
+ "shin_guard_R_t1": {
+  "label": "Shin guard: black lacquer slats with two red cord ties (board e: shin-guard) (R)",
+  "slot": "armor",
+  "socket": "knee.R",
+  "bone": "rshin",
+  "rigid": true,
+  "raw": "output/tripo/board3d/shin-guard.pbr.glb",
+  "prepared": "assets/models/ai/shin_guard_R_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views shin-guard (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/shin-guard.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "z": 0.36
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     -0.1
+    ],
+    "y": [
+     "mid",
+     -0.025
+    ],
+    "z": [
+     "min",
+     0.13
+    ]
+   },
+   "why": "a greave 0.36 m on the shin (0.13-0.49), a hand in front of the leg axis so it shows over the armoured trouser",
+   "mirror": true
+  },
+  "faces": 2500,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "lacquer",
+    "rgb": [
+     [
+      0.234,
+      0.191,
+      0.171
+     ],
+     [
+      0.136,
+      0.037,
+      0.027
+     ],
+     [
+      0.34,
+      0.264,
+      0.232
+     ],
+     [
+      0.167,
+      0.134,
+      0.117
+     ]
+    ]
+   },
+   {
+    "name": "red",
+    "rgb": [
+     [
+      0.471,
+      0.089,
+      0.062
+     ],
+     [
+      0.669,
+      0.245,
+      0.166
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "lacquer": "card_charcoal",
+   "red": "washi_crimson"
+  },
+  "min_island_frac": 0.3
+ },
+ "red_bracer_L_t1": {
+  "label": "Bracer: black lacquer forearm guard with red cord knots (board b: red-cord-bracer) (L)",
+  "slot": "accessory",
+  "socket": "elbow.L",
+  "bone": "lT",
+  "rigid": true,
+  "raw": "output/tripo/board3d/red-cord-bracer.pbr.glb",
+  "prepared": "assets/models/ai/red_bracer_L_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views red-cord-bracer (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/red-cord-bracer.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "z": 0.28
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     0.23
+    ],
+    "y": [
+     "mid",
+     0.0
+    ],
+    "z": [
+     "min",
+     0.8
+    ]
+   },
+   "why": "a bracer 0.28 m, wrist to mid-forearm (0.80-1.08), wider than the sleeve cuff so it shows",
+   "mirror": false
+  },
+  "faces": 2500,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "lacquer",
+    "rgb": [
+     [
+      0.163,
+      0.073,
+      0.061
+     ],
+     [
+      0.704,
+      0.572,
+      0.465
+     ],
+     [
+      0.279,
+      0.242,
+      0.23
+     ],
+     [
+      0.377,
+      0.313,
+      0.288
+     ],
+     [
+      0.209,
+      0.181,
+      0.165
+     ]
+    ]
+   },
+   {
+    "name": "red",
+    "rgb": [
+     [
+      0.592,
+      0.169,
+      0.112
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "lacquer": "card_charcoal",
+   "red": "washi_crimson"
+  }
+ },
+ "red_bracer_R_t1": {
+  "label": "Bracer: black lacquer forearm guard with red cord knots (board b: red-cord-bracer) (R)",
+  "slot": "accessory",
+  "socket": "elbow.R",
+  "bone": "rT",
+  "rigid": true,
+  "raw": "output/tripo/board3d/red-cord-bracer.pbr.glb",
+  "prepared": "assets/models/ai/red_bracer_R_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views red-cord-bracer (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/red-cord-bracer.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "z": 0.28
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     -0.23
+    ],
+    "y": [
+     "mid",
+     0.0
+    ],
+    "z": [
+     "min",
+     0.8
+    ]
+   },
+   "why": "a bracer 0.28 m, wrist to mid-forearm (0.80-1.08), wider than the sleeve cuff so it shows",
+   "mirror": true
+  },
+  "faces": 2500,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "lacquer",
+    "rgb": [
+     [
+      0.163,
+      0.073,
+      0.061
+     ],
+     [
+      0.704,
+      0.572,
+      0.465
+     ],
+     [
+      0.279,
+      0.242,
+      0.23
+     ],
+     [
+      0.377,
+      0.313,
+      0.288
+     ],
+     [
+      0.209,
+      0.181,
+      0.165
+     ]
+    ]
+   },
+   {
+    "name": "red",
+    "rgb": [
+     [
+      0.592,
+      0.169,
+      0.112
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "lacquer": "card_charcoal",
+   "red": "washi_crimson"
+  }
+ },
+ "horned_sode_L_t1": {
+  "label": "Horned sode: lacquer shoulder lames, red lacing, gold horn (board c: horned-sode) (L)",
+  "slot": "armor",
+  "socket": "shoulder.L",
+  "bone": "lS",
+  "rigid": true,
+  "raw": "output/tripo/board3d/horned-sode.pbr.glb",
+  "prepared": "assets/models/ai/horned_sode_L_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views horned-sode (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/horned-sode.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "z": 0.27
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     0.275
+    ],
+    "y": [
+     "mid",
+     0.0
+    ],
+    "z": [
+     "max",
+     1.47
+    ]
+   },
+   "why": "a sode 0.27 m with its horn, over the shoulder (1.39), a hand outside the arm axis",
+   "mirror": false
+  },
+  "faces": 3500,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "gold",
+    "rgb": [
+     [
+      0.619,
+      0.433,
+      0.328
+     ]
+    ]
+   },
+   {
+    "name": "red",
+    "rgb": [
+     [
+      0.594,
+      0.268,
+      0.176
+     ],
+     [
+      0.423,
+      0.205,
+      0.146
+     ]
+    ]
+   },
+   {
+    "name": "lacquer",
+    "rgb": [
+     [
+      0.165,
+      0.141,
+      0.123
+     ],
+     [
+      0.361,
+      0.311,
+      0.292
+     ],
+     [
+      0.24,
+      0.203,
+      0.184
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "gold": "card_gold",
+   "red": "washi_crimson",
+   "lacquer": "card_charcoal"
+  }
+ },
+ "horned_sode_R_t1": {
+  "label": "Horned sode: lacquer shoulder lames, red lacing, gold horn (board c: horned-sode) (R)",
+  "slot": "armor",
+  "socket": "shoulder.R",
+  "bone": "rS",
+  "rigid": true,
+  "raw": "output/tripo/board3d/horned-sode.pbr.glb",
+  "prepared": "assets/models/ai/horned_sode_R_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views horned-sode (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/horned-sode.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "z": 0.27
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     -0.275
+    ],
+    "y": [
+     "mid",
+     0.0
+    ],
+    "z": [
+     "max",
+     1.47
+    ]
+   },
+   "why": "a sode 0.27 m with its horn, over the shoulder (1.39), a hand outside the arm axis",
+   "mirror": true
+  },
+  "faces": 3500,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "gold",
+    "rgb": [
+     [
+      0.619,
+      0.433,
+      0.328
+     ]
+    ]
+   },
+   {
+    "name": "red",
+    "rgb": [
+     [
+      0.594,
+      0.268,
+      0.176
+     ],
+     [
+      0.423,
+      0.205,
+      0.146
+     ]
+    ]
+   },
+   {
+    "name": "lacquer",
+    "rgb": [
+     [
+      0.165,
+      0.141,
+      0.123
+     ],
+     [
+      0.361,
+      0.311,
+      0.292
+     ],
+     [
+      0.24,
+      0.203,
+      0.184
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "gold": "card_gold",
+   "red": "washi_crimson",
+   "lacquer": "card_charcoal"
+  }
+ },
+ "oni_menpo_t1": {
+  "label": "Oni menpo: black lacquer half-mask with bared teeth and horns (board c: oni-menpo)",
+  "slot": "accessory",
+  "socket": "face",
+  "bone": "head",
+  "rigid": true,
+  "raw": "output/tripo/board3d/oni-menpo.pbr.glb",
+  "prepared": "assets/models/ai/oni_menpo_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views oni-menpo (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/oni-menpo.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "x": 0.18
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     0.0
+    ],
+    "y": [
+     "max",
+     -0.06
+    ],
+    "z": [
+     "min",
+     1.49
+    ]
+   },
+   "why": "0.18 m horn to horn over the 0.15 m face (a smaller mask than the board: its horns would stand 0.23 m tall), chin at 1.49 m, shell back at y -0.06"
+  },
+  "faces": 3500,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "lacquer",
+    "rgb": [
+     [
+      0.715,
+      0.568,
+      0.467
+     ],
+     [
+      0.496,
+      0.384,
+      0.325
+     ],
+     [
+      0.133,
+      0.111,
+      0.096
+     ],
+     [
+      0.341,
+      0.276,
+      0.25
+     ],
+     [
+      0.249,
+      0.209,
+      0.194
+     ],
+     [
+      0.182,
+      0.159,
+      0.148
+     ]
+    ]
+   },
+   {
+    "name": "paper",
+    "rgb": [
+     [
+      0.8,
+      0.74,
+      0.6
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "lacquer": "card_charcoal",
+   "paper": "washi_bleached"
+  }
+ },
+ "red_obi_t1": {
+  "label": "Red obi: crimson folded sash with a bow and long tails (board d: red-obi)",
+  "slot": "obi",
+  "socket": "obi",
+  "bone": "torso",
+  "rigid": true,
+  "raw": "output/tripo/board3d/red-obi.pbr.glb",
+  "prepared": "assets/models/ai/red_obi_t1",
+  "source": {
+   "service": "Tripo API",
+   "views": "four board views red-obi (multiview_to_model v3.0-20250812, 30 credits)",
+   "model": "output/tripo/board3d/red-obi.pbr.glb",
+   "date": "2026-11-29"
+  },
+  "facing": "+x",
+  "fit": {
+   "mode": "box",
+   "size": {
+    "x": 0.48
+   },
+   "anchor": {
+    "x": [
+     "mid",
+     0.0
+    ],
+    "y": [
+     "mid",
+     -0.05
+    ],
+    "z": [
+     "max",
+     1.03
+    ]
+   },
+   "why": "sash 0.34 m round the waist, band top at 1.00 m; tails cut so they end ~0.65 m (thigh)"
+  },
+  "faces": 3000,
+  "dark_below": 0.3,
+  "no_cap": true,
+  "palette": [
+   {
+    "name": "red",
+    "rgb": [
+     [
+      0.328,
+      0.046,
+      0.037
+     ],
+     [
+      0.69,
+      0.271,
+      0.233
+     ],
+     [
+      0.544,
+      0.157,
+      0.134
+     ],
+     [
+      0.452,
+      0.084,
+      0.073
+     ],
+     [
+      0.615,
+      0.186,
+      0.156
+     ]
+    ]
+   },
+   {
+    "name": "lacquer",
+    "rgb": [
+     [
+      0.188,
+      0.028,
+      0.018
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "red": "washi_crimson",
+   "lacquer": "card_charcoal"
+  },
+  "skin": null,
+  "cut": 0.55,
+  "layer": 75
+ },
+ "ronin_legb_L": {
+  "label": "Ronin (Tripo body, look board: Ronin): leg L (board variant: trimmed at 0.19 m so the black ankle wrap cut from the figure no longer shows behind the sandal)",
+  "slot": "shin",
+  "socket": "knee.L",
+  "raw": "(trimmed copy of assets/models/ai/ronin_leg_L: tools/trim_part.py --below 0.19)",
+  "facing": "+x",
+  "fit": {
+   "mode": "body",
+   "shoulder_frac": 0.8,
+   "shoulder_z": 1.4
+  },
+  "source": {
+   "service": "Tripo API",
+   "concept": "output/tripo/cast/ronin-concept-1.image.png (text_to_image, 5 credits)",
+   "model": "output/tripo/cast/ronin-model-1.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "prepared": "assets/models/ai/ronin_legb_L",
+  "keep": {
+   "x": [
+    0.0,
+    0.4
+   ],
+   "z": [
+    0.19,
+    0.56
+   ]
+  },
+  "faces": 2500,
+  "palette": [
+   {
+    "name": "hakama",
+    "rgb": [
+     [
+      0.763,
+      0.704,
+      0.616
+     ],
+     [
+      0.755,
+      0.675,
+      0.562
+     ],
+     [
+      0.726,
+      0.627,
+      0.505
+     ],
+     [
+      0.772,
+      0.658,
+      0.488
+     ],
+     [
+      0.698,
+      0.57,
+      0.417
+     ]
+    ]
+   },
+   {
+    "name": "torn",
+    "rgb": [
+     [
+      0.645,
+      0.49,
+      0.327
+     ],
+     [
+      0.586,
+      0.387,
+      0.227
+     ],
+     [
+      0.437,
+      0.276,
+      0.148
+     ]
+    ]
+   },
+   {
+    "name": "wrap",
+    "rgb": [
+     [
+      0.157,
+      0.137,
+      0.12
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "hakama": "washi_natural",
+   "torn": "washi_shade",
+   "wrap": "card_charcoal"
+  },
+  "rigid": false,
+  "bones": [
+   "lthigh",
+   "lshin",
+   "hips"
+  ],
+  "zones": {
+   "wrap": [
+    {
+     "z": [
+      -0.05,
+      0.2
+     ]
+    }
+   ]
+  }
+ },
+ "ronin_legb_R": {
+  "label": "Ronin (Tripo body, look board: Ronin): leg R (board variant: trimmed at 0.19 m so the black ankle wrap cut from the figure no longer shows behind the sandal)",
+  "slot": "shin",
+  "socket": "knee.R",
+  "raw": "(trimmed copy of assets/models/ai/ronin_leg_R: tools/trim_part.py --below 0.19)",
+  "facing": "+x",
+  "fit": {
+   "mode": "body",
+   "shoulder_frac": 0.8,
+   "shoulder_z": 1.4
+  },
+  "source": {
+   "service": "Tripo API",
+   "concept": "output/tripo/cast/ronin-concept-1.image.png (text_to_image, 5 credits)",
+   "model": "output/tripo/cast/ronin-model-1.pbr.glb (image_to_model v3.0-20250812, 30 credits)",
+   "date": "2026-11-27"
+  },
+  "prepared": "assets/models/ai/ronin_legb_R",
+  "keep": {
+   "x": [
+    -0.4,
+    0.0
+   ],
+   "z": [
+    0.19,
+    0.56
+   ]
+  },
+  "faces": 2500,
+  "palette": [
+   {
+    "name": "hakama",
+    "rgb": [
+     [
+      0.763,
+      0.704,
+      0.616
+     ],
+     [
+      0.755,
+      0.675,
+      0.562
+     ],
+     [
+      0.726,
+      0.627,
+      0.505
+     ],
+     [
+      0.772,
+      0.658,
+      0.488
+     ],
+     [
+      0.698,
+      0.57,
+      0.417
+     ]
+    ]
+   },
+   {
+    "name": "torn",
+    "rgb": [
+     [
+      0.645,
+      0.49,
+      0.327
+     ],
+     [
+      0.586,
+      0.387,
+      0.227
+     ],
+     [
+      0.437,
+      0.276,
+      0.148
+     ]
+    ]
+   },
+   {
+    "name": "wrap",
+    "rgb": [
+     [
+      0.157,
+      0.137,
+      0.12
+     ]
+    ]
+   }
+  ],
+  "sheets": {
+   "hakama": "washi_natural",
+   "torn": "washi_shade",
+   "wrap": "card_charcoal"
+  },
+  "rigid": false,
+  "bones": [
+   "lthigh",
+   "lshin",
+   "hips"
+  ],
+  "zones": {
+   "wrap": [
+    {
+     "z": [
+      -0.05,
+      0.2
+     ]
+    }
+   ]
+  }
+ }
 }

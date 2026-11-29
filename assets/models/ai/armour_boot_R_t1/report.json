@@ -1,0 +1,54 @@
+{
+ "id": "armour_boot_R_t1",
+ "raw": "output/tripo/board3d/armour-boot.pbr.glb",
+ "faces_raw": 976189,
+ "cut_inputs": [
+  "Metallic"
+ ],
+ "facing": {
+  "from": "manifest",
+  "deg": 0.0
+ },
+ "welded_verts": 17082,
+ "open_edges_after_weld": 2,
+ "cut_z_model": null,
+ "faces_cut": 976189,
+ "fit": {
+  "mode": "box",
+  "scale": 0.2800757565369108,
+  "size_m": [
+   0.1394,
+   0.28,
+   0.1957
+  ],
+  "eyes": null
+ },
+ "facets_turned_to_surface": 63,
+ "faces_part": 2999,
+ "bake_s": 3.1,
+ "bake_missed_pct": 24.41,
+ "bake_black_pct": 0.0,
+ "source_black_pct": 0.0,
+ "despeckled_faces": 348,
+ "classes_pct": {
+  "gold": 4.2,
+  "red": 16.5,
+  "lacquer": 79.3
+ },
+ "hair_faces_pct": 0.0,
+ "ink_pct": 67.13,
+ "glow_pct": 0.0,
+ "bbox": {
+  "min": [
+   -0.16956432163715363,
+   -0.20491310954093933,
+   2.3639782739337534e-05
+  ],
+  "max": [
+   -0.030520359054207802,
+   0.07503559440374374,
+   0.19557784497737885
+  ]
+ },
+ "total_s": 21.3
+}

@@ -110,6 +110,8 @@ SLOTS = {   # slot: (what it is, default layer, is it usually flexible)
     'hat': ('head covering: kasa, hachigane, hood', 90, False),
     'face': ('the folded mask: nose ridge, eye slits, chin', 40, False),
     'hair': ('folded hair / topknot at the back of the head', 35, False),
+    'head': ('the doll head: a hollow paper shell with a face socket; the generated heads are slot face', 30, False),
+    'faceplate': ('a folded-paper face laid on the front of a head (library/faces.json); absent = faceless', 41, False),
     'neck': ('the neck column between collar and mask', 30, False),
     'torso': ('the kimono body: the sheets the rest layers onto', 20, False),
     'collar': ('eri: the crossed lapels, left over right', 45, False),
@@ -1398,6 +1400,20 @@ def load_ai_parts(path=AI_PARTS_FILE):
 
 
 load_ai_parts()
+
+import paper_parts                         # the folded board parts (library/paper-parts.json), one base per kind
+paper_parts.register()
+
+
+# =========================================================================== face plates (library/faces.json)
+import face_plate as _face_plate                   # noqa: E402  (after PartCtx: it needs nothing else from here)
+import doll_head as _doll_head                  # noqa: E402
+part('doll_head', slot='head', socket='face', bone='head', size=(1.0, 1.0), material='washi_natural', tags=('doll',),
+     variant='standard')(_doll_head.build_part)
+for _k, _slot, _doc in (('doll_hair', 'hair', 'doll-head hair'), ('doll_hood', 'hat', 'doll-head hood')):
+    part(_k, slot=_slot, socket='face', bone='head', size=(1.0, 1.0), material='washi_sumi', tags=('doll',), style='hair')(_doll_head.build_wear)
+part('faceplate', slot='faceplate', socket='face', bone='head', size=(1.0, 1.0), material='washi_natural',
+     tags=('face',), face='face-oval')(_face_plate.build_part)
 
 
 def describe(slots_only=False):
