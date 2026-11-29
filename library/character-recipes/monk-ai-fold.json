@@ -1,0 +1,26 @@
+{
+  "id": "monk-ai-fold",
+  "name": "Monk - generated body with folded board parts",
+  "extends": "monk-ai.json",
+  "note": "monk-ai with waraji straw sandals, a woven kasa with chin cord, prayer beads and forearm wraps.",
+  "add": [
+    {
+      "part": "sandal_waraji"
+    },
+    {
+      "part": "hat_kasa_woven"
+    },
+    {
+      "part": "small_prayer_beads"
+    },
+    {
+      "part": "wrap_forearm",
+      "params": {
+        "top": -0.11,
+        "length": 0.2,
+        "r_top": 0.066,
+        "r_bot": 0.054
+      }
+    }
+  ]
+}
