@@ -481,7 +481,7 @@ def skin_hang(ob, rig, sewn, hang):
     return ob
 
 
-def skin_robe(ob, rig, bones, keep_hips=0.25, blend=0.10):
+def skin_robe(ob, rig, bones, keep_hips=0.25, blend=0.10, swing=None):
     """Weight a LONG robe skirt (a monk's robe to the knee, a kimono to the floor) by height and side.
 
     Inverse distance tears such a skirt in a stride: below the hips every vertex is nearest one thigh, so the
@@ -490,18 +490,26 @@ def skin_robe(ob, rig, bones, keep_hips=0.25, blend=0.10):
     `keep_hips` even at the hem), shared left/right by a smooth ramp `blend` metres either side of the middle,
     so the cloth between the legs stretches instead of splitting. bones = [hips, lthigh, rthigh]."""
     hips, lth, rth = bones[:3]
-    gs = {b: ob.vertex_groups.new(name=b) for b in (hips, lth, rth)}
+    swing = float(os.environ.get('PC_HK', '0')) if swing is None else swing
+    keep_hips = float(os.environ.get('PC_HKK', keep_hips))
+    reach = float(os.environ.get('PC_HKR', '1.0'))          # the thighs take the skirt over within this fraction of its height
+    gs = {b: ob.vertex_groups.new(name=b) for b in (hips, lth, rth) + (('hakama',) if swing > 0 else ())}
     M = ob.matrix_world
     zs = [(M @ v.co).z for v in ob.data.vertices]
     hi, lo = max(zs), min(zs)
     span = max(hi - lo, 1e-4)
     for v in ob.data.vertices:
         p = M @ v.co
-        t = min(1.0, max(0.0, (hi - p.z) / span))
+        t = min(1.0, max(0.0, (hi - p.z) / (span * reach)))
+        # SWING (29 Nov): the share of the hips' weight that follows the hakama CLOTH JOINT instead, growing down the
+        # skirt (the waist stays on the hips: sewn). The cloth spring turns that joint until no panel vertex is in a leg.
+        sw = (1.0 - t * (1.0 - keep_hips)) * swing * (t * t * (3.0 - 2.0 * t))
         t = t * t * (3.0 - 2.0 * t) * (1.0 - keep_hips)
         s = min(1.0, max(0.0, (p.x + blend) / (2 * blend)))   # 0 = right (-x), 1 = left (+x)
         s = s * s * (3.0 - 2.0 * s)
-        gs[hips].add([v.index], 1.0 - t, 'REPLACE')
+        if swing > 0:
+            gs['hakama'].add([v.index], sw, 'REPLACE')
+        gs[hips].add([v.index], 1.0 - t - sw, 'REPLACE')
         gs[lth].add([v.index], t * s, 'REPLACE')
         gs[rth].add([v.index], t * (1.0 - s), 'REPLACE')
     mod = ob.modifiers.new('skin', 'ARMATURE')
@@ -528,7 +536,10 @@ def skin_skirt(ob, rig, waist=0.93, hem=0.52, half=0.40, centre=1.0):
     smoothstep across the body. Neighbouring vertices therefore always have neighbouring weights: nothing tears.
     Tuned on the extreme sweep (Kojiro, 7 poses): centre 0.35 / half 0.16 -> 409 edges past double; half 0.40, the
     hem fully on the legs (centre 1.0) -> 0, the worst edge 1.78x (was 4.3x). Dual-quaternion skinning was worse."""
-    gs = {b: ob.vertex_groups.new(name=b) for b in ('hips', 'lthigh', 'rthigh')}
+    hem = float(os.environ.get('PC_HKH', hem))               # the height where the thighs have taken the skirt over
+    swing = float(os.environ.get('PC_HK', '0'))
+    half = float(os.environ.get('PC_HKS', half))              # the half-width of the left/right hand-over between the thighs
+    gs = {b: ob.vertex_groups.new(name=b) for b in ('hips', 'lthigh', 'rthigh') + (('hakama',) if swing > 0 else ())}
     M = ob.matrix_world
 
     def sm(t):
@@ -542,7 +553,10 @@ def skin_skirt(ob, rig, waist=0.93, hem=0.52, half=0.40, centre=1.0):
         left = sm((side + 1.0) / 2.0)
         gs['lthigh'].add([v.index], legs * left, 'REPLACE')
         gs['rthigh'].add([v.index], legs * (1.0 - left), 'REPLACE')
-        gs['hips'].add([v.index], 1.0 - legs, 'REPLACE')
+        sw = (1.0 - legs) * swing * sm((waist - w.z) / (waist - 0.5))
+        if swing > 0:
+            gs['hakama'].add([v.index], sw, 'REPLACE')
+        gs['hips'].add([v.index], 1.0 - legs - sw, 'REPLACE')
     mod = ob.modifiers.new('skin', 'ARMATURE')
     mod.object = rig
     ob['pc_bind'] = 'skirt:hips,lthigh,rthigh'

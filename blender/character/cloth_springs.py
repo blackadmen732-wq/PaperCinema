@@ -33,8 +33,9 @@ SPRINGS = (
 # LAYERED PLATES (blender/character/layered_garment.py, AUTOPILOT item 17): every joint the builder made for a
 # layered garment carries `pc_plate` (its place in the chain) and gets its own spring, softer down the chain so a
 # swing reaches the lower plates later. Knots from the cloth bench (tools/cloth_bench.py): 55/42/31/22 for 4 plates.
-PLATE_K = (55.0, 42.0, 31.0, 22.0)
-PLATE_DAMPING, PLATE_MAX_DEG = 7.0, 75.0
+import os
+PLATE_K = tuple(float(x) for x in os.environ.get('PC_PLATE_K', '140,110,85,65').split(','))
+PLATE_DAMPING, PLATE_MAX_DEG = float(os.environ.get('PC_PLATE_C', '18.0')), float(os.environ.get('PC_PLATE_MAX', '45.0'))
 # The spring pulls on the TIP's position, so its angular pull against gravity, wind and the arm's acceleration scales
 # with the tip length: a 4.5 cm band on a 4.5 cm tip flopped up to 178 deg on Kojiro's strike (28 Nov bench). The
 # stiffnesses above were tuned on the cloth bench's 12 cm plates, so a plate's spring runs at least that long.
@@ -243,7 +244,7 @@ class ClothSprings:
             if hinge_in:                             # a plate hinged INSIDE the body (its arm is in the chest): no
                 self.hinge_inside.append((self.frame, name))   # turn can clear it, the search only spins the plate
             if name in self.panels and self.body is not None and not hinge_in:
-                p = self._clear_panel(name, e, root, L, skip)
+                p = self._clear_panel(name, e, root, L, tuple(n for n, *_ in self.body.segs if not n.startswith(('thigh', 'shin'))) if name == 'hakama' else skip)
                 self.state[name] = (p, self.state[name][1])
             self.log.setdefault(name, []).append((round(math.degrees((p - root).normalized().angle(want, 0.0)), 1),
                                                   pushed))

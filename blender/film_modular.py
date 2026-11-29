@@ -292,6 +292,7 @@ for aid, rig in rigs.items():
     if not flag('stiff-cloth'):
         tam = {'rSleeve': [o for o in ch['objects'] if o.get('pc_recipe') == 'tamoto_wide' and o.get('pc_socket', '').endswith('.R')],
                'lSleeve': [o for o in ch['objects'] if o.get('pc_recipe') == 'tamoto_wide' and o.get('pc_socket', '').endswith('.L')]}
+        tam['hakama'] = [o for o in ch['objects'] if o.type == 'MESH' and 'hakama' in str(o.get('pc_recipe', '')) and o.get('pc_bind', '').startswith('skirt') and any(g.name == 'hakama' for g in o.vertex_groups)]
         springs = CS.ClothSprings(rig, BC.BodyCapsules(rig), fps=FPS, panels=tam, body=BC.BodyCapsules(rig, shrink=0.035))
         if FILMJ.get('wind'):                           # film.wind {to: [x, z] film, strength, gust}: the cloth breathes
             _wd = FILMJ['wind']

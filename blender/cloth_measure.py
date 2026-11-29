@@ -242,7 +242,7 @@ class Measure:
                     off = 0
                     for ob_, (w_, t_) in zip(self.gar[aid][pn if pn.startswith('sleeve') else 'hakama'], parts):
                         if off <= k_[0] < off + len(w_):
-                            print('[dbg] f%d %s %s %s vtx %d cap %s now %.3f rest %.3f world %s' % (i + 1, aid, pn, ob_.name, k_[0] - off, names[k_[1]], D[k_], self.rest[aid][pn][k_], tuple(round(x, 3) for x in V[k_[0]])))
+                            print('[dbg] f%d %s %s %s vtx %d cap %s now %.3f rest %.3f world %s restco %s' % (i + 1, aid, pn, ob_.name, k_[0] - off, names[k_[1]], D[k_], self.rest[aid][pn][k_], tuple(round(x, 3) for x in V[k_[0]]), tuple(round(c, 3) for c in (ob_.matrix_world @ ob_.data.vertices[k_[0] - off].co)) if len(ob_.data.vertices) > k_[0] - off else None))
                         off += len(w_)
                 if pn.startswith('sleeve'):
                     vs, pl, off = [], [], 0
