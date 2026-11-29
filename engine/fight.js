@@ -75,7 +75,7 @@ export function stripFight(film, id, F = null) {
     if (p.twoHand) p.twoHand = p.twoHand.filter((w) => !made.some((m) => m[0] === w[0] && m[1] === w[1]));
     if (p.twoHand && !p.twoHand.length) delete p.twoHand;
   }
-  for (const f of ['clashes', 'duels', 'impacts']) {
+  for (const f of ['clashes', 'duels', 'impacts', 'ramps']) {
     if (!film[f]) continue;
     film[f] = film[f].filter((c) => !mine(c.note));
     if (!film[f].length) delete film[f];
@@ -160,7 +160,7 @@ function compileOne(film, F, { moves, fight, reach, clips }) {
   face();
   hold('a', t, 'start'); hold('b', t, 'start');
   for (const [pi, ph] of F.phrases.entries()) {
-    const row = { i: pi, do: ph.do, t: r3(t) };
+    const row = { i: pi, do: ph.do, t: r3(t), at: { a: [r3(S.a.x), r3(S.a.z)], b: [r3(S.b.x), r3(S.b.z)] } };
     if (ph.do === 'face-off' || ph.do === 'reset') {
       // both take their guard and settle at the gap, circling the middle by `circle` radians
       const dur = ph.dur ?? 2, g0 = dist(S.a, S.b), g1 = ph.gap ?? g0, circ = ph.circle ?? 0;
@@ -327,5 +327,77 @@ function compileOne(film, F, { moves, fight, reach, clips }) {
   (film.duels ??= []).push({ a: F.a, b: F.b, from: r3(F.t), to: r3(tEnd), note: note('duel') });
   F._plan = plan;
   F._end = r3(tEnd);
+  if (F.camera === 'auto') fightCamera(film, F, plan, ids, note);
   return { id, end: tEnd, plan };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// THE FIGHT CAMERA (fight "camera": "auto"): the shots come from the compiled plan, by duel grammar (docs/FIGHT.md):
+// - one side of the line between the fighters for the whole fight (the 180-degree rule: screen direction never flips);
+//   the side is F.cameraSide (1 | -1) or the one with the more open sky in the stage's light (1 by default)
+// - face-off: a wide two-shot, side-on, a slow orbit; a later face-off: lower, tighter (tension)
+// - exchange: the wind-up as a medium of the attacker over the defender's shoulder (he faces the lens), then, 0.22 s
+//   before the contact, a cut to the side-on two-shot where the blades meet mid-frame; the impact punch, hit-stop and
+//   sparks are the engine's, from the detected contact
+// - bind: low and side-on, pushing in; pause: the defender's eyes over the attacker's shoulder
+// - finish: the attacker's eyes; a low wide for the cut with a slow-motion ramp on the contact; the aftermath wide
+// Every beat is in BODY time ("tb"), so the hit-stops and the ramp can never push a cut off its contact.
+function fightCamera(film, F, plan, ids, note) {
+  const deg = 180 / Math.PI;
+  const wrap = (a) => ((a + 540) % 360) - 180;
+  const side = F.cameraSide ?? 1;
+  const lineAz = (row) => {                                   // world az of the side-on camera for this phrase
+    const [ax, az] = row.at.a, [bx, bz] = row.at.b, dx = bx - ax, dz = bz - az;
+    return Math.atan2(side * dz, -side * dx) * deg;
+  };
+  const towards = (row, who) => {                             // world az from `who` to the other fighter
+    const [ax, az] = row.at.a, [bx, bz] = row.at.b;
+    return (who === 'a' ? Math.atan2(bx - ax, bz - az) : Math.atan2(ax - bx, az - bz)) * deg;
+  };
+  // the over-the-shoulder offset (basis "target", az near 0 = from the target's side) that stays on our side of the line
+  const ots = (row, who, mag) => Math.sign(wrap(lineAz(row) - towards(row, who)) || 1) * mag;
+  const W = { rig: 'compose', fov: 34, feel: 'dolly', guard: false };
+  const both = [ids.a, ids.b];
+  const beats = [], ramps = [];
+  let faceoffs = 0;
+  const push = (b) => { if (!beats.length || b.tb > beats[beats.length - 1].tb + 0.05) beats.push(b); };
+  for (const r of plan) {
+    const L = lineAz(r);
+    if (r.do === 'face-off' || r.do === 'reset') {
+      const later = faceoffs++ > 0;
+      push({ ...W, tb: r3(r.t + 0.05), cut: beats.length > 0, subjects: both, az0: r3(L - 8), az1: r3(L + 8), elev: later ? -4 : 5,
+        size: later ? 0.5 : 0.4, screen: [0.5, 0.56], note: note(later ? 'camera: face-off again, lower and tighter' : 'camera: wide face-off, side-on') });
+    } else if (r.do === 'exchange' || r.do === 'finish') {
+      const X = r.by === ids.a ? 'a' : 'b', Y = X === 'a' ? 'b' : 'a';
+      if (r.do === 'finish') {
+        push({ ...W, tb: r3(r.t + 0.05), cut: true, subjects: [ids[X]], basis: 'target', target: ids[Y], az: r3(ots(r, X, 14)), elev: 1,
+          aim: 'head', size: 2.2, screen: [0.5, 0.5], fov: 30, feel: 'locked', note: note('camera: the attacker\'s eyes before the last cut') });
+        push({ ...W, tb: r3(r.contact - 0.35), cut: true, subjects: [ids[X], ids[Y]], az0: r3(L + 18), az1: r3(L + 8), elev: -9,
+          size0: 0.46, size1: 0.56, screen: [0.5, 0.58], note: note('camera: the last cut, low and wide, slow motion on the contact') });
+        ramps.push({ tb: r3(r.contact - 0.06), rate: 0.25, in: 0.04, hold: 0.7, out: 0.25, note: note('the last cut') });
+        push({ ...W, tb: r3(r.contact + 0.9), cut: true, subjects: [ids[X], ids[Y]], az0: r3(L - 24), az1: r3(L - 32), elev: 7,
+          size0: 0.36, size1: 0.44, screen: [0.5, 0.56], feel: 'crane', note: note('camera: the aftermath, wide') });
+      } else {
+        push({ ...W, tb: r3(r.t + 0.1), cut: true, subjects: [ids[X]], basis: 'target', target: ids[Y], az: r3(ots(r, X, 24)), elev: 3,
+          size: 1.0, screen: [0.5, 0.55], fov: 32, note: note(`camera: ${ids[X]} winds up (${r.attack}) over ${ids[Y]}'s shoulder`) });
+        push({ ...W, tb: r3(r.contact - 0.22), cut: true, subjects: [ids[X], ids[Y]], az0: r3(L + (X === 'a' ? 10 : -10)), az1: r3(L), elev: 2,
+          size: 0.56, screen: [0.5, 0.56], feel: 'handheld', note: note(`camera: the ${r.result}, side-on`) });
+      }
+    } else if (r.do === 'bind') {
+      push({ ...W, tb: r3(r.t + 0.15), cut: true, subjects: both, az: r3(L), elev: -8, size0: 0.5, size1: 0.72, screen: [0.5, 0.6],
+        note: note('camera: the bind, low, pushing in') });
+    } else if (r.do === 'pause' && (r.end - r.t) >= 0.6) {
+      const prev = plan[r.i - 1], X = prev?.by === ids.b ? 'b' : 'a', Y = X === 'a' ? 'b' : 'a';
+      push({ ...W, tb: r3(r.t + 0.05), cut: true, subjects: [ids[Y]], basis: 'target', target: ids[X], az: r3(ots(r, Y, 16)), elev: 1,
+        aim: 'head', size: 2.0, screen: [0.5, 0.5], fov: 30, feel: 'locked', note: note(`camera: ${ids[Y]}'s eyes`) });
+    }
+  }
+  // replace what an earlier compile of this fight wrote; keep the film's own beats outside the fight
+  const mine = (n) => typeof n === 'string' && n.startsWith(TAG + (F.id ?? 'fight') + ' ');
+  const keep = (film.camera ?? []).filter((b) => !mine(b.note) && ((b.tb ?? b.act ?? b.t) < F.t - 1e-6 || (b.tb ?? b.act ?? b.t) > F._end + 1e-6));
+  film.camera = [...keep, ...beats].sort((u, v) => (u.tb ?? u.act ?? u.t) - (v.tb ?? v.act ?? v.t));
+  if (!film.camera.length || (film.camera[0].tb ?? film.camera[0].act ?? film.camera[0].t) > 0) film.camera[0] = { ...film.camera[0], cut: false };
+  film.ramps = [...(film.ramps ?? []).filter((x) => !mine(x.note)), ...ramps].sort((u, v) => (u.tb ?? u.t) - (v.tb ?? v.t));
+  if (!film.ramps.length) delete film.ramps;
+  (film.cameraOpts ??= {}).solver = 2;
 }
