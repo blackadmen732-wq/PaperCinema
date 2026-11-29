@@ -60,3 +60,23 @@ along the axes that region owns: the neck column and collar from the canon's nec
 head width and height; feet from the canon's foot length. A scale is capped (0.75-1.35) so a wrong canon cannot
 wreck a part; what the cap cannot fix stays a FAIL for the validator. Design choices (a huge hair bun, a wide
 sleeve) are kept by naming them in the recipe's `canon_overrides` and hiding the join with a cover.
+
+## 6. Proof (29 Nov; stills in output/proportions/, not committed)
+Failing measures per character, `python tools/proportion_check.py` run with the fit off (`--nofit 1`) and on:
+
+| character (canon) | before | after |
+|---|---|---|
+| kojiro-ai2 (slender) | 2: foot_len 1.38 H, jaw | 0 |
+| musashi-ai (heavy) | 7: head 1.62 H wide on a 0.107 m neck, head/shoulder 0.87 | 0 (two named design choices, see its `canon_note`) |
+| ronin-ai (hero) | 0 | 0 (the fit changes nothing) |
+| monk-ai (elder) | 1: head/shoulder | 0 |
+| noblewoman-ai (woman) | 7: head, neck, wrist/upper arm, feet | 0 |
+Validator after the fit: 174/174, 175/175, 174/174, 150/150, 129/129. Line-ups with the real generated bodies, front /
+profile / back, before and after: `output/proportions/lineup-{before,after}-{0,90,180}.png` (`lineup.py --nofit` is the before).
+The deliberately broken recipe (`--break neck=1.6`: the neck mesh 1.6x wider, fit off) fails: neck_w 0.75 H (limit 0.55),
+neck/shoulder 0.39 (0.30), neck/jaw, plus the foot that was already long; exit code 1.
+
+Honest limits: the shoulders and torso are the SKELETON's (0.43 m across for everybody), so the canons differ in head
+share, neck, feet and limb widths, not in torso width; a `heavy` torso needs a skeleton option. The jaw is read from a
+generated head with hair, so it is the least reliable measure. Musashi's flared head is squeezed to 0.6 across; the
+real fix is a better head crop (faces worker).

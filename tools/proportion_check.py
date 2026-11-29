@@ -30,166 +30,12 @@ import part_registry as reg   # noqa: E402
 
 ARGV = MB.ARGV
 arg, flag = MB.arg, MB.flag
-CANONS = json.load(open(os.path.join(REPO, 'library', 'proportions.json')))
-
-
-# ----------------------------------------------------------------------------- canon
-def canon_for(recipe):
-    name = recipe.get('canon', CANONS.get('default', 'hero'))
-    c = json.loads(json.dumps(CANONS['canons'][name]))
-    for k, v in (recipe.get('canon_overrides') or {}).items():
-        c['units'][k] = v
-    c['name'] = name
-    return c
-
-
-# ----------------------------------------------------------------------------- geometry
-def world_verts(ob, dg):
-    ev = ob.evaluated_get(dg)
-    me = ev.to_mesh()
-    M = ev.matrix_world
-    out = [M @ v.co for v in me.vertices]
-    ev.to_mesh_clear()
-    return out
-
-
-def band(vs, z0, z1):
-    return [v for v in vs if z0 <= v.z <= z1]
-
-
-def xw(vs):
-    return (max(v.x for v in vs) - min(v.x for v in vs)) if vs else 0.0
-
-
-def yw(vs):
-    return (max(v.y for v in vs) - min(v.y for v in vs)) if vs else 0.0
-
-
-def zr(vs):
-    return (min(v.z for v in vs), max(v.z for v in vs)) if vs else (0.0, 0.0)
-
-
-def oriented(vs):
-    """(long, short) side of the smallest ground-plane rectangle round the points: a foot turned out is still a foot."""
-    best = None
-    for a in range(0, 180, 5):
-        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
-        us = [v.x * c + v.y * s for v in vs]
-        ws = [-v.x * s + v.y * c for v in vs]
-        L, W = max(us) - min(us), max(ws) - min(ws)
-        if best is None or L * W < best[0]:
-            best = (L * W, max(L, W), min(L, W))
-    return (best[1], best[2]) if best else (0.0, 0.0)
-
-
-# ----------------------------------------------------------------------------- measurement
-def collect(ch):
-    """slot -> side ('L','R','C') -> list of vertices (world, neutral pose)."""
-    dg = bpy.context.evaluated_depsgraph_get()
-    parts = {}
-    for ob in ch['objects']:
-        if ob.type != 'MESH':
-            continue
-        key = ob.get('pc_recipe')
-        if key not in reg.PARTS:
-            continue
-        slot = reg.PARTS[key]['slot']
-        sock = ob.get('pc_socket', '')
-        side = sock[-1] if sock[-2:] in ('.L', '.R') else 'C'
-        vs = world_verts(ob, dg)
-        if vs:
-            parts.setdefault(slot, {}).setdefault(side, []).extend(vs)
-    return parts
-
-
-def allv(parts, slot, side=None):
-    d = parts.get(slot, {})
-    if side:
-        return list(d.get(side, []))
-    return [v for s in d.values() for v in s]
+import proportion_fit as PF  # noqa: E402
+canon_for, judge = PF.canon_for, PF.judge
 
 
 def measure(ch):
-    P = collect(ch)
-    body = [v for sl in ('head', 'face', 'neck', 'torso', 'sleeve_upper', 'sleeve_hanging', 'forearm', 'hand', 'thigh',
-                         'shin', 'foot') for v in allv(P, sl)]
-    stature = max(v.z for v in body) if body else 1.7
-    M = {}
-    J = []
-    # head: the face-slot part (a doll head, or the folded mask); hair and hats are accessories
-    head = allv(P, 'face')
-    hz0, hz1 = zr(head)
-    M['head_h'] = hz1 - hz0
-    M['head_w'] = xw(band(head, hz0 + 0.45 * M['head_h'], hz0 + 0.65 * M['head_h']))
-    M['jaw_w'] = xw(band(head, hz0 + 0.02, hz0 + 0.07))
-    neck = allv(P, 'neck')
-    nz0, nz1 = zr(neck)
-    M['neck_w'] = max(xw(band(neck, z, z + 0.02)) for z in [nz0 + i * 0.01 for i in range(max(1, int((nz1 - nz0) / 0.01)))]) if neck else 0.0
-    torso = allv(P, 'torso')
-    tz0, tz1 = zr(torso)
-    M['neck_len'] = nz1 - nz0
-    # shoulders: the sleeve's outer shoulder edge to the other's (the deltoid-to-deltoid width the canon names)
-    su = allv(P, 'sleeve_upper') or allv(P, 'sleeve_hanging')
-    shoulder_band = lambda vs: band(vs, 1.30, 1.42)
-    M['shoulder_w'] = xw(shoulder_band(torso))
-    M['chest_d'] = yw(band(torso, 1.14, 1.22))
-    M['waist_w'] = xw(band(torso, 0.95, 1.00)) if tz0 < 0.95 else xw(band(allv(P, 'obi') or torso, 0.93, 1.0))
-    L = allv(P, 'sleeve_upper', 'L') or allv(P, 'sleeve_hanging', 'L')
-    M['upper_arm_w'] = xw(band([v for v in L if v.x > 0.1], 1.22, 1.30))
-    fa = allv(P, 'forearm', 'L') or allv(P, 'forearm')
-    M['wrist_w'] = xw(band([v for v in fa if v.x > 0], 0.80, 0.90)) if fa else 0.0
-    hand = allv(P, 'hand', 'L') or allv(P, 'hand')
-    M['hand_w'] = xw(hand) if hand else 0.0
-    leg = [v for v in allv(P, 'thigh') + allv(P, 'shin') if v.x > 0.0]
-    M['thigh_w'] = xw(band(leg, 0.46, 0.54)) if leg else 0.0
-    M['ankle_w'] = xw(band(leg, 0.14, 0.22)) if leg else 0.0
-    ft = [v for v in allv(P, 'foot') if v.x > 0.0]
-    M['foot_len'], M['foot_w'] = oriented(ft) if ft else (0.0, 0.0)
-    M['stature'] = stature
-    # joints: widths each side of the meeting, and the vertical overlap (>0 hidden, <0 a gap)
-    pairs = [('neck|head', 'neck', 'face', None), ('torso|neck', 'torso', 'neck', None),
-             ('sleeve|forearm', 'sleeve_upper', 'forearm', 'L'), ('forearm|hand', 'forearm', 'hand', 'L'),
-             ('hakama|leg', 'thigh', 'shin', 'L'), ('leg|foot', 'shin', 'foot', 'L')]
-    for nm, a, b, sd in pairs:
-        A = allv(P, a, sd) if sd else allv(P, a)
-        Bv = allv(P, b, sd) if sd else allv(P, b)
-        if not A or not Bv:
-            continue
-        a0, a1 = zr(A)
-        b0, b1 = zr(Bv)
-        J.append(dict(name=nm, a=a, b=b, overlap=min(a1, b1) - max(a0, b0) if a in ('torso', 'neck', 'sleeve_upper', 'forearm', 'thigh', 'shin') else 0.0))
-    return M, J, P
-
-
-def judge(M, J, canon):
-    """Rows (name, measured_m, measured_H, lo_H, hi_H, status). The limits are the canon's, in head units."""
-    stature = M['stature']
-    H = stature / canon['heads']
-    U = canon['units']
-    rows = []
-    for k, v in U.items():
-        if k not in M or not isinstance(v, list) or M[k] <= 0:       # a part the character does not have is not judged
-            continue
-        lo, hi = v[0], v[1]
-        m = M[k] / H
-        st = 'ok' if lo <= m <= hi else 'FAIL'
-        rows.append(dict(name=k, m=M[k], h=m, lo=lo, hi=hi, status=st))
-    # relations the eye catches (limits in the canon's `rules`)
-    R = canon['rules']
-    rel = [('neck/jaw', M['neck_w'] / max(M['jaw_w'], 1e-6), 0, R['neck_max_of_jaw']),
-           ('neck/head', M['neck_w'] / max(M['head_w'], 1e-6), R['neck_min_of_head'], 9),
-           ('neck/shoulder', M['neck_w'] / max(M['shoulder_w'], 1e-6), 0, R['neck_max_of_shoulder']),
-           ('head/shoulder', M['head_w'] / max(M['shoulder_w'], 1e-6), R['head_min_of_shoulder'], R['head_max_of_shoulder']),
-           ('wrist/upperarm', M['wrist_w'] / max(M['upper_arm_w'], 1e-6), R['wrist_min_of_arm'], 9),
-           ('hand/wrist', M['hand_w'] / max(M['wrist_w'], 1e-6), 0, R['hand_max_of_wrist']),
-           ('foot/head', M['foot_len'] / max(M['head_h'], 1e-6), R['foot_min_of_head'], R['foot_max_of_head'])]
-    for n, v, lo, hi in rel:
-        rows.append(dict(name=n, m=v, h=v, lo=lo, hi=hi, status='ok' if lo <= v <= hi else 'FAIL'))
-    for j in J:
-        if j['overlap'] < -R['gap_max']:
-            rows.append(dict(name='joint ' + j['name'], m=j['overlap'], h=j['overlap'] / H, lo=-R['gap_max'], hi=9,
-                             status='FAIL'))
-    return rows, H
+    return PF.measure(ch['objects'], bpy.context.evaluated_depsgraph_get())
 
 
 def severity(r):
@@ -247,6 +93,8 @@ def run_char(name, out, stills, tag, brk):
     p = name if name.endswith('.json') else os.path.join(REPO, 'library', 'character-recipes', name + '.json')
     r = MB.load_recipe(os.path.abspath(p))
     cid = r.get('id', name)
+    if flag('nofit'):
+        r['canon_fit'] = False
     ch = MB.build(r, pose='neutral', name=cid, pose_overrides=r.get('pose_overrides'))
     bpy.context.view_layer.update()
     if brk:
@@ -260,10 +108,20 @@ def run_char(name, out, stills, tag, brk):
                     v.co.y *= f
         bpy.context.view_layer.update()
     canon = canon_for(r)
+    # measure at REST (every joint at zero, like the fit does before the pose), then pose again for the stills
+    for e in ch['joints'].values():
+        e.rotation_euler = (0, 0, 0)
+    bpy.context.view_layer.update()
+    ch['rig'].sync_bones()
+    bpy.context.view_layer.update()
     M, J, P = measure(ch)
     rows, H = judge(M, J, canon)
-    res = dict(id=cid, canon=canon['name'], H=H, stature=M['stature'], measures=M, joints=J, rows=rows)
+    res = dict(id=cid, canon=canon['name'], H=H, stature=canon['rig_stature'], measures=M, joints=J, rows=rows)
     if stills:
+        ch['rig'].pose('neutral', **(r.get('pose_overrides') or {}))
+        bpy.context.view_layer.update()
+        ch['rig'].sync_bones()
+        bpy.context.view_layer.update()
         os.makedirs(out, exist_ok=True)
         colour_parts(ch)
         MB.studio(scene, 'neutral')

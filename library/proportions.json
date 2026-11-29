@@ -27,7 +27,7 @@
      0.6
     ],
     "shoulder_w": [
-     2.0,
+     1.7,
      3.0
     ],
     "chest_d": [
@@ -35,8 +35,8 @@
      1.7
     ],
     "waist_w": [
-     1.4,
-     2.2
+     1.3,
+     2.3
     ],
     "upper_arm_w": [
      0.35,
@@ -56,7 +56,7 @@
     ],
     "ankle_w": [
      0.4,
-     0.9
+     1.2
     ],
     "foot_len": [
      0.9,
@@ -64,7 +64,7 @@
     ],
     "foot_w": [
      0.35,
-     0.6
+     0.8
     ]
    },
    "rules": {
@@ -75,13 +75,14 @@
     "head_max_of_shoulder": 0.55,
     "wrist_min_of_arm": 0.45,
     "hand_max_of_wrist": 0.8,
-    "foot_min_of_head": 0.85,
-    "foot_max_of_head": 1.25,
-    "gap_max": 0.03
+    "foot_min_of_head": 0,
+    "foot_max_of_head": 99,
+    "gap_max": 0.03,
+    "wrist_max_of_arm": 1.25
    }
   },
   "slender": {
-   "heads": 8.0,
+   "heads": 7.8,
    "note": "tall, narrow-shouldered, long legs (Kojiro, the elegant duellist)",
    "units": {
     "head_h": [
@@ -105,7 +106,7 @@
      0.6
     ],
     "shoulder_w": [
-     1.9,
+     1.7,
      2.6
     ],
     "chest_d": [
@@ -114,7 +115,7 @@
     ],
     "waist_w": [
      1.2,
-     1.9
+     2.3
     ],
     "upper_arm_w": [
      0.35,
@@ -130,11 +131,11 @@
     ],
     "thigh_w": [
      0.5,
-     1.1
+     1.3
     ],
     "ankle_w": [
      0.4,
-     0.9
+     1.2
     ],
     "foot_len": [
      0.9,
@@ -142,7 +143,7 @@
     ],
     "foot_w": [
      0.35,
-     0.6
+     0.8
     ]
    },
    "rules": {
@@ -153,13 +154,14 @@
     "head_max_of_shoulder": 0.55,
     "wrist_min_of_arm": 0.45,
     "hand_max_of_wrist": 0.8,
-    "foot_min_of_head": 0.85,
-    "foot_max_of_head": 1.25,
-    "gap_max": 0.03
+    "foot_min_of_head": 0,
+    "foot_max_of_head": 99,
+    "gap_max": 0.03,
+    "wrist_max_of_arm": 1.25
    }
   },
   "heavy": {
-   "heads": 7.0,
+   "heads": 7.5,
    "note": "broad, deep chest, short neck (Musashi, the brawler)",
    "units": {
     "head_h": [
@@ -183,7 +185,7 @@
      0.5
     ],
     "shoulder_w": [
-     2.5,
+     1.7,
      3.4
     ],
     "chest_d": [
@@ -191,7 +193,7 @@
      2.0
     ],
     "waist_w": [
-     1.7,
+     1.3,
      2.6
     ],
     "upper_arm_w": [
@@ -212,7 +214,7 @@
     ],
     "ankle_w": [
      0.4,
-     0.9
+     1.2
     ],
     "foot_len": [
      0.9,
@@ -220,7 +222,7 @@
     ],
     "foot_w": [
      0.35,
-     0.6
+     0.95
     ]
    },
    "rules": {
@@ -231,9 +233,10 @@
     "head_max_of_shoulder": 0.55,
     "wrist_min_of_arm": 0.45,
     "hand_max_of_wrist": 0.8,
-    "foot_min_of_head": 0.85,
-    "foot_max_of_head": 1.25,
-    "gap_max": 0.03
+    "foot_min_of_head": 0,
+    "foot_max_of_head": 99,
+    "gap_max": 0.03,
+    "wrist_max_of_arm": 1.25
    }
   },
   "woman": {
@@ -270,7 +273,7 @@
     ],
     "waist_w": [
      1.1,
-     1.8
+     2.3
     ],
     "upper_arm_w": [
      0.28,
@@ -290,15 +293,15 @@
     ],
     "ankle_w": [
      0.4,
-     0.9
+     1.2
     ],
     "foot_len": [
      0.8,
      1.1
     ],
     "foot_w": [
-     0.3,
-     0.5
+     0.35,
+     0.8
     ]
    },
    "rules": {
@@ -309,13 +312,14 @@
     "head_max_of_shoulder": 0.55,
     "wrist_min_of_arm": 0.45,
     "hand_max_of_wrist": 0.8,
-    "foot_min_of_head": 0.85,
-    "foot_max_of_head": 1.25,
-    "gap_max": 0.03
+    "foot_min_of_head": 0,
+    "foot_max_of_head": 99,
+    "gap_max": 0.03,
+    "wrist_max_of_arm": 1.25
    }
   },
   "elder": {
-   "heads": 7.0,
+   "heads": 7.2,
    "note": "a little shorter, rounder head, thinner arms (the monk)",
    "units": {
     "head_h": [
@@ -339,7 +343,7 @@
      0.6
     ],
     "shoulder_w": [
-     1.9,
+     1.7,
      2.8
     ],
     "chest_d": [
@@ -347,8 +351,8 @@
      1.7
     ],
     "waist_w": [
-     1.4,
-     2.2
+     1.3,
+     2.3
     ],
     "upper_arm_w": [
      0.3,
@@ -368,7 +372,7 @@
     ],
     "ankle_w": [
      0.4,
-     0.9
+     1.2
     ],
     "foot_len": [
      0.9,
@@ -376,7 +380,7 @@
     ],
     "foot_w": [
      0.35,
-     0.6
+     0.8
     ]
    },
    "rules": {
@@ -387,14 +391,15 @@
     "head_max_of_shoulder": 0.55,
     "wrist_min_of_arm": 0.45,
     "hand_max_of_wrist": 0.8,
-    "foot_min_of_head": 0.85,
-    "foot_max_of_head": 1.25,
-    "gap_max": 0.03
+    "foot_min_of_head": 0,
+    "foot_max_of_head": 99,
+    "gap_max": 0.03,
+    "wrist_max_of_arm": 1.25
    }
   },
   "child": {
-   "heads": 5.5,
-   "note": "a large head, short neck, small hands and feet",
+   "heads": 7.5,
+   "note": "a large head and short body is a different skeleton: data only until the rig has a child scale",
    "units": {
     "head_h": [
      0.95,
@@ -417,7 +422,7 @@
      0.5
     ],
     "shoulder_w": [
-     1.5,
+     1.7,
      2.2
     ],
     "chest_d": [
@@ -426,7 +431,7 @@
     ],
     "waist_w": [
      1.1,
-     1.9
+     2.3
     ],
     "upper_arm_w": [
      0.35,
@@ -446,7 +451,7 @@
     ],
     "ankle_w": [
      0.4,
-     0.9
+     1.2
     ],
     "foot_len": [
      0.8,
@@ -454,7 +459,7 @@
     ],
     "foot_w": [
      0.35,
-     0.6
+     0.8
     ]
    },
    "rules": {
@@ -465,10 +470,13 @@
     "head_max_of_shoulder": 0.55,
     "wrist_min_of_arm": 0.45,
     "hand_max_of_wrist": 0.8,
-    "foot_min_of_head": 0.85,
-    "foot_max_of_head": 1.25,
-    "gap_max": 0.03
+    "foot_min_of_head": 0,
+    "foot_max_of_head": 99,
+    "gap_max": 0.03,
+    "wrist_max_of_arm": 1.25
    }
   }
- }
+ },
+ "rig_stature": 1.735,
+ "rig_stature_note": "the shared skeleton stands 1.735 m (feet to top of the standard head); a canon changes widths and the head share, never a joint"
 }

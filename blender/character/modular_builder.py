@@ -664,6 +664,8 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
                 built.append(ob)
             report.append(f'{key:<22}{sock:<14}{len(made)} objects  scale {scale:.2f}')
     bpy.context.view_layer.update()
+    import proportion_fit as PF            # size the parts from the character's canon (docs/PROPORTIONS.md)
+    report += PF.fit(built, recipe)
     hidden = hide_internal_faces(built, {k: (v[0], v[1]) for k, v in bind.items()})
     for ob in built:
         kind, bone, bones = bind[ob.name]
