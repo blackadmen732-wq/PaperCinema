@@ -270,6 +270,7 @@ class PartCtx:
         self.sock = None
         self.side = 1
         self.objects = []
+        self.joint_req = []        # (joint, parent joint, rest position) a part wants added to the rig (hand_paper)
 
     # ---- materials: one family, world-scale fibre, every sheet from library/paper-materials/
     def mat(self, key, *, glow=None, color=None):
@@ -1089,6 +1090,34 @@ def hand_folded(ctx, P, rnd):
     F += [(i, i + 1, i + 2, i + 3)]
     return ctx.add(f'hand_{"L" if sg > 0 else "R"}', shell(pts, F),
                    [ctx.mat('washi_natural', glow=True), ctx.mat('washi_shade')], thickness=0.005)
+
+
+@part('hand_paper', slot='hand', socket=['hand.L', 'hand.R'], bone=None, size=(0.9, 1.1),
+      material='washi_natural', variant='standard', cuff='washi_crimson', cuff_overlap=1.0,
+      proportions=('slim', 'standard', 'broad'))
+def hand_paper(ctx, P, rnd):
+    """The volumetric paper hand: a faceted palm, four fingers x 3 rigid segments, a thumb of base + 2, a standard
+    wrist mount, and a recessed cuff on the forearm. ONE builder (blender/character/hand_base.py), varied by data
+    (library/hands.json: variant, later glove / wrap / gauntlet). Fingers pose from the `rhand` / `lhand` channels."""
+    import hand_base as HB
+    S, sg = ctx.socket, ctx.side
+    sd = 'l' if sg > 0 else 'r'
+    F = HB.Frame(S, sg)
+    V = HB.variant(P.get('variant', 'standard'))
+    pieces, joints = HB.build(F, V)
+    mats = [ctx.mat('washi_natural'), ctx.mat('washi_shade')]       # no emission: the facets must read as folds
+    last = None
+    for name, suf, bm, _tag in pieces:
+        ob = ctx.add(f'hand_{name}_{sd.upper()}', bm, mats, thickness=0)
+        ob['pc_joint'] = (sd + suf) if suf else sd + 'H'
+        last = ob
+    for suf, parent, pos in joints:
+        ctx.joint_req.append((sd + suf, (sd + parent) if parent else sd + 'H', pos))
+    cbm, cfg = HB.build_cuff(F, V, {'material': P.get('cuff', 'washi_crimson')})
+    cuff = ctx.add(f'wrist_cuff_{sd.upper()}', cbm, [ctx.mat(cfg['material']), ctx.mat('washi_shade')],
+                   thickness=cfg['wall'])
+    cuff['pc_joint'] = sd + 'T'
+    return last
 
 
 # =========================================================================== PARTS: legs

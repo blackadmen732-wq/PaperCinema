@@ -1,0 +1,1 @@
+{"id":"ronin-ai-hands","name":"Ronin (generated) with the volumetric paper hands","extends":"ronin-ai.json","note":"ronin-ai with hand_paper in place of hand_folded: five-finger paper hands with joints, standard wrist mount and recessed cuffs.","swap":[{"part":"hand_paper"}]}

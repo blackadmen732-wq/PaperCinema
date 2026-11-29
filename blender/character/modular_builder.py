@@ -35,6 +35,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..', 'world'))
 import paper_materials as pm            # noqa: E402
 import part_registry as reg             # noqa: E402
+import hand_base as HB                  # noqa: E402
 
 ARGV = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 
@@ -52,7 +53,8 @@ POSES = json.load(open(os.path.join(REPO, 'library', 'poses.json')))
 BASE = dict(x=0, y=0, z=0, ry=0, rx=0, rz=0, tx=0, ty=0, tz=0, hx=0, hy=0, hz=0, rsx=0.05, rsz=0.12, rex=-0.15,
             lsx=0.05, lsz=-0.12, lex=-0.15, rwx=0, lwx=0, rwz=0, lwz=0, sway=0, swayx=0, stance=0.12, crouch=0,
             weight=0, cx=0, cy=0, cz=0, nx=0, ny=0, rcy=0, rcz=0, lcy=0, lcz=0, rsy=0, lsy=0, rfy=0, lfy=0,
-            rax=0, lax=0, px=0, py=0, pz=0, rtx=0, ltx=0)
+            rax=0, lax=0, px=0, py=0, pz=0, rtx=0, ltx=0,
+            rhand='relaxed', lhand='relaxed')   # hand state: a name, a curl 0-1, or {state, curl:{finger:0-1}} (library/hands.json)
 # engine/figure.js LEG, the same numbers (28 Nov: posed hips and ankles = the rest skeleton, soft IK from 0.99, a toe
 # joint at the ball, the heel-raise reach rule, the knee limit). Keep the two in step: legs_match.py proves they are.
 LEG = dict(thigh=0.46, shin=0.44, hipY=0.92, hipDrop=0.0, footY=0.02, soft=0.99, toeZ=0.10, toeY=-0.02,
@@ -154,6 +156,23 @@ class Rig:
             self._joint(s + 'toe', s + 'foot', (0, LEG['toeY'], LEG['toeZ']))
         bpy.context.view_layer.update()
 
+    def add_joint(self, n, parent, world_rest, mode='ZYX'):
+        """A joint empty added AFTER the skeleton (the hand's finger joints): `world_rest` is where it sits at rest
+        (every rest rotation is the identity, so its local offset is just the difference of rest positions)."""
+        if n in self.J:
+            return self.J[n]
+        self.rest_world = getattr(self, 'rest_world', {})
+        pw = self.rest_world.get(parent) or Vector(reg.REST[parent])
+        e = bpy.data.objects.new('J_' + n + '_' + self.name, None)
+        e.empty_display_size = 0.01
+        e.rotation_mode = mode
+        self.coll.objects.link(e)
+        e.parent = self.J[parent]
+        e.location = Vector(world_rest) - pw
+        self.J[n] = e
+        self.rest_world[n] = Vector(world_rest)
+        return e
+
     def _build_armature(self):
         """One deform bone per joint, each constrained to its empty: rigid parts parent, soft parts skin."""
         arm = bpy.data.armatures.new('ARM_' + self.name)
@@ -242,6 +261,9 @@ class Rig:
         self.rot('rT', 0, p['rfy'], 0); self.rot('lT', 0, p['lfy'], 0)
         self.rot('rH', p['rwx'], 0, p['rwz']); self.rot('lH', p['lwx'], 0, p['lwz'])
         self.rot('hakama', p['swayx'], 0, p['sway'])
+        for sd, sg in (('r', -1), ('l', 1)):                 # fingers: a state, a curl, or a per-finger curl (hands.json)
+            if sd + 'F0a' in J:
+                HB.apply(J, sd, sg, p.get(sd + 'hand', 'relaxed'))
         self._solve_legs(p, hipY - LEG['hipDrop'], hipZ)
         bpy.context.view_layer.update()
         self._hang_sleeves(p)
@@ -660,6 +682,9 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
             P.update(entry.get('params', {}))
             spec['fn'](ctx, P, ctx.rnd)
             made = [o for o in ctx.objects if o not in before]
+            for jn, jp, jpos in getattr(ctx, 'joint_req', []):      # joints a part brings (the hand's fingers)
+                rig.add_joint(jn, jp, jpos)
+            ctx.joint_req = []
             bone = entry.get('bone') or spec['bone'] or S['bone']
             bones = [_mirror(b, ctx.side) for b in (entry.get('bones') or spec['bones'])] or [bone]
             for ob in made:
@@ -671,8 +696,8 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
                 kind = 'rigid' if spec['rigid'] else (spec.get('skin') or 'skin')
                 if ob.get('pc_bone'):                  # one object of a part riding another bone (a boot shaft on the shin)
                     bind[ob.name] = ('rigid', ob['pc_bone'], [ob['pc_bone']])
-                else:
-                    bind[ob.name] = (kind, bone, bones)
+                else:                                  # pc_joint: a piece on its own joint (a finger segment of the paper hand)
+                    bind[ob.name] = (kind, ob.get('pc_joint') or bone, bones)
                 built.append(ob)
             report.append(f'{key:<22}{sock:<14}{len(made)} objects  scale {scale:.2f}')
     bpy.context.view_layer.update()
