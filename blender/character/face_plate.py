@@ -28,7 +28,7 @@ _DATA = {}
 
 # relief in plate widths (W = the plate's width in metres). Every face may override any of these in faces.json
 # ("relief": {...}); the numbers are the depth of the fold, in W, in front of the plate's flat.
-RELIEF = dict(nose=0.075, nose_wing=0.035, brow=0.030, socket=0.022, cheek=0.030, mouth=0.012, chin=0.020,
+RELIEF = dict(nose=0.105, nose_wing=0.045, brow=0.045, socket=0.032, cheek=0.035, mouth=0.014, chin=0.024,
               wrap=0.085, snout=0.17, board=0.010)
 SKIN_WORDS = ('natural', 'bleached', 'skin', 'paper')      # sheet names that are bare skin on a generated head
 
@@ -294,6 +294,10 @@ def plate_bmesh(face_id, head, fit=None):
         out[-1].co.y = Y
     bm.verts.ensure_lookup_table()
     for tri in fo:
+        cxn = sum(vo[i].x for i in tri) / 3 * 2.0
+        cyn = sum(vo[i].y for i in tri) / 3 * 2.0 / aspect
+        if any(_inside(h, cxn, cyn) for h in holes):          # the cut-outs (eye slits of a mask): no sheet there
+            continue
         try:
             f = bm.faces.new([out[i] for i in tri])
         except ValueError:
@@ -356,6 +360,7 @@ def build_part(ctx, P, rnd):
     if head is None:
         raise ValueError('face %r: this recipe has no head part (slot face) to fit it to' % face_id)
     bm, info = plate_bmesh(face_id, head, P.get('fit'))
+    blank_head_paint(ctx)
     e = faces()[face_id]
     key = 'PC_face_%s%s' % (face_id, ctx.suffix)
     base = ctx.mat(P.get('sheet', 'washi_natural'), glow=ctx.lit(0.3))
@@ -369,7 +374,23 @@ def build_part(ctx, P, rnd):
         glow = os.path.join(d, 'glow.png')
         pm.add_paint(m, ink=(bpy.data.images.load(ink, check_existing=True), tuple(P.get('ink_rgb', (0.02, 0.016, 0.014)))) if os.path.exists(ink) else None,
                      glow=(bpy.data.images.load(glow, check_existing=True), ctx.glow[0], float(P.get('glow_strength', 6.0))) if os.path.exists(glow) else None)
-    ob = ctx.add('faceplate_' + face_id, bm, [m], thickness=0.003, rim_mat=False)
+    ob = ctx.add('faceplate_' + face_id, bm, [m], thickness=0.0, rim_mat=False)   # one sheet: a solidify spiked at the sharp folds
     ob['pc_face'] = face_id
     ob['pc_face_info'] = json.dumps({k: (round(v, 4) if isinstance(v, float) else v) for k, v in info.items()})
     return ob
+
+
+def blank_head_paint(ctx):
+    """A face is ASSIGNED: the head under the plate loses its own painted eyes and brows (their ink and glow masks are
+    swapped for black), or they would peek out round a plate narrower than that head's face."""
+    from part_registry import PARTS
+    black = bpy.data.images.get('PC_face_black') or bpy.data.images.new('PC_face_black', 4, 4)
+    black.pixels = [0.0, 0.0, 0.0, 1.0] * 16
+    for o in ctx.objects:
+        if PARTS.get(o.get('pc_recipe', ''), {}).get('slot') != 'face':
+            continue
+        for m in o.data.materials:
+            if m and m.use_nodes and m.get('pc_paint'):
+                for n in m.node_tree.nodes:
+                    if n.type == 'TEX_IMAGE' and n.image and n.image.name.lower().startswith(('ink', 'glow')):
+                        n.image = black

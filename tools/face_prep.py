@@ -193,6 +193,8 @@ def prep(name, src, outdir, debug):
     # texture: the board, the cut edge and the ground replaced by the paper's own mean so no black fringe bleeds in
     paper = a[inner].mean(0)
     tex = a.copy()
+    tex = paper + (tex - paper) * 1.5                      # the print under washi and lamp light needs more contrast than the board
+    tex = np.clip(tex, 0, 255)
     tex[~inner] = paper
     edge = dilate(inner, 4) & ~inner
     tex = np.asarray(Image.fromarray(tex.astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.0)))
@@ -205,7 +207,7 @@ def prep(name, src, outdir, debug):
     # ink mask: where the print is clearly darker than the paper around it (brows, eye lines, lips, slits' rims)
     Lc = cv.mean(2)
     loc = np.asarray(Image.fromarray(Lc.astype(np.uint8)).filter(ImageFilter.GaussianBlur(side / 14))).astype(float)
-    ink = np.clip((loc - Lc - 14) / 30.0, 0, 1)
+    ink = np.clip((loc - Lc - 7) / 22.0, 0, 1)
     msk = np.zeros((side, side))
     msk[oy:oy + h, ox:ox + w] = inner[y0:y1, x0:x1]
     ink *= erode(msk > 0.5, 3)
