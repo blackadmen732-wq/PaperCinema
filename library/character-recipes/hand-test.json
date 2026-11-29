@@ -1,0 +1,1 @@
+{"id":"hand-test","name":"Forearm + paper hand only (hand look checks)","extends":"ronin-reference.json","note":"every part dropped but the neck-less arm; used by blender/character/hand_stills.py","drop":["face","hair","hat","torso","sleeve_upper","sleeve_hanging","thigh","shin","armor","foot","collar","obi","neck","accessory"],"swap":[{"part":"hand_paper"}]}
