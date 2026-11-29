@@ -132,6 +132,9 @@ class Fold:
             return None
         ob = self.ctx.add(f'{name}_{"L" if self.sg > 0 else "R"}', self.bm, mats, thickness=thickness,
                           rim_mat=rim, to_camera=to_camera)
+        m = ob.modifiers.get('fold')
+        if m is not None:
+            m.use_even_offset = False              # even offset blows needle triangles (ribbon tips, knots) into spikes
         return ob
 
 
@@ -544,6 +547,20 @@ def wrap(ctx, P, rnd):
         for i, v in enumerate(vs[0]):
             v.co.z += rag * 0.5 * (((i * 104729) % 3) / 2)
     out = put(F, 'wrap_tube', [sheet(ctx, P, 'body'), seam(ctx)], thickness=float(P.get('thick', 0.004)))
+    ov = P.get('overlay')                                # a second, larger sheet lapped over part of the tube (layered bracer)
+    if ov:
+        F7 = Fold(ctx, jitter=float(P.get('jitter', 0.0012)), tri=0.5)
+        t0, t1, g = float(ov.get('t0', 0.1)), float(ov.get('t1', 0.7)), float(ov.get('grow', 0.008))
+        ro = []
+        for k in range(3):
+            t = lerp(t0, t1, k / 2)
+            ring = section((0.0, cy, lerp(z_top, z_bot, t)), rad(t) + g, (rad(t) + g) * sq, 0, n, phase=0.2 + float(ov.get('turn', 0.3)))
+            ro.append(ring)
+        F7.rings(ro)
+        put(F7, 'wrap_overlay', [sheet(ctx, P, 'overlay'), seam(ctx)][0:0] or 'overlay', thickness=0.004) if False else None
+        ob7 = F7.done('wrap_overlay', [sheet(ctx, P, 'overlay'), seam(ctx)], thickness=0.004)
+        if ob7 and bo:
+            ob7['pc_bone'] = ('l' if sg > 0 else 'r') + bo
     sp = P.get('spiral')
     if sp:
         F2 = Fold(ctx, jitter=0.0005, tri=0.2)
@@ -693,6 +710,525 @@ def guard(ctx, P, rnd):
     return ob
 
 
+# =========================================================================== more primitives
+def bead(F, c, r, n=8, stretch=1.0):
+    """A faceted bead: a low-poly ball (n sides, two latitude rings, two poles)."""
+    cx, cy, cz = c
+    rings = [section((cx, cy, cz + r * dz * stretch), r * rr, r * rr, 0, n, phase=0.2) for dz, rr in ((0.55, 0.83), (-0.0, 1.0), (-0.55, 0.83))]
+    vs = F.rings(rings)
+    top = F.v((cx, cy, cz + r * stretch), jit=False)
+    bot = F.v((cx, cy, cz - r * stretch), jit=False)
+    for i in range(n):
+        F.f((vs[0][i], vs[0][(i + 1) % n], top))
+        F.f((vs[-1][(i + 1) % n], vs[-1][i], bot))
+
+
+def tassel(F, c, w, length, n=10, flute=0.30, neck=0.5):
+    """A tassel: a gathered head and a fringe of tapered pleated blades hanging from it."""
+    cx, cy, cz = c
+    head = [section((cx, cy, cz), w * neck, w * neck, 0, n, phase=0.1),
+            section((cx, cy, cz - length * 0.12), w * 1.05, w * 1.05, 0, n, phase=0.1)]
+    F.rings(head, cap0=True)
+    bot = section((cx, cy, cz - length), w * 1.25, w * 1.25, 0, n, phase=0.1)
+    bot = [(x if i % 2 == 0 else cx + (x - cx) * (1 - flute), y if i % 2 == 0 else cy + (y - cy) * (1 - flute),
+            z - (0.012 if i % 2 == 0 else 0.0)) for i, (x, y, z) in enumerate(bot)]
+    mid = section((cx, cy, cz - length * 0.12), w * 1.05, w * 1.05, 0, n, phase=0.1)
+    F.rings([mid, bot], cap1=True)
+
+
+def loop_cord(F, c, rx, rz, r=0.004, n=10, tilt=0.0):
+    """A closed faceted loop of cord standing in the x-z plane (a hanging loop, the eyes of a Chinese knot)."""
+    pts = []
+    for i in range(n + 1):
+        a = i / n * math.pi * 2
+        pts.append((c[0] + rx * math.cos(a), c[1] + tilt * math.sin(a), c[2] + rz * math.sin(a)))
+    pipe(F, pts, r, n=4, cap=False)
+
+
+def fold_bow(F, c, size, tails=2, tail_len=0.18, spread=0.35):
+    """The big paper bow: two layered loops each side (a kite folded along its middle), a knot, and tails.
+    Faces the viewer at -y (the figure's front)."""
+    cx, cy, cz = c
+    s = size
+    for side in (-1, 1):
+        for lyr, (ls, lz, dy) in enumerate(((1.0, 0.0, 0.0), (0.72, 0.30, -0.004))):
+            o = F.v((cx + side * s * 0.15, cy + dy, cz), jit=False)
+            tip = F.v((cx + side * s * 1.9 * ls, cy + dy - s * 0.12, cz + s * lz * 0.5), jit=True)
+            up = F.v((cx + side * s * 1.1 * ls, cy + dy - s * 0.30, cz + s * 0.95 * ls), jit=True)
+            dn = F.v((cx + side * s * 1.1 * ls, cy + dy - s * 0.30, cz - s * 0.95 * ls * 0.8), jit=True)
+            mid = F.v((cx + side * s * 1.0 * ls, cy + dy - s * 0.46, cz + s * 0.05), jit=True)   # the fold
+            for tri_ in ((o, up, mid), (up, tip, mid), (tip, dn, mid), (dn, o, mid)):
+                F.f(tri_ if side > 0 else tri_[::-1])
+    k = [F.v((cx + dx, cy - s * 0.22 - dy_, cz + dz), jit=False) for dx, dy_, dz in
+         ((-s * 0.3, 0, s * 0.35), (s * 0.3, 0, s * 0.35), (s * 0.3, 0, -s * 0.35), (-s * 0.3, 0, -s * 0.35))]
+    F.f(k)
+    for i in range(tails):
+        t = (i - (tails - 1) / 2) * spread
+        ribbon(F, [(cx + t * s * 0.4, cy - s * 0.2, cz - s * 0.2), (cx + t * s * 1.3, cy - s * 0.30, cz - tail_len * 0.5),
+                   (cx + t * s * 2.0, cy - s * 0.26, cz - tail_len)], s * 0.55, hint=(0, -1, 0), flare=0.5)
+
+
+def revolve(F, prof, n, cx=0.0, cy=0.0, ryk=1.0, flute=0.0, phase=0.0, lift=0.0, close=True):
+    """A faceted solid of revolution from a profile [(radius, z)...]; `flute` pushes alternate facets in, `lift`
+    raises alternate facets (ribs).  Returns the vertex rings."""
+    rings = []
+    for k, (r, z) in enumerate(prof):
+        ring = []
+        for i in range(n):
+            a = 2 * math.pi * i / n + phase
+            odd = (i + (k % 2 if flute < 0 else 0)) % 2
+            rr = r * (1 - abs(flute) * odd)
+            ring.append((cx + rr * math.cos(a), cy + rr * math.sin(a) * ryk, z + lift * odd))
+        rings.append(ring)
+    return F.rings(rings, close=close)
+
+
+def cone_panel(F, r_top, r_bot, z_top, z_bot, n, a0, a1, cy=0.0, ryk=1.0, flute=0.0, pull=0.0):
+    """A sector of a cone between two angles (a plate hanging round the body)."""
+    pts_t, pts_b = [], []
+    for i in range(n + 1):
+        a = lerp(a0, a1, i / n)
+        f = 1 - flute * (i % 2)
+        pts_t.append((r_top * f * math.cos(a), cy + r_top * f * math.sin(a) * ryk, z_top))
+        pts_b.append((r_bot * f * math.cos(a), cy + r_bot * f * math.sin(a) * ryk, z_bot - pull * (i % 2)))
+    vt = [F.v(p) for p in pts_t]
+    vb = [F.v(p) for p in pts_b]
+    for i in range(n):
+        F.quad(vt[i], vt[i + 1], vb[i + 1], vb[i])
+    return vt, vb
+
+
+# =========================================================================== BAND (obi, collar, bandana, bows)
+@base('band')
+def band(ctx, P, rnd):
+    """A band round the body: a faceted ring (one or two layers, optional open V front), a knot or bow, drape, frill, tassel.
+    obi with a knot, big bow, collar, bandana, collar-band-tassel are all this base with different data."""
+    S = ctx.socket
+    bo = P.get('bone_override')
+    cy = float(P.get('y', 0.0))
+    z = S.z + float(P.get('z', 0.0))
+    rx, ry = float(P.get('rx', 0.20)), float(P.get('ry', 0.14))
+    h = float(P.get('h', 0.10))
+    n = int(P.get('sides', 12))
+    out = None
+
+    def put(F, name, key, **kw):
+        ob = F.done(name, [sheet(ctx, P, key), seam(ctx)], **kw)
+        if ob and bo:
+            ob['pc_bone'] = bo
+        return ob
+    F = Fold(ctx, jitter=float(P.get('jitter', 0.0012)), tri=float(P.get('tri', 0.5)))
+    flare = float(P.get('flare', 0.0))
+    gap = float(P.get('open', 0.0))                       # half-angle of the V gap at the front (collar)
+    layers = P.get('layers') or [{'h': h, 'dz': 0.0, 'grow': 0.0}]
+    for L_ in layers:
+        zt = z + float(L_.get('dz', 0.0)) + float(L_.get('h', h)) / 2
+        zb = zt - float(L_.get('h', h))
+        g = float(L_.get('grow', 0.0))
+        ring_t = []
+        a_lo, a_hi = (-math.pi / 2 + gap, -math.pi / 2 + 2 * math.pi - gap) if gap else (0, 2 * math.pi)
+        steps = n if not gap else max(4, int(n * (1 - gap / math.pi)))
+        rt, rb = [], []
+        for i in range(steps + (1 if gap else 0)):
+            a = lerp(a_lo, a_hi, i / (steps if gap else n))
+            if not gap and i == n:
+                break
+            odd = i % 2
+            k = 1 - float(P.get('flute', 0.0)) * odd
+            rt.append(((rx + g + flare) * k * math.cos(a), cy + (ry + g + flare) * k * math.sin(a), zt))
+            rb.append(((rx + g) * k * math.cos(a), cy + (ry + g) * k * math.sin(a), zb))
+        vt, vb = [F.v(p) for p in rt], [F.v(p) for p in rb]
+        m = len(vt)
+        for i in range(m if not gap else m - 1):
+            j = (i + 1) % m
+            F.quad(vt[i], vt[j], vb[j], vb[i])
+    out = put(F, 'band_ring', 'band', thickness=float(P.get('thick', 0.005)))
+    # frill: short jagged flaps hanging from the lower edge (collar-band-tassel)
+    fr = P.get('frill')
+    if fr:
+        F2 = Fold(ctx, jitter=0.001, tri=0.3)
+        m = int(fr.get('n', 18))
+        zt = z - h / 2 + 0.004
+        for i in range(m):
+            a0, a1 = i / m * 2 * math.pi, (i + 1) / m * 2 * math.pi
+            am = (a0 + a1) / 2
+            g = float(fr.get('grow', 0.012))
+            d = float(fr.get('len', 0.035)) * (0.75 + 0.5 * (((i * 7) % 5) / 4))
+            p0 = F2.v(((rx + g) * math.cos(a0), cy + (ry + g) * math.sin(a0), zt))
+            p1 = F2.v(((rx + g) * math.cos(a1), cy + (ry + g) * math.sin(a1), zt))
+            pt = F2.v(((rx + g * 2) * math.cos(am), cy + (ry + g * 2) * math.sin(am), zt - d))
+            F2.f((p0, p1, pt))
+        put(F2, 'band_frill', 'frill', thickness=0.003)
+    # lapels (collar): two panels crossing over the chest from the neck to the front centre
+    lp = P.get('lapel')
+    if lp:
+        F3 = Fold(ctx, jitter=0.0008, tri=0.3)
+        for k, sgn in enumerate((1, -1)):
+            z0, lz = z + h / 2, float(lp.get('len', 0.20))
+            pts = [(sgn * rx * 0.75, cy - ry * 0.55, z0 - 0.004 * k), (sgn * rx * 0.45, cy - ry * 1.05 - 0.004 * k, z0 - lz * 0.5),
+                   (-sgn * rx * 0.10 + 0.0, cy - ry * 1.12 - 0.008 * k, z0 - lz)]
+            ribbon(F3, pts, float(lp.get('w', 0.10)), hint=(0, -1, 0), flare=-0.5)
+        F3.orient_out(0.0, cy)
+        put(F3, 'band_lapel', 'lapel', thickness=0.004)
+    # drape: a cloth triangle hanging from the front (bandana)
+    dr = P.get('drape')
+    if dr:
+        F4 = Fold(ctx, jitter=float(dr.get('crumple', 0.004)), tri=0.9)
+        L_ = float(dr.get('len', 0.16))
+        rows = int(dr.get('rows', 4))
+        grid = []
+        for i in range(rows + 1):
+            t = i / rows
+            wide = lerp(1.0, 0.0, t ** 0.9)
+            row = []
+            for j in range(5):
+                u = j / 4 * 2 - 1
+                a = -math.pi / 2 + u * wide * float(dr.get('wrap', 1.1))
+                r_ = 1.0 + 0.10 * t + 0.02 * (j % 2)
+                row.append(((rx * r_) * math.cos(a), cy + (ry * r_) * math.sin(a) - 0.01 * t, z - h / 2 - t * L_))
+            grid.append(row)
+        vv = [[F4.v(p) for p in row] for row in grid]
+        for a_, b_ in zip(vv, vv[1:]):
+            for j in range(4):
+                F4.quad(a_[j], a_[j + 1], b_[j + 1], b_[j])
+        F4.orient_out(0.0, cy)
+        put(F4, 'band_drape', 'drape', thickness=0.004)
+    # the knot / bow
+    kn = P.get('knot')
+    if kn:
+        F5 = Fold(ctx, jitter=0.0006, tri=0.3)
+        side = float(kn.get('side', 0.0))             # -1 .. 1: where on the ring (0 front)
+        ang = -math.pi / 2 + side * 1.3
+        c = ((rx + 0.012) * math.cos(ang), cy + (ry + 0.012) * math.sin(ang), z + float(kn.get('dz', 0.0)))
+        if kn.get('kind', 'knot') == 'bow':
+            fold_bow(F5, c, float(kn.get('size', 0.05)), tails=int(kn.get('tails', 2)), tail_len=float(kn.get('tail', 0.20)))
+        else:
+            sz = float(kn.get('size', 0.04))
+            bead(F5, c, sz * 0.62, n=6)                                    # the knot: a faceted lump
+            for i in range(int(kn.get('tails', 4))):
+                t = (i - (int(kn.get('tails', 4)) - 1) / 2)
+                tl = float(kn.get('tail', 0.22)) * (1.0 if i % 2 == 0 else 0.72)
+                ribbon(F5, [(c[0] + t * sz * 0.35, c[1] - 0.006, c[2] - sz * 0.3),
+                            (c[0] + t * sz * 0.9, c[1] - 0.010, c[2] - tl * 0.55),
+                            (c[0] + t * sz * 1.5, c[1] - 0.007, c[2] - tl)], sz * float(kn.get('tail_w', 1.25)), hint=(0, -1, 0), flare=0.35)
+        put(F5, 'band_knot', 'knot', thickness=0.004)
+    ts = P.get('tassel')
+    if ts:
+        F6 = Fold(ctx, jitter=0.0006, tri=0.3)
+        c = (float(ts.get('x', 0.0)), cy - ry - 0.02, z + float(ts.get('dz', -0.03)))
+        loop_cord(F6, (c[0], c[1], c[2] + 0.025), 0.022, 0.016, tilt=0.0)
+        tassel(F6, (c[0], c[1], c[2] - 0.01), float(ts.get('w', 0.012)), float(ts.get('len', 0.09)))
+        put(F6, 'band_tassel', 'tassel', closed=False, rim=False)
+    return out
+
+
+# =========================================================================== SKIRT (pleated, wrapped, ragged, plates)
+@base('skirt')
+def skirt(ctx, P, rnd):
+    """A skirt hanging from the waist: faceted cone with pleats (flute), front overlap flaps, a ragged hem and patches, or rows
+    of lapped plates (kusazuri).  Waist and hem rings are data; skinned like the hakama (hips + thighs)."""
+    S = ctx.socket
+    z_top = S.z + float(P.get('top', 0.0))
+    z_bot = z_top - float(P.get('length', 0.45))
+    rt = (float(P.get('rx_top', 0.19)), float(P.get('ry_top', 0.14)))
+    rb = (float(P.get('rx_bot', 0.30)), float(P.get('ry_bot', 0.25)))
+    cy = float(P.get('y', 0.0))
+    n = int(P.get('sides', 24))
+    kind = P.get('kind', 'pleated')
+    bo = P.get('bone_override')
+
+    def put(F, name, key, **kw):
+        ob = F.done(name, [sheet(ctx, P, key), seam(ctx)], **kw)
+        if ob and bo:
+            ob['pc_bone'] = bo
+        return ob
+    out = None
+    if kind in ('pleated', 'wrap', 'ragged'):
+        F = Fold(ctx, jitter=float(P.get('jitter', 0.0012)), tri=float(P.get('tri', 0.5)))
+        nr = int(P.get('rings', 4))
+        fl = float(P.get('flute', 0.10))
+        rings = []
+        for k in range(nr):
+            t = k / (nr - 1)
+            rx_, ry_ = lerp(rt[0], rb[0], t), lerp(rt[1], rb[1], t)
+            kk = fl * (0.3 + 0.7 * t)                     # pleats deepen towards the hem
+            ring = []
+            for i in range(n):
+                a = 2 * math.pi * i / n + 0.05
+                odd = i % 2
+                rr = 1 - kk * odd
+                ring.append((rx_ * rr * math.cos(a), cy + ry_ * rr * math.sin(a), lerp(z_top, z_bot, t)))
+            rings.append(ring)
+        vs = F.rings(rings)
+        rag = float(P.get('ragged', 0.0))
+        if rag:
+            for i, v in enumerate(vs[-1]):
+                v.co.z -= rag * (((i * 7919) % 7) / 6.0) * (1.4 if i % 3 == 0 else 0.5)
+        out = put(F, 'skirt_body', 'body', thickness=float(P.get('thick', 0.005)))
+        if kind == 'ragged':
+            # a second shorter layer, torn, and a stitched patch
+            F2 = Fold(ctx, jitter=0.003, tri=0.8)
+            vs2 = []
+            for k in range(3):
+                t = k / 2
+                rx_, ry_ = lerp(rt[0], rb[0], 0.15 + 0.65 * t) * 1.04, lerp(rt[1], rb[1], 0.15 + 0.65 * t) * 1.04
+                vs2.append([(rx_ * math.cos(2 * math.pi * i / 16), cy + ry_ * math.sin(2 * math.pi * i / 16) - 0.004,
+                             lerp(z_top - 0.05, z_bot + 0.10, 0.15 + 0.65 * t)) for i in range(16)])
+            v2 = F2.rings(vs2)
+            for i, v in enumerate(v2[-1]):
+                v.co.z -= 0.05 * (((i * 31) % 5) / 4)
+            F2.orient_out(0.0, cy)
+            put(F2, 'skirt_layer', 'layer', thickness=0.004)
+            pa = P.get('patch')
+            if pa:
+                F3 = Fold(ctx, jitter=0.0012, tri=0.3)
+                ax, az = float(pa.get('x', -0.16)), z_top - float(pa.get('dz', 0.18))
+                w = float(pa.get('w', 0.09))
+                yy = cy - lerp(rt[1], rb[1], 0.4) * 1.12
+                q = [F3.v((ax - w / 2, yy, az + w / 2)), F3.v((ax + w / 2, yy, az + w / 2)), F3.v((ax + w / 2, yy, az - w / 2)),
+                     F3.v((ax - w / 2, yy, az - w / 2))]
+                F3.f(q[::-1])
+                put(F3, 'skirt_patch', 'patch', thickness=0.004)
+        if kind in ('wrap', 'pleated') and P.get('flap', True):
+            # the front overlap: a big folded flap from the waist at one side down across the front to the opposite hem
+            F4 = Fold(ctx, jitter=0.0008, tri=0.4)
+            fw = float(P.get('flap_w', 0.5))
+            dirn = 1 if kind == 'wrap' else -1
+            a_top, a_bot = -math.pi / 2 - dirn * 0.55, -math.pi / 2 + dirn * 0.85
+            def at(rx_, ry_, a, z_):
+                return (rx_ * 1.03 * math.cos(a), cy + ry_ * 1.03 * math.sin(a) - 0.006, z_)
+            pl = [F4.v(at(rt[0], rt[1], a_top, z_top)), F4.v(at(rt[0], rt[1], a_top + dirn * 0.75, z_top + 0.0)),
+                  F4.v(at(rb[0], rb[1], a_bot, z_bot + 0.02)), F4.v(at(rb[0], rb[1], a_bot - dirn * fw * 0.9, z_bot + 0.00))]
+            F4.f(pl if dirn > 0 else pl[::-1])
+            F4.orient_out(0.0, cy)
+            put(F4, 'skirt_flap', 'flap', thickness=0.004)
+        kn = P.get('knot')
+        if kn:
+            F5 = Fold(ctx, jitter=0.0006, tri=0.3)
+            sd = float(kn.get('side', 0.7))
+            a = -math.pi / 2 + sd * 1.0
+            c = (rt[0] * 1.06 * math.cos(a), cy + rt[1] * 1.06 * math.sin(a), z_top - 0.02)
+            bead(F5, c, float(kn.get('size', 0.026)), n=6)
+            for i, tl in enumerate((0.26, 0.20)):
+                ribbon(F5, [(c[0] + (i - 0.5) * 0.01, c[1] - 0.008, c[2] - 0.01), (c[0] + (i - 0.5) * 0.03, c[1] - 0.012, c[2] - tl * 0.5),
+                            (c[0] + (i - 0.5) * 0.05, c[1] - 0.010, c[2] - tl)], 0.03, hint=(0, -1, 0), flare=0.3)
+            put(F5, 'skirt_knot', 'knot', thickness=0.004)
+        # the waistband
+        F6 = Fold(ctx, jitter=0.0008, tri=0.4)
+        bh = float(P.get('band_h', 0.04))
+        wr = [section((0, cy, z_top + bh * (1 - k)), rt[0] * 1.02, rt[1] * 1.02, 0, n, phase=0.05) for k in range(2)]
+        F6.rings(wr)
+        put(F6, 'skirt_waist', 'waist', thickness=0.004)
+    elif kind == 'plates':
+        rows = P.get('rows') or [{'n': 12, 'len': 0.16, 'w': 0.10, 'dz': 0.0}, {'n': 12, 'len': 0.17, 'w': 0.11, 'dz': -0.09}]
+        F = Fold(ctx, jitter=0.0008, tri=0.3)
+        for ri, row in enumerate(rows):
+            m = int(row['n'])
+            zt = z_top + float(row.get('dz', 0.0)) - 0.03
+            ln = float(row['len'])
+            t = (z_top - zt) / max(z_top - z_bot, 0.01)
+            for i in range(m):
+                a = 2 * math.pi * (i + (0.5 if ri % 2 else 0.0)) / m
+                rx_, ry_ = lerp(rt[0], rb[0], t), lerp(rt[1], rb[1], t)
+                rx2, ry2 = lerp(rt[0], rb[0], t + ln / max(z_top - z_bot, 0.01)), lerp(rt[1], rb[1], t + ln / max(z_top - z_bot, 0.01))
+                hw = float(row['w']) / 2
+                da = hw / ((rx_ + ry_) / 2)
+                p = [F.v((rx_ * math.cos(a - da), cy + ry_ * math.sin(a - da), zt)), F.v((rx_ * math.cos(a + da), cy + ry_ * math.sin(a + da), zt)),
+                     F.v((rx2 * 1.08 * math.cos(a + da * 0.8), cy + ry2 * 1.08 * math.sin(a + da * 0.8), zt - ln)),
+                     F.v((rx2 * 1.08 * math.cos(a - da * 0.8), cy + ry2 * 1.08 * math.sin(a - da * 0.8), zt - ln))]
+                F.f(p)
+                tip = F.v((rx2 * 1.10 * math.cos(a), cy + ry2 * 1.10 * math.sin(a), zt - ln - 0.012))
+                F.f((p[3], p[2], tip))
+        out = put(F, 'skirt_plates', 'plate', thickness=float(P.get('thick', 0.004)))
+        F6 = Fold(ctx, jitter=0.0008, tri=0.4)
+        bh = float(P.get('band_h', 0.05))
+        wr = [section((0, cy, z_top + bh * (1 - k)), rt[0] * 1.03, rt[1] * 1.03, 0, n, phase=0.05) for k in range(2)]
+        F6.rings(wr)
+        put(F6, 'skirt_waist', 'waist', thickness=0.004)
+        Fb = Fold(ctx, jitter=0.0004, tri=0.2)
+        for sgn in (-1, 1):
+            a = -math.pi / 2 + sgn * 0.55
+            bow(Fb, (rt[0] * 1.08 * math.cos(a), cy + rt[1] * 1.08 * math.sin(a), z_top + bh * 0.4), 0.020)
+        put(Fb, 'skirt_bows', 'knot', thickness=0.003)
+    return out
+
+
+# =========================================================================== HAT (kasa, woven kasa, jingasa)
+@base('hat')
+def hat(ctx, P, rnd):
+    """A hat built as a faceted solid of revolution: cone or dome profile, ribs, a woven weave, a brim, lapped neck plates, a chin cord."""
+    S = ctx.socket
+    bo = P.get('bone_override')
+    z0 = S.z + float(P.get('z', 0.0))
+    R = float(P.get('radius', 0.30))
+    Hh = float(P.get('height', 0.12))
+    n = int(P.get('sides', 20))
+    cy = float(P.get('y', 0.0))
+
+    def put(F, name, key, **kw):
+        ob = F.done(name, [sheet(ctx, P, key), seam(ctx)], **kw)
+        if ob and bo:
+            ob['pc_bone'] = bo
+        return ob
+    kind = P.get('kind', 'cone')
+    F = Fold(ctx, jitter=float(P.get('jitter', 0.001)), tri=float(P.get('tri', 0.3)))
+    if kind == 'cone':
+        rows = int(P.get('rows', 4))
+        prof = [(R * (1 - k / rows) + 0.002, z0 + Hh * (k / rows) ** 0.9) for k in range(rows + 1)]
+        prof[-1] = (0.004, z0 + Hh)
+    else:                                         # dome
+        top = P.get('dome') or [[0.0, 1.0], [0.07, 0.96], [0.12, 0.80], [0.15, 0.55], [0.16, 0.30], [0.17, 0.0]]
+        prof = [(float(r) * R / 0.17 if False else float(r), z0 + float(zz) * Hh) for r, zz in reversed(top)]
+        prof = [(r, z) for r, z in prof]
+    weave = float(P.get('weave', 0.0))
+    vs = revolve(F, prof, n, cx=0.0, cy=cy, flute=float(P.get('flute', 0.0)), lift=float(P.get('rib', 0.0)))
+    if weave:                                     # a woven look: alternate quads of the cone pushed out (a checker of strips)
+        for k, ring in enumerate(vs[1:-1], start=1):
+            for i, v in enumerate(ring):
+                if (i + k) % 2:
+                    v.co.z += weave
+                    d = Vector((v.co.x, v.co.y - cy, 0)).normalized() * weave * 0.8
+                    v.co.x += d.x * 0.5
+                    v.co.y += d.y * 0.5
+    out = put(F, 'hat_body', 'body', thickness=float(P.get('thick', 0.004)))
+    if P.get('rim', True):                        # the brim edge: a thin ring sheet under the cone
+        F2 = Fold(ctx, jitter=0.0008, tri=0.3)
+        rg = [section((0.0, cy, z0), R, R, 0, n, phase=0.0), section((0.0, cy, z0 - 0.006), R * 0.985, R * 0.985, 0, n, phase=0.0)]
+        F2.rings(rg)
+        put(F2, 'hat_rim', 'rim', thickness=0.0035)
+    tiers = P.get('tiers')
+    if tiers:                                     # lapped neck plates: rows of partial rings hanging round the back and sides
+        F3 = Fold(ctx, jitter=0.001, tri=0.3)
+        for ti, tr in enumerate(tiers):
+            a0, a1 = math.radians(float(tr.get('a0', -150))), math.radians(float(tr.get('a1', 150)))
+            rr = float(tr['r'])
+            for i in range(int(tr.get('n', 8))):
+                am0 = lerp(a0, a1, i / int(tr.get('n', 8)))
+                am1 = lerp(a0, a1, (i + 1) / int(tr.get('n', 8)))
+                zt, zb = z0 + float(tr['z']), z0 + float(tr['z']) - float(tr.get('h', 0.045))
+                ang = lambda a: (math.sin(a), math.cos(a))        # 0 = back (+y)
+                x0, y0 = ang(am0); x1, y1 = ang(am1)
+                F3.f([F3.v((rr * x0, cy + rr * y0, zt)), F3.v((rr * x1, cy + rr * y1, zt)),
+                      F3.v((rr * 1.07 * x1, cy + rr * 1.07 * y1, zb)), F3.v((rr * 1.07 * x0, cy + rr * 1.07 * y0, zb))][::-1])
+        F3.orient_out(0.0, cy)
+        put(F3, 'hat_tiers', 'plate', thickness=0.004)
+    ch = P.get('cord')
+    if ch:                                        # a chin cord from the brim sides, down under the chin, with a knot and tails
+        F4 = Fold(ctx, jitter=0.0004, tri=0.2)
+        w_ = float(ch.get('w', R * 0.62))
+        for sgn in (-1, 1):
+            pipe(F4, [(sgn * w_, cy + 0.0, z0 - 0.006), (sgn * w_ * 0.95, cy - 0.05, z0 - 0.10), (sgn * w_ * 0.45, cy - 0.10, z0 - 0.18),
+                      (sgn * 0.02, cy - 0.12, z0 - 0.21)], 0.0035, n=4)
+        c = (0.0, cy - 0.125, z0 - 0.215)
+        bead(F4, c, 0.013, n=6)
+        for sgn in (-1, 1):
+            ribbon(F4, [(c[0] + sgn * 0.004, c[1] - 0.004, c[2] - 0.005), (c[0] + sgn * 0.012, c[1] - 0.006, c[2] - 0.06),
+                        (c[0] + sgn * 0.018, c[1] - 0.004, c[2] - float(ch.get('tail', 0.12)))], 0.012, hint=(0, -1, 0), flare=0.3)
+        put(F4, 'hat_cord', 'cord', closed=False, rim=False)
+    fin = P.get('crest')
+    if fin:                                       # a standing crest fin on top of the dome
+        F5 = Fold(ctx, jitter=0.0004, tri=0.2)
+        h_ = float(fin.get('h', 0.06))
+        zt = z0 + Hh * float(fin.get('at', 1.0))
+        a_ = [F5.v((0.0, cy - 0.05, zt - 0.01)), F5.v((0.0, cy + 0.03, zt - 0.01)), F5.v((0.0, cy - 0.01, zt + h_))]
+        F5.f(a_)
+        put(F5, 'hat_crest', 'rim', thickness=0.006)
+    return out
+
+
+# =========================================================================== SMALL (beads, tassel, pouch)
+@base('beads')
+def beads(ctx, P, rnd):
+    """A loop of faceted beads (prayer beads) hanging from the socket, with an optional bow and two tassels."""
+    S = ctx.socket
+    bo = P.get('bone_override')
+    R = float(P.get('radius', 0.08))
+    cnt = int(P.get('count', 18))
+    r = float(P.get('bead', 0.011))
+    z = S.z + float(P.get('z', 0.0))
+    cy = float(P.get('y', 0.0))
+    plane = P.get('plane', 'xz')
+    F = Fold(ctx, jitter=0.0005, tri=0.4)
+    for i in range(cnt):
+        a = 2 * math.pi * i / cnt + math.pi / 2
+        if plane == 'xz':                         # hanging in front, facing the viewer
+            c = (R * math.cos(a), cy, z + R * math.sin(a) * 1.15)
+        else:
+            c = (R * math.cos(a), cy + R * math.sin(a), z)
+        bead(F, c, r * (1.25 if i % 6 == 0 else 1.0), n=8)
+    zb = z - R * 1.15
+    # the knot / bow under the ring with two tassels
+    F2 = Fold(ctx, jitter=0.0005, tri=0.3)
+    fold_bow(F2, (0.0, cy, zb - r * 2), r * 1.4, tails=0)
+    for sgn in (-1, 1):
+        tassel(F2, (sgn * 0.016, cy - 0.004, zb - r * 3.0), 0.009, float(P.get('tassel', 0.075)), n=8)
+    ob = F.done('beads', [sheet(ctx, P, 'bead'), seam(ctx)], closed=False, rim=False)
+    F2.done('beads_tassel', [sheet(ctx, P, 'tassel'), seam(ctx)], closed=False, rim=False)
+    if ob and bo:
+        ob['pc_bone'] = bo
+    return ob
+
+
+@base('tassel')
+def tassel_base(ctx, P, rnd):
+    """A hanging ornament: a cord loop with a double-coin knot, a faceted bead, a fringed tassel."""
+    S = ctx.socket
+    bo = P.get('bone_override')
+    cy = float(P.get('y', 0.0))
+    z = S.z + float(P.get('z', 0.0))
+    F = Fold(ctx, jitter=0.0004, tri=0.3)
+    loop_cord(F, (0.0, cy, z + 0.20 * float(P.get('sz', 1.0))), 0.020, 0.052 * float(P.get('sz', 1.0)), r=0.0045, n=12)
+    kz = z + 0.10 * float(P.get('sz', 1.0))
+    for sgn in (-1, 1):
+        loop_cord(F, (sgn * 0.030, cy, kz), 0.026, 0.017, r=0.0045, n=10)
+    bead(F, (0.0, cy, z + 0.035 * float(P.get('sz', 1.0))), 0.017, n=8)
+    tassel(F, (0.0, cy, z + 0.012), 0.016, 0.16 * float(P.get('sz', 1.0)), n=12)
+    ob = F.done('tassel', [sheet(ctx, P, 'cord'), seam(ctx)], closed=False, rim=False)
+    if ob and bo:
+        ob['pc_bone'] = bo
+    return ob
+
+
+@base('pouch')
+def pouch(ctx, P, rnd):
+    """A folded pouch: a box with a front flap, a clasp tab and two belt loops."""
+    S = ctx.socket
+    bo = P.get('bone_override')
+    w, d, h = float(P.get('w', 0.10)), float(P.get('d', 0.05)), float(P.get('h', 0.10))
+    cx, cy, cz = float(P.get('x', 0.0)), float(P.get('y', 0.0)), S.z + float(P.get('z', 0.0))
+    F = Fold(ctx, jitter=0.0012, tri=0.2)
+    # body: a box, front panel slightly bellied
+    p = {}
+    for nm, (x, y, z_) in {'a': (-w / 2, -d / 2, 0), 'b': (w / 2, -d / 2, 0), 'c': (w / 2, d / 2, 0), 'd': (-w / 2, d / 2, 0),
+                           'e': (-w / 2 * 0.92, -d / 2 * 0.9, h), 'f': (w / 2 * 0.92, -d / 2 * 0.9, h),
+                           'g': (w / 2 * 0.92, d / 2 * 0.9, h), 'i': (-w / 2 * 0.92, d / 2 * 0.9, h)}.items():
+        p[nm] = F.v((cx + x, cy + y, cz - h / 2 + z_))
+    for f_ in (('a', 'b', 'f', 'e'), ('b', 'c', 'g', 'f'), ('c', 'd', 'i', 'g'), ('d', 'a', 'e', 'i'), ('d', 'c', 'b', 'a'), ('e', 'f', 'g', 'i')):
+        F.f([p[k] for k in f_])
+    ob = F.done('pouch_body', [sheet(ctx, P, 'body'), seam(ctx)], closed=True, rim=False)
+    F2 = Fold(ctx, jitter=0.001, tri=0.3)
+    # flap: folds over the top and hangs down the front, pointed
+    top_y0, top_y1 = cy + d / 2 * 0.9, cy - d / 2 * 0.9 - 0.006
+    zt = cz + h / 2
+    fz = float(P.get('flap', 0.62)) * h
+    pts = [F2.v((cx - w / 2 * 0.96, top_y0, zt + 0.004)), F2.v((cx + w / 2 * 0.96, top_y0, zt + 0.004)),
+           F2.v((cx + w / 2 * 0.96, top_y1, zt + 0.004)), F2.v((cx + w / 2 * 0.98, top_y1 - 0.008, zt - fz * 0.7)),
+           F2.v((cx, top_y1 - 0.010, zt - fz)), F2.v((cx - w / 2 * 0.98, top_y1 - 0.008, zt - fz * 0.7)), F2.v((cx - w / 2 * 0.96, top_y1, zt + 0.004))]
+    F2.f(pts)
+    tab = [F2.v((cx - w * 0.10, top_y1 - 0.011, zt - fz * 0.95)), F2.v((cx + w * 0.10, top_y1 - 0.011, zt - fz * 0.95)),
+           F2.v((cx + w * 0.10, top_y1 - 0.011, zt - fz * 0.55)), F2.v((cx - w * 0.10, top_y1 - 0.011, zt - fz * 0.55))]
+    F2.f(tab[::-1])
+    F2.done('pouch_flap', [sheet(ctx, P, 'flap'), seam(ctx)], thickness=0.004)
+    F3 = Fold(ctx, jitter=0.0006, tri=0.2)
+    for sgn in (-1, 1):
+        ribbon(F3, [(cx + sgn * w * 0.30, cy + d / 2 * 0.9, zt - 0.02), (cx + sgn * w * 0.30, cy + d / 2 * 0.9 + 0.02, zt + 0.04),
+                    (cx + sgn * w * 0.30, cy + d / 2 * 0.9 + 0.006, zt + 0.07)], w * 0.14, hint=(1, 0, 0))
+    F3.done('pouch_loops', [sheet(ctx, P, 'loop'), seam(ctx)], thickness=0.004)
+    if ob and bo:
+        ob['pc_bone'] = bo
+    return ob
+
+
 # =========================================================================== registration from library/paper-parts.json
 def register(path=PARTS_FILE):
     """Register every entry of library/paper-parts.json as a part of part_registry; returns the ids."""
@@ -719,7 +1255,8 @@ def register(path=PARTS_FILE):
                     ctx.dx = ctx.dy = 0.0
             _built.__doc__ = e.get('label', e['base'])
             return _built
-        reg.part(pid, slot=e['slot'], socket=socks, bone=e.get('bone'), bones=None, rigid=True,
+        bind = e.get('bind') or {}
+        reg.part(pid, slot=e['slot'], socket=socks, bone=e.get('bone'), bones=bind.get('bones'), rigid=bind.get('rigid', True),
                  size=tuple(e.get('size', (0.85, 1.2))), layer=e.get('layer'),
                  material=next(iter(e.get('palette', {}).values()), 'washi_natural') if isinstance(
                      next(iter(e.get('palette', {}).values()), 'washi_natural'), str) else 'washi_natural',

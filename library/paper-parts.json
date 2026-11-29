@@ -412,5 +412,996 @@
         ]
       ]
     }
+  },
+  "wrap_bracer_laced": {
+    "base": "wrap",
+    "label": "Laced bracer: ribbed tube with two cord-tied bands (board single-a)",
+    "slot": "armor",
+    "sockets": [
+      "elbow.L",
+      "elbow.R"
+    ],
+    "params": {
+      "length": 0.25,
+      "top": -0.02,
+      "r_top": 0.066,
+      "r_bot": 0.05,
+      "sides": 8,
+      "rings": 4,
+      "flute": 0.04,
+      "jitter": 0.0012,
+      "bands": [
+        {
+          "t": 0.22,
+          "w": 0.022,
+          "bow": true,
+          "bow_size": 0.014
+        },
+        {
+          "t": 0.76,
+          "w": 0.022,
+          "bow": true,
+          "bow_size": 0.014
+        }
+      ]
+    },
+    "palette": {
+      "body": [
+        "washi_natural",
+        [
+          0.6,
+          0.47,
+          0.31
+        ]
+      ],
+      "band": [
+        "washi_natural",
+        [
+          0.66,
+          0.517,
+          0.341
+        ]
+      ],
+      "knot": [
+        "washi_natural",
+        [
+          0.66,
+          0.517,
+          0.341
+        ]
+      ]
+    }
+  },
+  "wrap_forearm": {
+    "base": "wrap",
+    "label": "Forearm wrap: a bound forearm, diagonal folded bands (board single-a)",
+    "slot": "armor",
+    "sockets": [
+      "elbow.L",
+      "elbow.R"
+    ],
+    "params": {
+      "length": 0.26,
+      "top": -0.02,
+      "r_top": 0.062,
+      "r_bot": 0.05,
+      "belly": 0.12,
+      "sides": 7,
+      "rings": 6,
+      "flute": 0.07,
+      "jitter": 0.003,
+      "spiral": {
+        "bands": 2,
+        "turns": 1.5,
+        "width": 0.034,
+        "flare": 0.1,
+        "lift": 0.004
+      }
+    },
+    "palette": {
+      "body": [
+        "washi_natural",
+        [
+          0.57,
+          0.446,
+          0.294
+        ]
+      ],
+      "band": [
+        "washi_natural",
+        [
+          0.51,
+          0.399,
+          0.264
+        ]
+      ]
+    }
+  },
+  "wrap_bracer_layered": {
+    "base": "wrap",
+    "label": "Layered bracer: tube, lapped second sheet, tied bands with corner folds (board single-d)",
+    "slot": "armor",
+    "sockets": [
+      "elbow.L",
+      "elbow.R"
+    ],
+    "params": {
+      "length": 0.26,
+      "top": -0.02,
+      "r_top": 0.07,
+      "r_bot": 0.05,
+      "sides": 8,
+      "rings": 4,
+      "flute": 0.06,
+      "jitter": 0.0012,
+      "overlay": {
+        "t0": 0.08,
+        "t1": 0.62,
+        "grow": 0.007,
+        "turn": 0.4
+      },
+      "bands": [
+        {
+          "t": 0.12,
+          "w": 0.03,
+          "bow": true,
+          "bow_size": 0.012
+        },
+        {
+          "t": 0.78,
+          "w": 0.03,
+          "bow": true,
+          "bow_size": 0.012
+        }
+      ]
+    },
+    "palette": {
+      "body": [
+        "washi_natural",
+        [
+          0.6,
+          0.47,
+          0.31
+        ]
+      ],
+      "overlay": [
+        "washi_natural",
+        [
+          0.672,
+          0.526,
+          0.347
+        ]
+      ],
+      "band": [
+        "washi_natural",
+        [
+          0.54,
+          0.423,
+          0.279
+        ]
+      ],
+      "knot": [
+        "washi_natural",
+        [
+          0.54,
+          0.423,
+          0.279
+        ]
+      ]
+    }
+  },
+  "band_obi_knot": {
+    "base": "band",
+    "label": "Obi with a layered knot and four tails (board single-a obi-bow)",
+    "slot": "obi",
+    "sockets": [
+      "obi"
+    ],
+    "bone": "torso",
+    "params": {
+      "rx": 0.2,
+      "ry": 0.145,
+      "h": 0.1,
+      "sides": 16,
+      "z": 0.0,
+      "layers": [
+        {
+          "h": 0.1,
+          "dz": 0.0,
+          "grow": 0.0
+        },
+        {
+          "h": 0.07,
+          "dz": -0.012,
+          "grow": 0.012
+        }
+      ],
+      "knot": {
+        "kind": "knot",
+        "size": 0.07,
+        "tails": 4,
+        "tail": 0.28,
+        "side": 0.0,
+        "dz": -0.02,
+        "tail_w": 1.0
+      }
+    },
+    "palette": {
+      "band": [
+        "washi_natural",
+        [
+          0.6,
+          0.47,
+          0.31
+        ]
+      ],
+      "knot": [
+        "washi_natural",
+        [
+          0.66,
+          0.517,
+          0.341
+        ]
+      ]
+    }
+  },
+  "band_big_bow": {
+    "base": "band",
+    "label": "Big paper bow on a narrow sash (board single-b)",
+    "slot": "obi",
+    "sockets": [
+      "obi"
+    ],
+    "bone": "torso",
+    "params": {
+      "rx": 0.205,
+      "ry": 0.15,
+      "h": 0.05,
+      "sides": 16,
+      "z": 0.03,
+      "knot": {
+        "kind": "bow",
+        "size": 0.11,
+        "tails": 2,
+        "tail": 0.3,
+        "side": 0.0,
+        "dz": 0.0
+      }
+    },
+    "palette": {
+      "band": [
+        "washi_natural",
+        [
+          0.57,
+          0.446,
+          0.294
+        ]
+      ],
+      "knot": [
+        "washi_natural",
+        [
+          0.66,
+          0.517,
+          0.341
+        ]
+      ]
+    }
+  },
+  "band_collar": {
+    "base": "band",
+    "label": "Standing collar with crossed lapels (board single-a collar)",
+    "slot": "collar",
+    "sockets": [
+      "collar"
+    ],
+    "bone": "upper",
+    "params": {
+      "rx": 0.105,
+      "ry": 0.085,
+      "h": 0.075,
+      "sides": 16,
+      "z": 0.06,
+      "y": 0.0,
+      "open": 0.28,
+      "flare": 0.018,
+      "lapel": {
+        "w": 0.085,
+        "len": 0.22
+      }
+    },
+    "palette": {
+      "band": [
+        "washi_natural",
+        [
+          0.63,
+          0.493,
+          0.326
+        ]
+      ],
+      "lapel": [
+        "washi_natural",
+        [
+          0.57,
+          0.446,
+          0.294
+        ]
+      ]
+    }
+  },
+  "band_bandana": {
+    "base": "band",
+    "label": "Neck bandana: ring, crumpled triangular drape, side knot with two tails (board single-c)",
+    "slot": "collar",
+    "sockets": [
+      "neck"
+    ],
+    "bone": "neck",
+    "params": {
+      "rx": 0.082,
+      "ry": 0.078,
+      "h": 0.055,
+      "sides": 14,
+      "z": -0.06,
+      "y": 0.0,
+      "drape": {
+        "len": 0.15,
+        "rows": 4,
+        "crumple": 0.0035,
+        "wrap": 1.15
+      },
+      "knot": {
+        "kind": "knot",
+        "size": 0.024,
+        "tails": 2,
+        "tail": 0.12,
+        "side": 0.95,
+        "dz": 0.0
+      }
+    },
+    "palette": {
+      "band": [
+        "washi_natural",
+        [
+          0.6,
+          0.47,
+          0.31
+        ]
+      ],
+      "drape": [
+        "washi_natural",
+        [
+          0.552,
+          0.432,
+          0.285
+        ]
+      ],
+      "knot": [
+        "washi_natural",
+        [
+          0.6,
+          0.47,
+          0.31
+        ]
+      ]
+    }
+  },
+  "band_collar_tassel": {
+    "base": "band",
+    "label": "Collar band with a jagged frill and a hanging tassel (board single-b)",
+    "slot": "collar",
+    "sockets": [
+      "neck"
+    ],
+    "bone": "neck",
+    "params": {
+      "rx": 0.09,
+      "ry": 0.082,
+      "h": 0.05,
+      "sides": 16,
+      "z": -0.06,
+      "y": 0.0,
+      "frill": {
+        "n": 22,
+        "len": 0.032,
+        "grow": 0.012
+      },
+      "tassel": {
+        "w": 0.01,
+        "len": 0.085,
+        "dz": -0.04
+      }
+    },
+    "palette": {
+      "band": [
+        "washi_natural",
+        [
+          0.6,
+          0.47,
+          0.31
+        ]
+      ],
+      "frill": [
+        "washi_natural",
+        [
+          0.54,
+          0.423,
+          0.279
+        ]
+      ],
+      "tassel": [
+        "washi_natural",
+        [
+          0.57,
+          0.446,
+          0.294
+        ]
+      ]
+    }
+  },
+  "skirt_wrap_hakama": {
+    "base": "skirt",
+    "label": "Wrap hakama: pleated cone, diagonal overlap flap, side knot with tails (board single-a)",
+    "slot": "armor",
+    "sockets": [
+      "obi"
+    ],
+    "bind": {
+      "rigid": false,
+      "bones": [
+        "hips",
+        "lthigh",
+        "rthigh"
+      ]
+    },
+    "layer": 52,
+    "params": {
+      "kind": "wrap",
+      "top": 0.0,
+      "length": 0.5,
+      "rx_top": 0.2,
+      "ry_top": 0.15,
+      "rx_bot": 0.31,
+      "ry_bot": 0.26,
+      "sides": 24,
+      "rings": 4,
+      "flute": 0.12,
+      "knot": {
+        "side": 0.8,
+        "size": 0.028
+      }
+    },
+    "palette": {
+      "body": [
+        "washi_natural",
+        [
+          0.6,
+          0.47,
+          0.31
+        ]
+      ],
+      "flap": [
+        "washi_natural",
+        [
+          0.648,
+          0.508,
+          0.335
+        ]
+      ],
+      "knot": [
+        "washi_natural",
+        [
+          0.63,
+          0.493,
+          0.326
+        ]
+      ],
+      "waist": [
+        "washi_natural",
+        [
+          0.552,
+          0.432,
+          0.285
+        ]
+      ]
+    }
+  },
+  "skirt_pleated": {
+    "base": "skirt",
+    "label": "Pleated skirt: deep accordion pleats, two lapped front flaps (board single-b)",
+    "slot": "armor",
+    "sockets": [
+      "obi"
+    ],
+    "bind": {
+      "rigid": false,
+      "bones": [
+        "hips",
+        "lthigh",
+        "rthigh"
+      ]
+    },
+    "layer": 52,
+    "params": {
+      "kind": "pleated",
+      "top": 0.0,
+      "length": 0.52,
+      "rx_top": 0.2,
+      "ry_top": 0.15,
+      "rx_bot": 0.33,
+      "ry_bot": 0.28,
+      "sides": 28,
+      "rings": 4,
+      "flute": 0.22,
+      "flap_w": 0.45
+    },
+    "palette": {
+      "body": [
+        "washi_natural",
+        [
+          0.6,
+          0.47,
+          0.31
+        ]
+      ],
+      "flap": [
+        "washi_natural",
+        [
+          0.66,
+          0.517,
+          0.341
+        ]
+      ],
+      "waist": [
+        "washi_natural",
+        [
+          0.552,
+          0.432,
+          0.285
+        ]
+      ]
+    }
+  },
+  "skirt_ragged": {
+    "base": "skirt",
+    "label": "Ragged skirt: torn layered hem, stitched patch, side knot (board single-c)",
+    "slot": "armor",
+    "sockets": [
+      "obi"
+    ],
+    "bind": {
+      "rigid": false,
+      "bones": [
+        "hips",
+        "lthigh",
+        "rthigh"
+      ]
+    },
+    "layer": 52,
+    "params": {
+      "kind": "ragged",
+      "top": 0.0,
+      "length": 0.46,
+      "rx_top": 0.2,
+      "ry_top": 0.15,
+      "rx_bot": 0.29,
+      "ry_bot": 0.24,
+      "sides": 20,
+      "rings": 4,
+      "flute": 0.1,
+      "ragged": 0.06,
+      "jitter": 0.004,
+      "patch": {
+        "x": -0.14,
+        "dz": 0.18,
+        "w": 0.09
+      },
+      "knot": {
+        "side": 0.75,
+        "size": 0.026
+      }
+    },
+    "palette": {
+      "body": [
+        "washi_natural",
+        [
+          0.57,
+          0.446,
+          0.294
+        ]
+      ],
+      "layer": [
+        "washi_natural",
+        [
+          0.51,
+          0.399,
+          0.264
+        ]
+      ],
+      "patch": [
+        "washi_natural",
+        [
+          0.45,
+          0.352,
+          0.232
+        ]
+      ],
+      "knot": [
+        "washi_natural",
+        [
+          0.54,
+          0.423,
+          0.279
+        ]
+      ],
+      "waist": [
+        "washi_natural",
+        [
+          0.51,
+          0.399,
+          0.264
+        ]
+      ]
+    }
+  },
+  "skirt_kusazuri": {
+    "base": "skirt",
+    "label": "Kusazuri: two rows of lapped plates hanging from a waistband with side bows (board single-d)",
+    "slot": "armor",
+    "sockets": [
+      "obi"
+    ],
+    "bind": {
+      "rigid": false,
+      "bones": [
+        "hips",
+        "lthigh",
+        "rthigh"
+      ]
+    },
+    "layer": 52,
+    "params": {
+      "kind": "plates",
+      "top": 0.0,
+      "length": 0.34,
+      "rx_top": 0.205,
+      "ry_top": 0.15,
+      "rx_bot": 0.26,
+      "ry_bot": 0.21,
+      "sides": 24,
+      "rows": [
+        {
+          "n": 12,
+          "len": 0.17,
+          "w": 0.115,
+          "dz": 0.0
+        },
+        {
+          "n": 12,
+          "len": 0.17,
+          "w": 0.12,
+          "dz": -0.1
+        }
+      ]
+    },
+    "palette": {
+      "plate": [
+        "washi_natural",
+        [
+          0.6,
+          0.47,
+          0.31
+        ]
+      ],
+      "waist": [
+        "washi_natural",
+        [
+          0.66,
+          0.517,
+          0.341
+        ]
+      ],
+      "knot": [
+        "washi_natural",
+        [
+          0.66,
+          0.517,
+          0.341
+        ]
+      ]
+    }
+  },
+  "hat_kasa": {
+    "base": "hat",
+    "label": "Kasa: smooth ribbed cone with a thin rim (board single-a)",
+    "slot": "hat",
+    "sockets": [
+      "head_top"
+    ],
+    "bone": "head",
+    "params": {
+      "kind": "cone",
+      "radius": 0.3,
+      "height": 0.12,
+      "z": 0.04,
+      "sides": 24,
+      "rows": 4,
+      "rib": 0.004,
+      "y": -0.01
+    },
+    "palette": {
+      "body": [
+        "washi_natural",
+        [
+          0.6,
+          0.47,
+          0.31
+        ]
+      ],
+      "rim": [
+        "washi_natural",
+        [
+          0.66,
+          0.517,
+          0.341
+        ]
+      ]
+    }
+  },
+  "hat_kasa_woven": {
+    "base": "hat",
+    "label": "Woven kasa: cone of checkered straw strips, chin cord with knot (board single-c)",
+    "slot": "hat",
+    "sockets": [
+      "head_top"
+    ],
+    "bone": "head",
+    "params": {
+      "kind": "cone",
+      "radius": 0.29,
+      "height": 0.12,
+      "z": 0.04,
+      "sides": 28,
+      "rows": 9,
+      "weave": 0.0042,
+      "jitter": 0.0018,
+      "tri": 0.0,
+      "y": -0.01,
+      "cord": {
+        "w": 0.12,
+        "tail": 0.12
+      }
+    },
+    "palette": {
+      "body": [
+        "washi_natural",
+        [
+          0.6,
+          0.47,
+          0.31
+        ]
+      ],
+      "rim": [
+        "washi_natural",
+        [
+          0.51,
+          0.399,
+          0.264
+        ]
+      ],
+      "cord": [
+        "washi_natural",
+        [
+          0.51,
+          0.399,
+          0.264
+        ]
+      ]
+    }
+  },
+  "hat_jingasa": {
+    "base": "hat",
+    "label": "Jingasa: ridged dome, brim, lapped neck plates, crest fin (board single-d)",
+    "slot": "hat",
+    "sockets": [
+      "head_top"
+    ],
+    "bone": "head",
+    "params": {
+      "kind": "dome",
+      "radius": 0.185,
+      "height": 0.12,
+      "z": 0.03,
+      "sides": 16,
+      "flute": 0.0,
+      "rib": 0.006,
+      "y": 0.0,
+      "dome": [
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.05,
+          0.97
+        ],
+        [
+          0.1,
+          0.86
+        ],
+        [
+          0.14,
+          0.62
+        ],
+        [
+          0.165,
+          0.3
+        ],
+        [
+          0.185,
+          0.0
+        ]
+      ],
+      "tiers": [
+        {
+          "r": 0.17,
+          "z": 0.0,
+          "n": 9,
+          "h": 0.05,
+          "a0": -140,
+          "a1": 140
+        },
+        {
+          "r": 0.175,
+          "z": -0.04,
+          "n": 9,
+          "h": 0.05,
+          "a0": -135,
+          "a1": 135
+        },
+        {
+          "r": 0.18,
+          "z": -0.08,
+          "n": 8,
+          "h": 0.05,
+          "a0": -125,
+          "a1": 125
+        }
+      ],
+      "crest": {
+        "h": 0.06,
+        "at": 1.0
+      }
+    },
+    "palette": {
+      "body": [
+        "washi_natural",
+        [
+          0.6,
+          0.47,
+          0.31
+        ]
+      ],
+      "rim": [
+        "washi_natural",
+        [
+          0.66,
+          0.517,
+          0.341
+        ]
+      ],
+      "plate": [
+        "washi_natural",
+        [
+          0.57,
+          0.446,
+          0.294
+        ]
+      ]
+    }
+  },
+  "small_prayer_beads": {
+    "base": "beads",
+    "label": "Prayer beads: 18 faceted beads, bow, two tassels (board single-b)",
+    "slot": "accessory",
+    "sockets": [
+      "collar"
+    ],
+    "bone": "upper",
+    "params": {
+      "radius": 0.085,
+      "count": 18,
+      "bead": 0.0115,
+      "z": -0.12,
+      "y": -0.17,
+      "plane": "xz",
+      "tassel": 0.07
+    },
+    "palette": {
+      "bead": [
+        "washi_natural",
+        [
+          0.6,
+          0.47,
+          0.31
+        ]
+      ],
+      "tassel": [
+        "washi_natural",
+        [
+          0.54,
+          0.423,
+          0.279
+        ]
+      ]
+    }
+  },
+  "small_tassel": {
+    "base": "tassel",
+    "label": "Knot tassel: cord loop, double knot, bead, fringe (board single-a)",
+    "slot": "accessory",
+    "sockets": [
+      "hip_side.L",
+      "hip_side.R"
+    ],
+    "bone": "torso",
+    "params": {
+      "z": -0.3,
+      "y": -0.06,
+      "sz": 0.6
+    },
+    "palette": {
+      "cord": [
+        "washi_natural",
+        [
+          0.6,
+          0.47,
+          0.31
+        ]
+      ]
+    }
+  },
+  "small_pouch": {
+    "base": "pouch",
+    "label": "Pouch: box, pointed flap with clasp tab, two belt loops (board single-d)",
+    "slot": "accessory",
+    "sockets": [
+      "hip_side.L",
+      "hip_side.R"
+    ],
+    "bone": "torso",
+    "params": {
+      "w": 0.1,
+      "d": 0.055,
+      "h": 0.1,
+      "z": -0.07,
+      "y": -0.045,
+      "x": 0.04
+    },
+    "palette": {
+      "body": [
+        "washi_natural",
+        [
+          0.6,
+          0.47,
+          0.31
+        ]
+      ],
+      "flap": [
+        "washi_natural",
+        [
+          0.66,
+          0.517,
+          0.341
+        ]
+      ],
+      "loop": [
+        "washi_natural",
+        [
+          0.54,
+          0.423,
+          0.279
+        ]
+      ]
+    }
   }
 }
