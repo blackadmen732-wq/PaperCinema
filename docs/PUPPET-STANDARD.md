@@ -26,6 +26,16 @@ variant carries its own mount frame in its mesh. `part_world = joint_world @ soc
 A bounding box is only a fallback for a quick test. Changing a part (a square face for an oval one, a boot for a
 sandal) must not move the socket: the swap proof is landmarks within 0.5 mm.
 
+## 3b. MAGNETS: how separate parts stay connected through any movement (Mark, 29 Nov: "like a magnet... no matter the movement, the algorithm still connects everything")
+Parts never fly apart (each follows its joint); what fails is the SEAM when a joint bends: one side opens, the other cuts
+in. Three kinds of magnet, all data on the part, all proven by the seam check (coverage + penetration, per side, baked):
+| magnet | what it does | used for |
+|---|---|---|
+| SNAP | the part's mount frame locks to a socket (section 3) | face masks, sandals, helmets, hands, rigid armour |
+| RIVET | the part rides the DEFORMED SURFACE of the part under it (a point or a ring on that surface), not only its bone, so it twists and bends with it | wrist and ankle cuffs on the forearm/shin shells, the collar on the neck, the obi on the waist, a bracer on a skinned sleeve |
+| STITCH | the edge ring of a part is held to its neighbour's edge ring through the bend (the vertices of the two rings pulled together, the rest of each part free) | sleeve opening to the wrist cuff, hakama hem to the ankle wrap, neck sleeve to the collar |
+What a magnet cannot close, a joint cover hides (section 2).
+
 ## 4. The head is a doll head; expressions are masks
 Head = the standard shell (a folded-paper dome with a recessed face socket and a neck sleeve; its back is a clean paper
 shape, bare on a bald monk) + a FACE MASK on the socket + HEADWEAR (hair, hood, helmet, kasa, headband) that covers the

@@ -74,6 +74,7 @@ a full village... make it fight good, a system for groundbreaking sound and cool
 | W5 | Fabric: sleeves and hakama on the fastest moves (penetration per panel, the face kept clear in raised-arm shots, pinned sewn edge, hem lag, pose-driven corrections), then the layered sleeves on every recipe and the paper cloth on the free parts | fabric | running (fabric worker) |
 | W12 | Hands: a volumetric faceted paper hand, jointed fingers and thumb, grip states as data (rhand/lhand), a wrist mount and cuff, a palm grip socket for the sword; proof: one Ronin arm open -> grip -> twist -> overhead -> cut -> release, baked | hands | running (hands worker) |
 | W14 | Proportions (Mark: "the neck bigger than the body... create a system"): canons in head units (library/proportions.json), parts sized at their sockets from the canon, tools/proportion_check.py; docs/PUPPET-STANDARD.md section 5 | body | running (proportions worker) |
+| W15 | Magnets (Mark: "like magnets, whatever the movement everything stays connected"): snap, rivet, stitch as data; first a sleeve-to-wrist stitch + a wrist-cuff rivet on a 2 s baked test, measured before/after | body | running (magnets worker) |
 | W13 | Music-driven part swaps (the rigging guide p.8): a cue sheet on the soundtrack's frames, a mask swap on a beat as one step event | scenes | open (P2) |
 | W6 | Acting: gestures (running) -> listening, speaking and reacting in dialogue, as data | acting | running (gestures) |
 | W7 | Sets for fights: bamboo forest, mountain pass, castle courtyard at night, a village street in rain; 3 cameras each | world | running (sets, world) |
@@ -109,6 +110,7 @@ design; workers get precise steps and report back. Create new workers with extra
 | hands (Sonnet) | session_013EhkTQWzhex5eQgCdXTJxu | agent/hands | W12 | running |
 | fabric (Sonnet) | session_013EhkTQU26hNJXRYpiBc9BX | agent/fabric | W5 | running |
 | proportions (Sonnet) | session_013EhkTP6vphN93qQXuxCdAp | agent/proportions | W14: body canon as data, parts sized to it, tools/proportion_check.py | running |
+| magnets (Sonnet) | session_013EhkTQdTdYQgsoWGXA86VG | agent/magnets | W15: snap, rivet, stitch (docs/PUPPET-STANDARD.md 3b) | running |
 | render helpers FB1, FB2 (Haiku) | session_013EhkTQk4zfnnQPzWU5Yx6e, session_013EhkTRXefAmwnxQy7dW7aD | agent/render-fb1, -fb2 | the fight bench frames 248-494, 495-741 (encrypted packs) | running |
 | QA harness (Sonnet) | session_013EhkTRzgrvAxGdYBwbiNgE | agent/render-h1 | tools/check_all.py + tests/baseline.json (merged e8f70d4: 25 films PASS in 58 s); next W3 | running W3 |
 | sets (Sonnet) | session_013EhkTQPcCZezXk8U4TbUy9 | agent/sets | dress temple-hill, reframe the palace courtyard, ink width, a mountain-pass set | running |
