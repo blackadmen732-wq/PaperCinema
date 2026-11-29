@@ -108,6 +108,8 @@ def build_wear(ctx, P, rnd):
     style = dict(json.load(open(WEAR))[P.get('style', 'hair')])
     style.update({k: v for k, v in P.items() if k in style})
     sk = _head_socket(ctx)
+    if any(k in style for k in ('blades', 'bundle', 'bun_ball', 'cowl')):
+        return _build_folded_wear(ctx, P, style, sk, rnd)
     off, z_lo = float(style['off']), float(style['z_lo'])
     z0, z1, hw = style['window']
     rings = [r for r in sk['rings'] if r[0] >= z_lo - 1e-6 or r[4] in ('jaw',)]
@@ -154,4 +156,21 @@ def build_wear(ctx, P, rnd):
     mat = ctx.mat(style['sheet'])
     ob = ctx.add('doll_' + P.get('style', 'hair'), bm, [mat, ctx.mat('seam_shadow')], thickness=0.004)
     ob['pc_open'] = 1
+    return ob
+
+
+def _build_folded_wear(ctx, P, style, sk, rnd):
+    """Hair and hoods from Mark's boards (doll_wear.py): layered folded blades, a tied bundle, a braided bun, locks, flowers,
+    a cowl with a knot. Each piece is its own sheet object on the same bone."""
+    import doll_wear as DW
+    name = 'doll_' + P.get('style', 'hair').replace('-', '_')
+    if 'cowl' in style:
+        bm, extra = DW.hood(ctx, sk, style, rnd, name)
+    else:
+        bm, extra = DW.hair(ctx, sk, style, rnd, None, name)
+    ob = ctx.add(name, bm, [ctx.mat(style['sheet']), ctx.mat('seam_shadow')], thickness=0.0, rim_mat=False)
+    ob['pc_open'] = 1
+    for nm, b, sheet in extra:
+        o = ctx.add(nm, b, [ctx.mat(sheet)], thickness=0.0, rim_mat=False)
+        o['pc_open'] = 1
     return ob

@@ -211,8 +211,9 @@ def hood(ctx, sk, style, rnd, name):
     cyr = rings[3][3]
     for q in quads:
         cc = sum((v.co for v in q), q[0].co * 0) / len(q)
-        if cc.y < cyr - 0.02 and z0 <= cc.z <= z1 and abs(cc.x) < hw:
-            continue                                  # the face opening
+        zc, hz = (z0 + z1) / 2, (z1 - z0) / 2
+        if cc.y < cyr - 0.02 and ((cc.x / hw) ** 2 + ((cc.z - zc) / hz) ** 2) < 1.0:
+            continue                                  # the face opening: an arch, not a letter-box
         try:
             bm.faces.new(q)
         except ValueError:

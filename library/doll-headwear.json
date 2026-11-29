@@ -1,7 +1,373 @@
 {
-  "_about": "Headwear for the doll head (blender/character/doll_head.py build_wear): a sheet cut from the shell's own rings. off = metres off the shell; z_lo = lower edge (m); window = [z0, z1, half-width] of the front opening left for the face; bun = length of a topknot (0 = none). Mounts on the shell's sockets: crown, back, temples.",
-  "hair":     {"sheet": "washi_sumi", "off": 0.007, "z_lo": 1.545, "window": [1.40, 1.668, 0.074], "bun": 0.0},
-  "topknot":  {"sheet": "washi_sumi", "off": 0.007, "z_lo": 1.545, "window": [1.40, 1.668, 0.074], "bun": 0.075},
-  "hood":     {"sheet": "washi_sumi", "off": 0.009, "z_lo": 1.40,  "window": [1.50, 1.660, 0.064], "bun": 0.0},
-  "headband": {"sheet": "washi_crimson", "off": 0.004, "z_lo": 1.655, "window": [1.40, 1.66, 0.0], "bun": 0.0}
+ "_about": "Headwear for the doll head (blender/character/doll_head.py build_wear): a sheet cut from the shell's own rings. off = metres off the shell; z_lo = lower edge (m); window = [z0, z1, half-width] of the front opening left for the face; bun = length of a topknot (0 = none). Mounts on the shell's sockets: crown, back, temples.",
+ "hair": {
+  "sheet": "washi_sumi",
+  "off": 0.007,
+  "z_lo": 1.545,
+  "window": [
+   1.4,
+   1.668,
+   0.074
+  ],
+  "bun": 0.0
+ },
+ "topknot": {
+  "sheet": "washi_sumi",
+  "off": 0.007,
+  "z_lo": 1.545,
+  "window": [
+   1.4,
+   1.668,
+   0.074
+  ],
+  "bun": 0.075
+ },
+ "hood": {
+  "sheet": "washi_sumi",
+  "off": 0.007,
+  "z_lo": 1.4,
+  "window": [
+   1.49,
+   1.68,
+   0.072
+  ],
+  "seed": 3,
+  "cowl": {
+   "off": 0.03,
+   "pleat": 0.008,
+   "peak_back": 0.09,
+   "peak_up": 0.06,
+   "back_drop": 0.03,
+   "skirt": [
+    [
+     1.345,
+     0.135,
+     0.118,
+     0.03
+    ],
+    [
+     1.4,
+     0.112,
+     0.105,
+     0.03
+    ],
+    [
+     1.46,
+     0.09,
+     0.085,
+     0.028
+    ]
+   ],
+   "knot": false
+  }
+ },
+ "headband": {
+  "sheet": "washi_crimson",
+  "off": 0.004,
+  "z_lo": 1.655,
+  "window": [
+   1.4,
+   1.66,
+   0.0
+  ],
+  "bun": 0.0
+ },
+ "topknot-hair": {
+  "sheet": "washi_sumi",
+  "off": 0.007,
+  "z_lo": 1.56,
+  "window": [
+   1.4,
+   1.668,
+   0.074
+  ],
+  "seed": 5,
+  "blades": [
+   {
+    "z": 1.7,
+    "n": 16,
+    "len": [
+     0.035,
+     0.055
+    ],
+    "w": 0.032,
+    "lean": 0.35,
+    "curl": 0.012
+   },
+   {
+    "z": 1.645,
+    "n": 18,
+    "len": [
+     0.05,
+     0.08
+    ],
+    "w": 0.034,
+    "lean": 0.3,
+    "curl": 0.014
+   },
+   {
+    "z": 1.59,
+    "n": 16,
+    "len": [
+     0.06,
+     0.095
+    ],
+    "w": 0.034,
+    "lean": 0.25,
+    "curl": 0.016
+   },
+   {
+    "z": 1.668,
+    "n": 9,
+    "theta": [
+     -72,
+     72
+    ],
+    "len": [
+     0.03,
+     0.05
+    ],
+    "w": 0.028,
+    "lean": 0.5,
+    "curl": 0.01,
+    "skip_window": false
+   }
+  ],
+  "bundle": {
+   "theta": 180,
+   "z": 1.728,
+   "axis": [
+    0,
+    0.35,
+    0.93
+   ],
+   "radius": 0.026,
+   "length": 0.06,
+   "fan": 7,
+   "spread": 80,
+   "flare": 0.5,
+   "fan_len": [
+    0.05,
+    0.09
+   ],
+   "fan_w": 0.02
+  }
+ },
+ "ponytail-hair": {
+  "sheet": "washi_sumi",
+  "off": 0.007,
+  "z_lo": 1.56,
+  "window": [
+   1.4,
+   1.668,
+   0.074
+  ],
+  "seed": 8,
+  "blades": [
+   {
+    "z": 1.7,
+    "n": 18,
+    "len": [
+     0.04,
+     0.06
+    ],
+    "w": 0.03,
+    "lean": 0.4,
+    "curl": 0.014
+   },
+   {
+    "z": 1.65,
+    "n": 20,
+    "len": [
+     0.06,
+     0.1
+    ],
+    "w": 0.03,
+    "lean": 0.3,
+    "curl": 0.016
+   },
+   {
+    "z": 1.595,
+    "n": 18,
+    "len": [
+     0.07,
+     0.11
+    ],
+    "w": 0.03,
+    "lean": 0.22,
+    "curl": 0.018
+   },
+   {
+    "z": 1.668,
+    "n": 9,
+    "theta": [
+     -72,
+     72
+    ],
+    "len": [
+     0.03,
+     0.055
+    ],
+    "w": 0.028,
+    "lean": 0.5,
+    "curl": 0.01,
+    "skip_window": false
+   }
+  ],
+  "bundle": {
+   "theta": 180,
+   "z": 1.7,
+   "axis": [
+    0,
+    0.85,
+    0.52
+   ],
+   "radius": 0.024,
+   "length": 0.075,
+   "fan": 9,
+   "spread": 55,
+   "flare": 0.3,
+   "fan_len": [
+    0.07,
+    0.13
+   ],
+   "fan_w": 0.022
+  }
+ },
+ "braided-bun-hair": {
+  "sheet": "washi_sumi",
+  "off": 0.007,
+  "z_lo": 1.56,
+  "window": [
+   1.4,
+   1.668,
+   0.074
+  ],
+  "seed": 11,
+  "blades": [
+   {
+    "z": 1.69,
+    "n": 14,
+    "len": [
+     0.03,
+     0.045
+    ],
+    "w": 0.036,
+    "lean": 0.35,
+    "curl": 0.01
+   },
+   {
+    "z": 1.63,
+    "n": 16,
+    "len": [
+     0.05,
+     0.08
+    ],
+    "w": 0.034,
+    "lean": 0.28,
+    "curl": 0.012
+   },
+   {
+    "z": 1.668,
+    "n": 9,
+    "theta": [
+     -72,
+     72
+    ],
+    "len": [
+     0.028,
+     0.045
+    ],
+    "w": 0.03,
+    "lean": 0.5,
+    "curl": 0.008,
+    "skip_window": false
+   }
+  ],
+  "bun_ball": {
+   "theta": 180,
+   "z": 1.71,
+   "radius": 0.052,
+   "back": 0.03
+  },
+  "locks": [
+   {
+    "theta": -88,
+    "z": 1.63,
+    "len": 0.16,
+    "w": 0.024
+   },
+   {
+    "theta": -78,
+    "z": 1.62,
+    "len": 0.12,
+    "w": 0.02
+   },
+   {
+    "theta": 88,
+    "z": 1.63,
+    "len": 0.16,
+    "w": 0.024
+   },
+   {
+    "theta": 78,
+    "z": 1.62,
+    "len": 0.12,
+    "w": 0.02
+   }
+  ],
+  "flowers": [
+   {
+    "theta": 140,
+    "z": 1.715,
+    "r": 0.022
+   },
+   {
+    "theta": 112,
+    "z": 1.69,
+    "r": 0.018
+   }
+  ]
+ },
+ "tied-hood": {
+  "sheet": "washi_sumi",
+  "off": 0.007,
+  "z_lo": 1.4,
+  "window": [
+   1.49,
+   1.68,
+   0.072
+  ],
+  "seed": 3,
+  "cowl": {
+   "off": 0.03,
+   "pleat": 0.006,
+   "peak_back": 0.05,
+   "peak_up": 0.03,
+   "back_drop": 0.025,
+   "skirt": [
+    [
+     1.35,
+     0.125,
+     0.11,
+     0.03
+    ],
+    [
+     1.405,
+     0.105,
+     0.1,
+     0.03
+    ],
+    [
+     1.46,
+     0.088,
+     0.083,
+     0.028
+    ]
+   ],
+   "knot": true,
+   "knot_z": 1.425,
+   "knot_out": 0.085
+  }
+ }
 }
