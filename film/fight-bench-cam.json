@@ -596,6 +596,56 @@
      0.6,
      23.917
     ]
+   ],
+   "life": [
+    [
+     2.673,
+     1
+    ],
+    [
+     3.023,
+     0
+    ],
+    [
+     13.505,
+     0
+    ],
+    [
+     14.005,
+     1
+    ],
+    [
+     14.432,
+     1
+    ],
+    [
+     14.782,
+     0
+    ],
+    [
+     16.782,
+     0
+    ],
+    [
+     17.282,
+     1
+    ],
+    [
+     20.184,
+     1
+    ],
+    [
+     20.534,
+     0
+    ],
+    [
+     22.534,
+     0
+    ],
+    [
+     23.034,
+     1
+    ]
    ]
   },
   "target": {
@@ -1184,6 +1234,56 @@
      0.6,
      21.934
     ]
+   ],
+   "life": [
+    [
+     2.673,
+     1
+    ],
+    [
+     3.023,
+     0
+    ],
+    [
+     13.505,
+     0
+    ],
+    [
+     14.005,
+     1
+    ],
+    [
+     14.432,
+     1
+    ],
+    [
+     14.782,
+     0
+    ],
+    [
+     16.782,
+     0
+    ],
+    [
+     17.282,
+     1
+    ],
+    [
+     20.184,
+     1
+    ],
+    [
+     20.534,
+     0
+    ],
+    [
+     22.534,
+     0
+    ],
+    [
+     23.034,
+     1
+    ]
    ]
   }
  },
@@ -1321,8 +1421,8 @@
      "answer": "parry-left",
      "result": "clash",
      "gap": 2.37,
-     "contact": 4.523,
      "s": 0.777,
+     "contact": 4.523,
      "bladeGap": 0,
      "apart": 1.91,
      "end": 5.13
@@ -1346,8 +1446,8 @@
      "answer": "parry-high",
      "result": "clash",
      "gap": 2.3,
-     "contact": 6.547,
      "s": 0.799,
+     "contact": 6.547,
      "bladeGap": 0.084,
      "apart": 1.75,
      "end": 7.471
@@ -1372,8 +1472,8 @@
      "answer": "dodge-left",
      "result": "miss",
      "gap": 2.357,
-     "contact": 8.718,
      "s": 0.75,
+     "contact": 8.718,
      "bladeGap": 0,
      "apart": 1.814,
      "end": 9.268
@@ -1413,8 +1513,8 @@
      "answer": "parry-right",
      "result": "clash",
      "gap": 1.95,
-     "contact": 11.031,
      "s": 0.593,
+     "contact": 11.031,
      "bladeGap": 0,
      "apart": 1.49,
      "end": 11.668
@@ -1438,8 +1538,8 @@
      "answer": "parry-low",
      "result": "clash",
      "gap": 1.845,
-     "contact": 13.005,
      "s": 0.304,
+     "contact": 13.005,
      "bladeGap": 0.134,
      "apart": 1.395,
      "end": 13.963
@@ -1518,15 +1618,45 @@
      "answer": "stagger-back",
      "result": "hit",
      "gap": 1.898,
-     "contact": 22.034,
      "s": 0.75,
+     "contact": 22.034,
      "bladeGap": 0,
      "apart": 2.038,
      "end": 23.917
     }
    ],
    "_end": 23.917,
-   "camera": "auto"
+   "camera": "auto",
+   "_life": {
+    "hero": [
+     "2.673,1",
+     "3.023,0",
+     "13.505,0",
+     "14.005,1",
+     "14.432,1",
+     "14.782,0",
+     "16.782,0",
+     "17.282,1",
+     "20.184,1",
+     "20.534,0",
+     "22.534,0",
+     "23.034,1"
+    ],
+    "target": [
+     "2.673,1",
+     "3.023,0",
+     "13.505,0",
+     "14.005,1",
+     "14.432,1",
+     "14.782,0",
+     "16.782,0",
+     "17.282,1",
+     "20.184,1",
+     "20.534,0",
+     "22.534,0",
+     "23.034,1"
+    ]
+   }
   }
  ],
  "paperSurface": {
@@ -1574,6 +1704,7 @@
    "fov": 34,
    "feel": "dolly",
    "guard": false,
+   "pair": true,
    "tb": 0,
    "cut": false,
    "subjects": [
@@ -1595,6 +1726,7 @@
    "fov": 32,
    "feel": "dolly",
    "guard": false,
+   "pair": true,
    "tb": 3.3,
    "cut": true,
    "subjects": [
@@ -1616,6 +1748,7 @@
    "fov": 34,
    "feel": "handheld",
    "guard": false,
+   "pair": true,
    "tb": 4.303,
    "cut": true,
    "subjects": [
@@ -1637,6 +1770,7 @@
    "fov": 32,
    "feel": "dolly",
    "guard": false,
+   "pair": true,
    "tb": 5.23,
    "cut": true,
    "subjects": [
@@ -1658,6 +1792,7 @@
    "fov": 34,
    "feel": "handheld",
    "guard": false,
+   "pair": true,
    "tb": 6.327,
    "cut": true,
    "subjects": [
@@ -1679,6 +1814,7 @@
    "fov": 32,
    "feel": "dolly",
    "guard": false,
+   "pair": true,
    "tb": 7.571,
    "cut": true,
    "subjects": [
@@ -1700,6 +1836,7 @@
    "fov": 34,
    "feel": "handheld",
    "guard": false,
+   "pair": true,
    "tb": 8.498,
    "cut": true,
    "subjects": [
@@ -1721,6 +1858,7 @@
    "fov": 30,
    "feel": "locked",
    "guard": false,
+   "pair": true,
    "tb": 9.318,
    "cut": true,
    "subjects": [
@@ -1743,6 +1881,7 @@
    "fov": 32,
    "feel": "dolly",
    "guard": false,
+   "pair": true,
    "tb": 10.268,
    "cut": true,
    "subjects": [
@@ -1764,6 +1903,7 @@
    "fov": 34,
    "feel": "handheld",
    "guard": false,
+   "pair": true,
    "tb": 10.811,
    "cut": true,
    "subjects": [
@@ -1785,6 +1925,7 @@
    "fov": 32,
    "feel": "dolly",
    "guard": false,
+   "pair": true,
    "tb": 11.768,
    "cut": true,
    "subjects": [
@@ -1806,6 +1947,7 @@
    "fov": 34,
    "feel": "handheld",
    "guard": false,
+   "pair": true,
    "tb": 12.785,
    "cut": true,
    "subjects": [
@@ -1827,6 +1969,7 @@
    "fov": 34,
    "feel": "dolly",
    "guard": false,
+   "pair": true,
    "tb": 14.113,
    "cut": true,
    "subjects": [
@@ -1848,6 +1991,7 @@
    "fov": 34,
    "feel": "dolly",
    "guard": false,
+   "pair": true,
    "tb": 17.732,
    "cut": true,
    "subjects": [
@@ -1869,6 +2013,7 @@
    "fov": 34,
    "feel": "dolly",
    "guard": false,
+   "pair": true,
    "tb": 18.732,
    "cut": true,
    "subjects": [
@@ -1890,6 +2035,7 @@
    "fov": 30,
    "feel": "locked",
    "guard": false,
+   "pair": true,
    "tb": 20.332,
    "cut": true,
    "subjects": [
@@ -1912,6 +2058,7 @@
    "fov": 34,
    "feel": "dolly",
    "guard": false,
+   "pair": true,
    "tb": 21.684,
    "cut": true,
    "subjects": [
@@ -1934,6 +2081,7 @@
    "fov": 34,
    "feel": "crane",
    "guard": false,
+   "pair": true,
    "tb": 22.934,
    "cut": true,
    "subjects": [
@@ -1967,7 +2115,7 @@
    "attacker": "hero",
    "defender": "target",
    "s": 0.799,
-   "maxDeg": 50,
+   "maxDeg": 60,
    "note": "fight:bench clash kiri-oroshi / parry-high"
   },
   {
@@ -1984,7 +2132,7 @@
    "attacker": "target",
    "defender": "hero",
    "s": 0.304,
-   "maxDeg": 50,
+   "maxDeg": 60,
    "note": "fight:bench clash rising-cut / parry-low"
   },
   {

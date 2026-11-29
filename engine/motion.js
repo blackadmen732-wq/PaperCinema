@@ -397,7 +397,8 @@ function rigTarget(b, t, tb, s) {
     } else P = hipsOf(who);
     // a PAIR (two subjects, no aim, no target basis): aim at the middle of the two bodies and stand far enough back that both
     // chests fit across the frame at this azimuth (a narrow vertical frame cannot hold a side-on two-shot at the size alone)
-    const pairId = subIds.length >= 2 && !b.aim && b.basis !== 'target' && cast[subIds[1]] ? subIds[1] : null;
+    // opt-in ("pair": true; the fight camera sets it): older films' two-subject beats keep their framing
+    const pairId = b.pair && subIds.length >= 2 && !b.aim && b.basis !== 'target' && cast[subIds[1]] ? subIds[1] : null;
     let pairLine = null;
     if (pairId) {
       const q = joint(cast[pairId], 'hips'), h0 = joint(c, 'hips');

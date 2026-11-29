@@ -2386,6 +2386,564 @@
  },
  "sounds": [],
  "titles": [],
+ "camera": [
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 0,
+   "cut": false,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": 222.742,
+   "az1": 238.742,
+   "elev": 5,
+   "size": 0.4,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: wide face-off, side-on"
+  },
+  {
+   "rig": "compose",
+   "fov": 30,
+   "feel": "locked",
+   "guard": false,
+   "pair": true,
+   "tb": 2.25,
+   "cut": true,
+   "subjects": [
+    "target"
+   ],
+   "basis": "target",
+   "target": "hero",
+   "az": -16,
+   "elev": 1,
+   "aim": "head",
+   "size": 2,
+   "screen": [
+    0.5,
+    0.5
+   ],
+   "note": "fight:duel camera: target's eyes"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 3.75,
+   "cut": true,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": -100.951,
+   "az1": -84.951,
+   "elev": -4,
+   "size": 0.5,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: face-off again, lower and tighter"
+  },
+  {
+   "rig": "compose",
+   "fov": 32,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 4.6,
+   "cut": true,
+   "subjects": [
+    "target"
+   ],
+   "basis": "target",
+   "target": "hero",
+   "az": -24,
+   "elev": 3,
+   "size": 1,
+   "screen": [
+    0.5,
+    0.55
+   ],
+   "note": "fight:duel camera: target winds up (kesa-giri) over hero's shoulder"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "handheld",
+   "guard": false,
+   "pair": true,
+   "tb": 5.966,
+   "cut": true,
+   "subjects": [
+    "target",
+    "hero"
+   ],
+   "az0": -98.814,
+   "az1": -88.814,
+   "elev": 2,
+   "size": 0.56,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: the clash, side-on"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "handheld",
+   "guard": false,
+   "pair": true,
+   "tb": 7.19,
+   "cut": true,
+   "subjects": [
+    "target",
+    "hero"
+   ],
+   "az0": -136.732,
+   "az1": -112.732,
+   "elev": -6,
+   "size": 0.5,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: the clash, side-on"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "handheld",
+   "guard": false,
+   "pair": true,
+   "tb": 7.9,
+   "cut": true,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": -92.731,
+   "az1": -116.731,
+   "elev": 7,
+   "size": 0.58,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: the clash, side-on"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "handheld",
+   "guard": false,
+   "pair": true,
+   "tb": 9.007,
+   "cut": true,
+   "subjects": [
+    "target",
+    "hero"
+   ],
+   "az0": -134.658,
+   "az1": -110.658,
+   "elev": -6,
+   "size": 0.66,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: the clash, side-on"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "handheld",
+   "guard": false,
+   "pair": true,
+   "tb": 9.945,
+   "cut": true,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": -88.736,
+   "az1": -112.736,
+   "elev": 7,
+   "size": 0.5,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: the clash, side-on"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "handheld",
+   "guard": false,
+   "pair": true,
+   "tb": 10.655,
+   "cut": true,
+   "subjects": [
+    "target",
+    "hero"
+   ],
+   "az0": -140.757,
+   "az1": -116.757,
+   "elev": -6,
+   "size": 0.58,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: the clash, side-on"
+  },
+  {
+   "rig": "compose",
+   "fov": 32,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 11.832,
+   "cut": true,
+   "subjects": [
+    "hero"
+   ],
+   "basis": "target",
+   "target": "target",
+   "az": 24,
+   "elev": 3,
+   "size": 1,
+   "screen": [
+    0.5,
+    0.55
+   ],
+   "note": "fight:duel camera: hero winds up (kiri-oroshi) over target's shoulder"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "handheld",
+   "guard": false,
+   "pair": true,
+   "tb": 13.311,
+   "cut": true,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": -96.828,
+   "az1": -106.828,
+   "elev": 2,
+   "size": 0.56,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: the feint, side-on"
+  },
+  {
+   "rig": "compose",
+   "fov": 32,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 14.238,
+   "cut": true,
+   "subjects": [
+    "hero"
+   ],
+   "basis": "target",
+   "target": "target",
+   "az": 24,
+   "elev": 3,
+   "size": 1,
+   "screen": [
+    0.5,
+    0.55
+   ],
+   "note": "fight:duel camera: hero winds up (yoko-giri) over target's shoulder"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "handheld",
+   "guard": false,
+   "pair": true,
+   "tb": 15.093,
+   "cut": true,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": -112.006,
+   "az1": -122.006,
+   "elev": 2,
+   "size": 0.56,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: the late, side-on"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 16.363,
+   "cut": true,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": -98.793,
+   "az1": -82.793,
+   "elev": -4,
+   "size": 0.5,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: face-off again, lower and tighter"
+  },
+  {
+   "rig": "compose",
+   "fov": 32,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 17.413,
+   "cut": true,
+   "subjects": [
+    "hero"
+   ],
+   "basis": "target",
+   "target": "target",
+   "az": 24,
+   "elev": 3,
+   "size": 1,
+   "screen": [
+    0.5,
+    0.55
+   ],
+   "note": "fight:duel camera: hero winds up (leap-cut) over target's shoulder"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "handheld",
+   "guard": false,
+   "pair": true,
+   "tb": 18.589,
+   "cut": true,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": -76.979,
+   "az1": -86.979,
+   "elev": 2,
+   "size": 0.56,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: the hit, side-on"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 20.459,
+   "cut": true,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": -108.619,
+   "az1": -92.619,
+   "elev": -3,
+   "size0": 0.4,
+   "size1": 0.44,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: he gets up"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 22.709,
+   "cut": true,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": -92.42,
+   "az1": -76.42,
+   "elev": -4,
+   "size": 0.5,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: face-off again, lower and tighter"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 23.909,
+   "cut": true,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": -92.411,
+   "az1": -76.411,
+   "elev": -4,
+   "size": 0.5,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: face-off again, lower and tighter"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "locked",
+   "guard": false,
+   "pair": true,
+   "tb": 25.509,
+   "cut": true,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": -97.614,
+   "az1": -85.614,
+   "elev": 2,
+   "size0": 0.4,
+   "size1": 0.48,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: the stillness before the dash, a slow push"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "torpedo",
+   "guard": false,
+   "pair": true,
+   "tb": 26.039,
+   "cut": true,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": -63.485,
+   "az1": -73.485,
+   "elev": -10,
+   "size0": 0.5,
+   "size1": 0.56,
+   "screen": [
+    0.5,
+    0.58
+   ],
+   "note": "fight:duel camera: the charge, low"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "locked",
+   "guard": false,
+   "pair": true,
+   "tb": 26.999,
+   "cut": true,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": -118.498,
+   "az1": -122.498,
+   "elev": 8,
+   "size0": 0.34,
+   "size1": 0.36,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: after the pass, wide and still: nothing has happened yet"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "crane",
+   "guard": false,
+   "pair": true,
+   "tb": 28.379,
+   "cut": true,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": -81.614,
+   "az1": -91.614,
+   "elev": 4,
+   "size0": 0.4,
+   "size1": 0.44,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: he falls, wide"
+  }
+ ],
+ "props": {
+  "trees": [
+   {
+    "id": "pine-cut",
+    "x": 2.93,
+    "z": 1.44,
+    "height": 3.4,
+    "color": "#3d5a3a",
+    "cut": {
+     "t": 26.379,
+     "y": 1.2,
+     "tilt": 14,
+     "delay": 0.5,
+     "dir": [
+      0.52,
+      0,
+      0.85
+     ]
+    }
+   }
+  ]
+ },
  "clashes": [
   {
    "t": 6.186,
@@ -2497,518 +3055,6 @@
    "note": "fight:duel dutch on the delayed hit"
   }
  ],
- "camera": [
-  {
-   "rig": "compose",
-   "fov": 34,
-   "feel": "dolly",
-   "guard": false,
-   "tb": 0,
-   "cut": false,
-   "subjects": [
-    "hero",
-    "target"
-   ],
-   "az0": 222.742,
-   "az1": 238.742,
-   "elev": 5,
-   "size": 0.4,
-   "screen": [
-    0.5,
-    0.56
-   ],
-   "note": "fight:duel camera: wide face-off, side-on"
-  },
-  {
-   "rig": "compose",
-   "fov": 30,
-   "feel": "locked",
-   "guard": false,
-   "tb": 2.25,
-   "cut": true,
-   "subjects": [
-    "target"
-   ],
-   "basis": "target",
-   "target": "hero",
-   "az": -16,
-   "elev": 1,
-   "aim": "head",
-   "size": 2,
-   "screen": [
-    0.5,
-    0.5
-   ],
-   "note": "fight:duel camera: target's eyes"
-  },
-  {
-   "rig": "compose",
-   "fov": 34,
-   "feel": "dolly",
-   "guard": false,
-   "tb": 3.75,
-   "cut": true,
-   "subjects": [
-    "hero",
-    "target"
-   ],
-   "az0": -100.951,
-   "az1": -84.951,
-   "elev": -4,
-   "size": 0.5,
-   "screen": [
-    0.5,
-    0.56
-   ],
-   "note": "fight:duel camera: face-off again, lower and tighter"
-  },
-  {
-   "rig": "compose",
-   "fov": 32,
-   "feel": "dolly",
-   "guard": false,
-   "tb": 4.6,
-   "cut": true,
-   "subjects": [
-    "target"
-   ],
-   "basis": "target",
-   "target": "hero",
-   "az": -24,
-   "elev": 3,
-   "size": 1,
-   "screen": [
-    0.5,
-    0.55
-   ],
-   "note": "fight:duel camera: target winds up (kesa-giri) over hero's shoulder"
-  },
-  {
-   "rig": "compose",
-   "fov": 34,
-   "feel": "handheld",
-   "guard": false,
-   "tb": 5.966,
-   "cut": true,
-   "subjects": [
-    "target",
-    "hero"
-   ],
-   "az0": -98.814,
-   "az1": -88.814,
-   "elev": 2,
-   "size": 0.56,
-   "screen": [
-    0.5,
-    0.56
-   ],
-   "note": "fight:duel camera: the clash, side-on"
-  },
-  {
-   "rig": "compose",
-   "fov": 34,
-   "feel": "handheld",
-   "guard": false,
-   "tb": 7.19,
-   "cut": true,
-   "subjects": [
-    "target",
-    "hero"
-   ],
-   "az0": -136.732,
-   "az1": -112.732,
-   "elev": -6,
-   "size": 0.5,
-   "screen": [
-    0.5,
-    0.56
-   ],
-   "note": "fight:duel camera: the clash, side-on"
-  },
-  {
-   "rig": "compose",
-   "fov": 34,
-   "feel": "handheld",
-   "guard": false,
-   "tb": 7.9,
-   "cut": true,
-   "subjects": [
-    "hero",
-    "target"
-   ],
-   "az0": -92.731,
-   "az1": -116.731,
-   "elev": 7,
-   "size": 0.58,
-   "screen": [
-    0.5,
-    0.56
-   ],
-   "note": "fight:duel camera: the clash, side-on"
-  },
-  {
-   "rig": "compose",
-   "fov": 34,
-   "feel": "handheld",
-   "guard": false,
-   "tb": 9.007,
-   "cut": true,
-   "subjects": [
-    "target",
-    "hero"
-   ],
-   "az0": -134.658,
-   "az1": -110.658,
-   "elev": -6,
-   "size": 0.66,
-   "screen": [
-    0.5,
-    0.56
-   ],
-   "note": "fight:duel camera: the clash, side-on"
-  },
-  {
-   "rig": "compose",
-   "fov": 34,
-   "feel": "handheld",
-   "guard": false,
-   "tb": 9.945,
-   "cut": true,
-   "subjects": [
-    "hero",
-    "target"
-   ],
-   "az0": -88.736,
-   "az1": -112.736,
-   "elev": 7,
-   "size": 0.5,
-   "screen": [
-    0.5,
-    0.56
-   ],
-   "note": "fight:duel camera: the clash, side-on"
-  },
-  {
-   "rig": "compose",
-   "fov": 34,
-   "feel": "handheld",
-   "guard": false,
-   "tb": 10.655,
-   "cut": true,
-   "subjects": [
-    "target",
-    "hero"
-   ],
-   "az0": -140.757,
-   "az1": -116.757,
-   "elev": -6,
-   "size": 0.58,
-   "screen": [
-    0.5,
-    0.56
-   ],
-   "note": "fight:duel camera: the clash, side-on"
-  },
-  {
-   "rig": "compose",
-   "fov": 32,
-   "feel": "dolly",
-   "guard": false,
-   "tb": 11.832,
-   "cut": true,
-   "subjects": [
-    "hero"
-   ],
-   "basis": "target",
-   "target": "target",
-   "az": 24,
-   "elev": 3,
-   "size": 1,
-   "screen": [
-    0.5,
-    0.55
-   ],
-   "note": "fight:duel camera: hero winds up (kiri-oroshi) over target's shoulder"
-  },
-  {
-   "rig": "compose",
-   "fov": 34,
-   "feel": "handheld",
-   "guard": false,
-   "tb": 13.311,
-   "cut": true,
-   "subjects": [
-    "hero",
-    "target"
-   ],
-   "az0": -96.828,
-   "az1": -106.828,
-   "elev": 2,
-   "size": 0.56,
-   "screen": [
-    0.5,
-    0.56
-   ],
-   "note": "fight:duel camera: the feint, side-on"
-  },
-  {
-   "rig": "compose",
-   "fov": 32,
-   "feel": "dolly",
-   "guard": false,
-   "tb": 14.238,
-   "cut": true,
-   "subjects": [
-    "hero"
-   ],
-   "basis": "target",
-   "target": "target",
-   "az": 24,
-   "elev": 3,
-   "size": 1,
-   "screen": [
-    0.5,
-    0.55
-   ],
-   "note": "fight:duel camera: hero winds up (yoko-giri) over target's shoulder"
-  },
-  {
-   "rig": "compose",
-   "fov": 34,
-   "feel": "handheld",
-   "guard": false,
-   "tb": 15.093,
-   "cut": true,
-   "subjects": [
-    "hero",
-    "target"
-   ],
-   "az0": -112.006,
-   "az1": -122.006,
-   "elev": 2,
-   "size": 0.56,
-   "screen": [
-    0.5,
-    0.56
-   ],
-   "note": "fight:duel camera: the late, side-on"
-  },
-  {
-   "rig": "compose",
-   "fov": 34,
-   "feel": "dolly",
-   "guard": false,
-   "tb": 16.363,
-   "cut": true,
-   "subjects": [
-    "hero",
-    "target"
-   ],
-   "az0": -98.793,
-   "az1": -82.793,
-   "elev": -4,
-   "size": 0.5,
-   "screen": [
-    0.5,
-    0.56
-   ],
-   "note": "fight:duel camera: face-off again, lower and tighter"
-  },
-  {
-   "rig": "compose",
-   "fov": 32,
-   "feel": "dolly",
-   "guard": false,
-   "tb": 17.413,
-   "cut": true,
-   "subjects": [
-    "hero"
-   ],
-   "basis": "target",
-   "target": "target",
-   "az": 24,
-   "elev": 3,
-   "size": 1,
-   "screen": [
-    0.5,
-    0.55
-   ],
-   "note": "fight:duel camera: hero winds up (leap-cut) over target's shoulder"
-  },
-  {
-   "rig": "compose",
-   "fov": 34,
-   "feel": "handheld",
-   "guard": false,
-   "tb": 18.589,
-   "cut": true,
-   "subjects": [
-    "hero",
-    "target"
-   ],
-   "az0": -76.979,
-   "az1": -86.979,
-   "elev": 2,
-   "size": 0.56,
-   "screen": [
-    0.5,
-    0.56
-   ],
-   "note": "fight:duel camera: the hit, side-on"
-  },
-  {
-   "rig": "compose",
-   "fov": 34,
-   "feel": "dolly",
-   "guard": false,
-   "tb": 20.459,
-   "cut": true,
-   "subjects": [
-    "hero",
-    "target"
-   ],
-   "az0": -108.619,
-   "az1": -92.619,
-   "elev": -3,
-   "size0": 0.4,
-   "size1": 0.44,
-   "screen": [
-    0.5,
-    0.56
-   ],
-   "note": "fight:duel camera: he gets up"
-  },
-  {
-   "rig": "compose",
-   "fov": 34,
-   "feel": "dolly",
-   "guard": false,
-   "tb": 22.709,
-   "cut": true,
-   "subjects": [
-    "hero",
-    "target"
-   ],
-   "az0": -92.42,
-   "az1": -76.42,
-   "elev": -4,
-   "size": 0.5,
-   "screen": [
-    0.5,
-    0.56
-   ],
-   "note": "fight:duel camera: face-off again, lower and tighter"
-  },
-  {
-   "rig": "compose",
-   "fov": 34,
-   "feel": "dolly",
-   "guard": false,
-   "tb": 23.909,
-   "cut": true,
-   "subjects": [
-    "hero",
-    "target"
-   ],
-   "az0": -92.411,
-   "az1": -76.411,
-   "elev": -4,
-   "size": 0.5,
-   "screen": [
-    0.5,
-    0.56
-   ],
-   "note": "fight:duel camera: face-off again, lower and tighter"
-  },
-  {
-   "rig": "compose",
-   "fov": 34,
-   "feel": "locked",
-   "guard": false,
-   "tb": 25.509,
-   "cut": true,
-   "subjects": [
-    "hero",
-    "target"
-   ],
-   "az0": -97.614,
-   "az1": -85.614,
-   "elev": 2,
-   "size0": 0.4,
-   "size1": 0.48,
-   "screen": [
-    0.5,
-    0.56
-   ],
-   "note": "fight:duel camera: the stillness before the dash, a slow push"
-  },
-  {
-   "rig": "compose",
-   "fov": 34,
-   "feel": "torpedo",
-   "guard": false,
-   "tb": 26.039,
-   "cut": true,
-   "subjects": [
-    "hero",
-    "target"
-   ],
-   "az0": -63.485,
-   "az1": -73.485,
-   "elev": -10,
-   "size0": 0.5,
-   "size1": 0.56,
-   "screen": [
-    0.5,
-    0.58
-   ],
-   "note": "fight:duel camera: the charge, low"
-  },
-  {
-   "rig": "compose",
-   "fov": 34,
-   "feel": "locked",
-   "guard": false,
-   "tb": 26.999,
-   "cut": true,
-   "subjects": [
-    "hero",
-    "target"
-   ],
-   "az0": -118.498,
-   "az1": -122.498,
-   "elev": 8,
-   "size0": 0.34,
-   "size1": 0.36,
-   "screen": [
-    0.5,
-    0.56
-   ],
-   "note": "fight:duel camera: after the pass, wide and still: nothing has happened yet"
-  },
-  {
-   "rig": "compose",
-   "fov": 34,
-   "feel": "crane",
-   "guard": false,
-   "tb": 28.379,
-   "cut": true,
-   "subjects": [
-    "hero",
-    "target"
-   ],
-   "az0": -81.614,
-   "az1": -91.614,
-   "elev": 4,
-   "size0": 0.4,
-   "size1": 0.44,
-   "screen": [
-    0.5,
-    0.56
-   ],
-   "note": "fight:duel camera: he falls, wide"
-  }
- ],
  "ramps": [
   {
    "tb": 15.213,
@@ -3034,27 +3080,5 @@
    "out": 0.3,
    "note": "fight:duel the delayed cut lands"
   }
- ],
- "props": {
-  "trees": [
-   {
-    "id": "pine-cut",
-    "x": 2.93,
-    "z": 1.44,
-    "height": 3.4,
-    "color": "#3d5a3a",
-    "cut": {
-     "t": 26.379,
-     "y": 1.2,
-     "tilt": 14,
-     "delay": 0.5,
-     "dir": [
-      0.52,
-      0,
-      0.85
-     ]
-    }
-   }
-  ]
- }
+ ]
 }

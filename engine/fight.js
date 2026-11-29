@@ -443,7 +443,7 @@ function fightCamera(film, F, plan, ids, note) {
   };
   // the over-the-shoulder offset (basis "target", az near 0 = from the target's side) that stays on our side of the line
   const ots = (row, who, mag) => Math.sign(wrap(lineAz(row) - towards(row, who)) || 1) * mag;
-  const W = { rig: 'compose', fov: 34, feel: 'dolly', guard: false };
+  const W = { rig: 'compose', fov: 34, feel: 'dolly', guard: false, pair: true };   // pair: two-shots frame both bodies (engine/motion.js)
   // a vertical frame is narrow: a side-on two-shot of fighters 2-3 m apart cannot hold both (measured 29 Nov: 17 of 18
   // shots of the first draft lost a fighter). Turn the camera off the side-on position, towards the line between them,
   // until the two fit across the frame: the apparent gap is gap * sin(theta); theta = 90 is side-on.
