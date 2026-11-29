@@ -630,7 +630,12 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
                       suffix='' if name == 'CHARACTER' else '_' + name,
                       proportion=recipe.get('proportion', 'standard'))
     bind, built, report = {}, [], []
-    entries = sorted(recipe['parts'], key=lambda e: reg.PARTS[e['part']]['layer'])
+    parts_ = list(recipe['parts'])
+    if recipe.get('face'):
+        # a face is ASSIGNED, not part of the head: "face": "face-oval" lays a folded-paper plate on the head's front
+        # (blender/character/face_plate.py, library/faces.json). Absent = faceless, as before.
+        parts_.append({'part': 'faceplate', 'params': {'face': recipe['face'], 'fit': recipe.get('face_fit')}})
+    entries = sorted(parts_, key=lambda e: reg.PARTS[e['part']]['layer'])
     for entry in entries:
         key = entry['part']
         if key not in reg.PARTS:

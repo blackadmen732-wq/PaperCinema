@@ -110,6 +110,7 @@ SLOTS = {   # slot: (what it is, default layer, is it usually flexible)
     'hat': ('head covering: kasa, hachigane, hood', 90, False),
     'face': ('the folded mask: nose ridge, eye slits, chin', 40, False),
     'hair': ('folded hair / topknot at the back of the head', 35, False),
+    'faceplate': ('a folded-paper face laid on the front of a head (library/faces.json); absent = faceless', 41, False),
     'neck': ('the neck column between collar and mask', 30, False),
     'torso': ('the kimono body: the sheets the rest layers onto', 20, False),
     'collar': ('eri: the crossed lapels, left over right', 45, False),
@@ -1368,6 +1369,12 @@ def load_ai_parts(path=AI_PARTS_FILE):
 
 
 load_ai_parts()
+
+
+# =========================================================================== face plates (library/faces.json)
+import face_plate as _face_plate                   # noqa: E402  (after PartCtx: it needs nothing else from here)
+part('faceplate', slot='faceplate', socket='face', bone='head', size=(1.0, 1.0), material='washi_natural',
+     tags=('face',), face='face-oval')(_face_plate.build_part)
 
 
 def describe(slots_only=False):
