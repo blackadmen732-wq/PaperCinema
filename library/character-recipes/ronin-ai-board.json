@@ -1,0 +1,15 @@
+{
+  "id": "ronin-ai-board",
+  "name": "Ronin with the look-board accessories (strap sandals, wrapped legs, red-cord bracers, oni menpo)",
+  "extends": "ronin-ai.json",
+  "note": "ronin-ai plus the generated look-board accessories (multiview Tripo parts).",
+  "drop": [],
+  "add": [
+    {
+      "part": "strap_sandal_L_t1"
+    },
+    {
+      "part": "strap_sandal_R_t1"
+    }
+  ]
+}

@@ -151,6 +151,10 @@ if E['fit'].get('rotate'):                         # then any turn the part need
     R3 = Euler([math.radians(a) for a in E['fit']['rotate']], 'XYZ').to_matrix()
     hi.data.transform(R3.to_4x4())
     ROT = R3 @ ROT
+if E['fit'].get('mirror'):                         # the other side of a pair: one model, mirrored across the body plane
+    hi.data.transform(Matrix.Scale(-1.0, 4, Vector((1, 0, 0))))
+    hi.data.flip_normals()
+    ROT = Matrix.Scale(-1.0, 3, Vector((1, 0, 0))) @ ROT
 log('facing %s -> turned %.0f deg so the face looks down -Y' % (REP['facing'], math.degrees(turn)))
 eye_c = (ROT @ Vector(cen[eyes].mean(0).tolist())) if cen is not None and eyes.sum() else None
 eye_x = float(eye_c.x) if eye_c is not None else None
