@@ -1,0 +1,25 @@
+{
+  "id": "noblewoman-ai-fold",
+  "name": "Noblewoman - generated body with folded board parts",
+  "extends": "noblewoman-ai.json",
+  "note": "noblewoman-ai with a frilled collar band and tassel, a hanging knot tassel, prayer beads and a pleated skirt over the kimono skirt.",
+  "drop": [
+    "noblewoman_hakama"
+  ],
+  "add": [
+    {
+      "part": "band_collar_tassel"
+    },
+    {
+      "part": "small_prayer_beads"
+    },
+    {
+      "part": "skirt_pleated",
+      "params": {
+        "length": 0.8,
+        "rx_bot": 0.34,
+        "ry_bot": 0.3
+      }
+    }
+  ]
+}

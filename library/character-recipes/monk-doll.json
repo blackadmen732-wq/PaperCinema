@@ -1,0 +1,2 @@
+{"id": "monk-doll", "extends": "monk-ai.json", "drop": ["face", "neck"], "add": [{"part": "doll_head", "params": {"variant": "broad"}}], "face": "face-round",
+ "note": "Monk on the DOLL HEAD: the standard folded-paper shell, bald, with a face mask on its socket (Mark 29 Nov). The generated monk_head is dropped."}

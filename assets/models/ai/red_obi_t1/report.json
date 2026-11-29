@@ -1,0 +1,53 @@
+{
+ "id": "red_obi_t1",
+ "raw": "output/tripo/board3d/red-obi.pbr.glb",
+ "faces_raw": 991385,
+ "cut_inputs": [
+  "Metallic"
+ ],
+ "facing": {
+  "from": "manifest",
+  "deg": 0.0
+ },
+ "welded_verts": 17516,
+ "open_edges_after_weld": 2,
+ "cut_z_model": 0.04972590804100041,
+ "faces_cut": 656653,
+ "fit": {
+  "mode": "box",
+  "scale": 0.9660549682489765,
+  "size_m": [
+   0.48,
+   0.3829,
+   0.4345
+  ],
+  "eyes": null
+ },
+ "facets_turned_to_surface": 23,
+ "faces_part": 3004,
+ "bake_s": 2.9,
+ "bake_missed_pct": 32.05,
+ "bake_black_pct": 0.0,
+ "source_black_pct": 0.0,
+ "despeckled_faces": 97,
+ "classes_pct": {
+  "red": 95.2,
+  "lacquer": 4.8
+ },
+ "hair_faces_pct": 0.0,
+ "ink_pct": 61.69,
+ "glow_pct": 0.0,
+ "bbox": {
+  "min": [
+   -0.2402714490890503,
+   -0.2419879138469696,
+   0.5952374339103699
+  ],
+  "max": [
+   0.24010111391544342,
+   0.14167097210884094,
+   1.0302103757858276
+  ]
+ },
+ "total_s": 19.7
+}

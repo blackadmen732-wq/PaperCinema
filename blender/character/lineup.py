@@ -4,7 +4,8 @@
     $B -b -P blender/character/lineup.py -- \
         --recipes ronin-ai,kojiro-ai2,noblewoman-ai,monk-ai,assassin-ai,samurai-ai \
         --labels Ronin,Samurai,Noblewoman,Monk,Assassin,Warrior \
-        --out output/cast/lineup.png [--res 1280x720] [--samples 32] [--light neutral|cinematic] [--pose neutral]
+        [--faces face-oval,face-fox,-,face-heart,face-square] --out output/cast/lineup.png [--res 1280x720] [--samples 32]
+        [--light neutral|cinematic] [--pose neutral] [--yaw 0|90|180] [--nofit]
 
 Recipes are names in library/character-recipes/ (or paths). Each figure stands on a mark `--gap` metres apart
 (default 0.95), facing the camera; the camera frames the whole row at the figures' mid height. --labels writes
@@ -37,11 +38,16 @@ def main():
     gap = float(arg('gap', 0.95))
     pose = arg('pose', 'neutral')
     xs = [(i - (len(names) - 1) / 2) * gap for i in range(len(names))]
+    faces = arg('faces', '').split(',') if arg('faces') else []     # one face per figure ("-" = faceless)
     objs = []
-    for nm, x in zip(names, xs):
+    for k, (nm, x) in enumerate(zip(names, xs)):
         p = nm if nm.endswith('.json') else os.path.join(REPO, 'library', 'character-recipes', nm + '.json')
         r = MB.load_recipe(os.path.abspath(p))
-        ch = MB.build(r, pose=pose, location=(x, 0, 0), name=r.get('id', nm),
+        if '--nofit' in ARGV:
+            r['canon_fit'] = False                  # the BEFORE of a proportion fit (docs/PROPORTIONS.md)
+        if k < len(faces) and faces[k] not in ('', '-'):
+            r['face'] = faces[k]
+        ch = MB.build(r, pose=pose, location=(x, 0, 0), yaw=math.radians(float(arg('yaw', 0))), name=r.get('id', nm),
                       pose_overrides=r.get('pose_overrides') if pose == 'neutral' else None)
         objs += ch['objects']
     MB.studio(scene, arg('light', 'neutral'))

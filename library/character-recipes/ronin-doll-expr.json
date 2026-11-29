@@ -1,0 +1,2 @@
+{"id": "ronin-doll-expr", "extends": "ronin-doll.json", "expressions": ["calm", "fierce", "focused", "pain", "shock", "atrest"],
+ "note": "ronin-doll with the six expression masks of its face on one mount; the first is visible, face_plate.set_face swaps."}

@@ -52,7 +52,9 @@ film = {
         'hero': {'keys': [{'t': 0.0, 'pose': 'chudan', 'x': A0[0], 'z': A0[1], 'ry': face(A0, B0)}]},
         'target': {'keys': [{'t': 0.0, 'pose': 'chudan', 'x': B0[0], 'z': B0[1], 'ry': face(B0, A0)}]},
     },
-    'fights': [{'id': 'bench', 'a': 'hero', 'b': 'target', 't': 0.6, 'phrases': PHRASES}],
+    # the camera from the plan (engine/fight.js fightCamera): the first hand-placed camera put the lens ALONG the
+    # fighters' line (world az 84-96 with the fighters on x), so Musashi filled the frame edge or left it (29 Nov render)
+    'fights': [{'id': 'bench', 'a': 'hero', 'b': 'target', 't': 0.6, 'phrases': PHRASES, 'camera': 'auto'}],
     'paperSurface': {'angle': 36.0, 'ink': 0.85, 'width': 0.003, 'light': 0.55, 'mottle': 0.12, 'mottle_scale': 7.0, 'ao': 0.35},
     'wind': {'to': [0.15, -1.0], 'strength': 3.2, 'gust': 0.6, 'seed': 2},
     'cameraOpts': {'solver': 2, 'aperture': 4.0},
@@ -65,31 +67,9 @@ film = {
 json.dump(film, open(OUT, 'w'), indent=1)
 subprocess.run(['node', 'tools/fight.mjs', OUT], cwd=REPO, check=True)
 
-# the camera from the compiled plan
+# the camera comes from the fight layer's director ("camera": "auto"); the finish's slow-motion ramp adds screen time
 film = json.load(open(OUT))
-plan = film['fights'][0]['_plan']
 end = film['fights'][0]['_end']
-WIDE = {'rig': 'compose', 'subjects': ['hero', 'target'], 'elev': 4, 'size': 0.42, 'screen': [0.5, 0.55], 'fov': 34,
-        'feel': 'dolly', 'guard': False}
-cam = [dict(WIDE, t=0.0, az0=84, az1=96, note='WIDE: both fighters side-on, the gap between them')]
-side = 1
-for r in plan:
-    if r['do'] in ('exchange', 'finish'):
-        who = 'hero' if r['by'] == 'hero' else 'target'
-        other = 'target' if who == 'hero' else 'hero'
-        side = -side
-        if r['do'] == 'finish':
-            cam.append(dict(WIDE, t=round(r['t'] + 0.2, 3), cut=True, az0=64 * side, az1=58 * side, elev=2, size0=0.5, size1=0.62,
-                            note='FINISH: a slow push as the last cut lands'))
-        else:
-            cam.append(dict(WIDE, t=round(r['t'] + 0.15, 3), cut=True, az0=(60 if who == 'hero' else 120) * side,
-                            az1=(66 if who == 'hero' else 114) * side, size=0.5, note='EXCHANGE: %s attacks (%s)' % (who, r['attack'])))
-    elif r['do'] == 'bind':
-        cam.append(dict(WIDE, t=round(r['t'] + 0.2, 3), cut=True, az0=88, az1=92, elev=-6, size=0.62,
-                        note='BIND: low, side-on, the locked blades in the middle'))
-    elif r['do'] == 'face-off' and r['i'] > 0:
-        cam.append(dict(WIDE, t=round(r['t'] + 0.1, 3), cut=True, az0=100, az1=80, size=0.38, note='FACE-OFF: wide again'))
-film['camera'] = cam
-film['duration'] = round(end + 0.8, 2)
+film['duration'] = round(end + 1.5, 2)
 json.dump(film, open(OUT, 'w'), indent=1)
-print('-> %s: %.2f s, %d camera beats' % (OUT, film['duration'], len(cam)))
+print('-> %s: %.2f s, %d camera beats' % (OUT, film['duration'], len(film['camera'])))

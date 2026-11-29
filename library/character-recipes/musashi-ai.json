@@ -46,23 +46,16 @@
       "part": "musashi_foot_R"
     }
   ],
+  "canon": "heavy",
+  "canon_overrides": {
+    "jaw_w": [
+      0.55,
+      0.95
+    ],
+    "wrist_min_of_arm": 0.4
+  },
+  "canon_note": "Design choices, hidden by joint covers: the generated head is a flared mass of hair (its jaw reads narrow once the head is fitted to the shoulders), and the wide ozode-style sleeve is taken in by the wrist cuff.",
   "magnets": [
-    {
-      "id": "ankle",
-      "kind": "cover",
-      "sides": [
-        "L",
-        "R"
-      ],
-      "from": "{s}shin",
-      "to": "{s}foot",
-      "t": 1.0,
-      "upper": "knee.{S}",
-      "lower": "ankle.{S}",
-      "height": 0.09,
-      "n": 14,
-      "grow": 1.06,
-      "overlap": 0.1
-    }
+    {"id": "ankle", "kind": "cover", "sides": ["L", "R"], "from": "{s}shin", "to": "{s}foot", "t": 1.0, "upper": "knee.{S}", "lower": "ankle.{S}", "height": 0.09, "n": 14, "grow": 1.06, "overlap": 0.10}
   ]
 }

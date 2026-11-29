@@ -40,23 +40,8 @@
       "part": "kojiro_foot_R_t1"
     }
   ],
+  "canon": "slender",
   "magnets": [
-    {
-      "id": "ankle",
-      "kind": "cover",
-      "sides": [
-        "L",
-        "R"
-      ],
-      "from": "{s}shin",
-      "to": "{s}foot",
-      "t": 1.0,
-      "upper": "knee.{S}",
-      "lower": "ankle.{S}",
-      "height": 0.09,
-      "n": 14,
-      "grow": 1.06,
-      "overlap": 0.1
-    }
+    {"id": "ankle", "kind": "cover", "sides": ["L", "R"], "from": "{s}shin", "to": "{s}foot", "t": 1.0, "upper": "knee.{S}", "lower": "ankle.{S}", "height": 0.09, "n": 14, "grow": 1.06, "overlap": 0.10}
   ]
 }

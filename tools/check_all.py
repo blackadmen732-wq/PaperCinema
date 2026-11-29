@@ -159,8 +159,85 @@ def compare(row, base):
     return fails, notes
 
 
-def extra_checks(films, want_legs):
+def fight_films():
+    out = []
+    for f in sorted(glob.glob(os.path.join(REPO, 'film', '*.json'))):
+        try:
+            if json.load(open(f)).get('fights'):
+                out.append(os.path.splitext(os.path.basename(f))[0])
+        except Exception:
+            pass
+    return out
+
+
+def fight_checks(want_timeline):
+    """Per film with "fights": --check (generated keys fresh), and with --timeline: --verify (the engine saw each clash)."""
     out = {}
+    for name in fight_films():
+        rel = f'film/{name}.json'
+        rc, so, se = run(['node', 'tools/fight.mjs', rel, '--check'], T_TOOL)
+        e = {'fresh': rc == 0, 'detail': last_line(so + se)}
+        if want_timeline:
+            rc, so, se = run(['node', 'tools/timeline.mjs', rel, '--quiet'], T_TIMELINE)
+            if rc != 0:
+                e['verify'] = 'ERROR'
+                e['detail'] = 'timeline: ' + last_line(se + so)
+            else:
+                rc, so, se = run(['node', 'tools/fight.mjs', rel, '--verify'], T_TOOL)
+                e['verify'] = 'PASS' if rc == 0 else 'FAIL'
+                e['phrases_ok'] = so.count('  ok  ')
+                e['phrases_bad'] = so.count('  FAIL ')
+                e['strays'] = so.count('warn: a blade contact')
+                e['detail'] = last_line(so + se)
+        out[name] = e
+    return out
+
+
+RIG_RECIPES = 'hero=kojiro-ai2,target=ronin-ai'
+
+
+def rig_check():
+    """blender/bench/seam_check.py on the fight bench: every paper seam, left and right, measured on baked playback."""
+    film = 'fight-bench'
+    if not os.path.exists(os.path.join(REPO, f'output/{film}.timeline.json')):
+        rc, so, se = run(['node', 'tools/timeline.mjs', f'film/{film}.json', '--quiet'], T_TIMELINE)
+        if rc != 0:
+            return {'ok': False, 'detail': 'timeline export failed', 'rows': []}
+    if not os.path.exists(BLENDER):
+        return {'ok': False, 'detail': 'Blender not found (' + BLENDER + ')', 'rows': []}
+    import tempfile
+    js = os.path.join(tempfile.gettempdir(), 'check_all_seams.json')
+    if os.path.exists(js):
+        os.remove(js)
+    rc, so, se = run([BLENDER, '-b', '--python-exit-code', '1', '-P', 'blender/bench/seam_check.py', '--', '--film', film,
+                      '--recipes', RIG_RECIPES, '--json', js], T_BLENDER)
+    if not os.path.exists(js):
+        return {'ok': False, 'detail': 'seam_check crashed: ' + last_line(so + se), 'rows': []}
+    rows = json.load(open(js))['rows']
+    keep = ('actor', 'recipe', 'seam', 'side', 'gap_mm', 'hole_mm', 'outside', 'outside_depth_mm', 'inner_part', 'outer_part', 'frame', 'outside_frame', 'label')
+    return {'ok': True, 'rows': [{k: r.get(k) for k in keep} for r in rows],
+            'absolute_fails': [f"{r['actor']} {r['seam']} {r['side']}: {r['gap_mm']} mm see-through at frame {r['frame']}" for r in rows if r['gap_mm'] > 5.0]}
+
+
+def rig_compare(cur, base):
+    fails = []
+    bm = {(r['actor'], r['seam'], r['side']): r for r in (base or {}).get('rows', [])}
+    for r in cur['rows']:
+        b = bm.get((r['actor'], r['seam'], r['side']))
+        if b is None:
+            continue
+        if r['gap_mm'] > b['gap_mm'] + 1.0:
+            fails.append(f"rig {r['actor']} {r['seam']} {r['side']}: see-through gap {b['gap_mm']} -> {r['gap_mm']} mm")
+        if r['outside'] > b['outside'] * 1.25 + 10:
+            fails.append(f"rig {r['actor']} {r['seam']} {r['side']}: triangles cutting through outside the overlap {b['outside']} -> {r['outside']}")
+    return fails
+
+
+def extra_checks(films, want_legs, want_timeline=False, want_rig=False):
+    out = {}
+    if want_rig:
+        out['rig'] = rig_check()
+    out['fights'] = fight_checks(want_timeline)
     rc, so, se = run(['node', 'tools/fight_reach.mjs', '--check'], T_TOOL)
     out['fight_reach'] = {'ok': rc == 0, 'detail': last_line(so + se)}
 
@@ -210,6 +287,8 @@ def main():
     ap.add_argument('--update-baseline', action='store_true')
     ap.add_argument('--film', action='append')
     ap.add_argument('--legs', action='store_true')
+    ap.add_argument('--rig', action='store_true', help='paper seam check on baked playback (Blender, ~1 min): blender/bench/seam_check.py')
+    ap.add_argument('--timeline', action='store_true', help='export timelines and run fight.mjs --verify (slower)')
     ap.add_argument('--no-extra', action='store_true', help='skip fight_reach / motion_check')
     ap.add_argument('--json', action='store_true')
     a = ap.parse_args()
@@ -224,7 +303,7 @@ def main():
         summarize(r)
         rows.append(r)
         print(f'  checked {f}', file=sys.stderr, flush=True)
-    extra = {} if a.no_extra else extra_checks(films, a.legs)
+    extra = {} if a.no_extra else extra_checks(films, a.legs, a.timeline, a.rig)
 
     base = json.load(open(BASELINE)) if os.path.exists(BASELINE) else {}
     bfilms = base.get('films', {})
@@ -240,6 +319,19 @@ def main():
     mc = extra.get('motion_check')
     if mc and mc['verdict'] != 'PASS' and (bextra.get('motion_check') or {}).get('verdict', 'PASS') == 'PASS':
         efails.append(f"motion_check walk-bench: {mc['verdict']} {mc.get('fails') or mc.get('detail')}")
+    for fn, fe in (extra.get('fights') or {}).items():
+        bf = ((bextra.get('fights') or {}).get(fn)) or {}
+        if not fe['fresh'] and bf.get('fresh', True):
+            efails.append(f"fight {fn}: generated keys are STALE (node tools/fight.mjs film/{fn}.json)")
+        if fe.get('verify') in ('FAIL', 'ERROR') and bf.get('verify', 'PASS') == 'PASS':
+            efails.append(f"fight {fn}: verify {fe['verify']}: {fe['detail']}")
+        if fe.get('phrases_bad', 0) > bf.get('phrases_bad', 0) and bf.get('verify'):
+            efails.append(f"fight {fn}: {fe['phrases_bad']} phrase(s) without the planned contact (was {bf.get('phrases_bad', 0)})")
+    rg = extra.get('rig')
+    if rg and not rg['ok']:
+        efails.append('rig: ' + rg['detail'])
+    elif rg:
+        efails += rig_compare(rg, bextra.get('rig'))
     lg = extra.get('legs_match')
     if lg and not lg['ok']:
         efails.append('legs_match: ' + lg['detail'])
@@ -253,7 +345,8 @@ def main():
                 continue
             newf[r['film']] = {k: r[k] for k in ('valid', 'hops', 'slide', 'flagged', 'walks')}
         newe = dict(bextra)
-        newe.update({k: v for k, v in extra.items() if k != 'legs_match'})
+        newe.update({k: v for k, v in extra.items() if k not in ('legs_match', 'fights') and not (k == 'rig' and not v.get('ok'))})
+        newe['fights'] = {fn: {**(bextra.get('fights', {}).get(fn, {})), **fe} for fn, fe in (extra.get('fights') or {}).items()}
         os.makedirs(os.path.dirname(BASELINE), exist_ok=True)
         with open(BASELINE, 'w') as fh:
             json.dump({'note': 'written by tools/check_all.py --update-baseline; compared by tools/check_all.py',
@@ -267,6 +360,20 @@ def main():
     else:
         print(table(rows, bfilms))
         for k, v in extra.items():
+            if k == 'rig':
+                print('\nrig seams (fight-bench baked playback, see-through gap mm / one-sided hole mm / tris cutting outside the overlap):')
+                for r in v.get('rows', []):
+                    print(f"  {r['actor']:7} {r['seam']:16} {r['side'] or '-':2} {r['gap_mm']:6.1f} {r['hole_mm']:6.1f} {r['outside']:5}" + ('   > 5 mm' if r['gap_mm'] > 5 else ''))
+                for f in v.get('absolute_fails', []):
+                    print('  SEAM FAIL (absolute, 5 mm rule):', f)
+                if not v['ok']:
+                    print('  rig check did not run:', v['detail'])
+                continue
+            if k == 'fights':
+                for fn, fe in v.items():
+                    print(f"\nfight {fn}: keys {'fresh' if fe['fresh'] else 'STALE'}"
+                          + (f", verify {fe['verify']} ({fe.get('phrases_ok', 0)} ok / {fe.get('phrases_bad', 0)} bad / {fe.get('strays', 0)} stray)" if 'verify' in fe else ' (verify: use --timeline)'))
+                continue
             print(f"\n{k}: " + (v.get('verdict') or ('ok' if v.get('ok') else 'FAIL')) + (f"  {v['detail']}" if v.get('detail') else ''))
         for r in rows:
             for n in r['notes']:

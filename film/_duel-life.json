@@ -1,0 +1,882 @@
+{
+ "title": "Anime duel: a duel built from the anime-fight research",
+ "page": "engine/motion.html",
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "format": "vertical",
+ "duration": 9.27,
+ "mode": "dawn",
+ "motion": {
+  "overlap": true,
+  "lockFeet": true
+ },
+ "stage": {
+  "mark": "MARK_center",
+  "origin": true,
+  "turn": 0
+ },
+ "cast": {
+  "hero": {
+   "character": "kojiro",
+   "face": "eyes",
+   "recipe": "kojiro-ai2"
+  },
+  "target": {
+   "character": "musashi",
+   "face": "eyes",
+   "recipe": "musashi-ai"
+  }
+ },
+ "performances": {
+  "hero": {
+   "keys": [
+    {
+     "t": 0,
+     "pose": "chudan",
+     "x": -1.6,
+     "z": 0,
+     "ry": 1.5708
+    },
+    {
+     "t": 0.4,
+     "pose": "chudan",
+     "x": -1.6,
+     "z": 0,
+     "ry": 1.571,
+     "note": "fight:duel start"
+    },
+    {
+     "t": 0.9,
+     "pose": "chudan",
+     "x": -1.483,
+     "z": 0.247,
+     "ry": 1.708,
+     "note": "fight:duel face-off 1/4"
+    },
+    {
+     "t": 1.4,
+     "pose": "chudan",
+     "x": -1.336,
+     "z": 0.462,
+     "ry": 1.846,
+     "note": "fight:duel face-off 2/4"
+    },
+    {
+     "t": 1.9,
+     "pose": "chudan",
+     "x": -1.166,
+     "z": 0.641,
+     "ry": 1.983,
+     "note": "fight:duel face-off 3/4"
+    },
+    {
+     "t": 2.4,
+     "pose": "chudan",
+     "x": -0.979,
+     "z": 0.784,
+     "ry": 2.121,
+     "note": "fight:duel face-off 4/4"
+    },
+    {
+     "t": 4.2,
+     "pose": "chudan",
+     "x": -0.979,
+     "z": 0.784,
+     "ry": 2.121,
+     "note": "fight:duel set"
+    },
+    {
+     "t": 4.973,
+     "pose": "chudan",
+     "x": -0.979,
+     "z": 0.784,
+     "ry": 2.121,
+     "note": "fight:duel set"
+    },
+    {
+     "t": 5.27,
+     "pose": "chudan",
+     "x": -0.979,
+     "z": 0.784,
+     "ry": 2.121,
+     "note": "fight:duel reads it"
+    },
+    {
+     "t": 5.28,
+     "pose": "chudan",
+     "x": -0.979,
+     "z": 0.784,
+     "ry": 2.121,
+     "note": "fight:duel parry-left"
+    },
+    {
+     "t": 5.44,
+     "pose": "uke-left",
+     "x": -0.979,
+     "z": 0.784,
+     "ry": 2.121,
+     "note": "fight:duel parry-left beat 1"
+    },
+    {
+     "t": 5.78,
+     "pose": "uke-left",
+     "x": -0.979,
+     "z": 0.784,
+     "ry": 2.121,
+     "note": "fight:duel parry-left beat 2"
+    },
+    {
+     "t": 6.13,
+     "pose": "chudan",
+     "x": -0.979,
+     "z": 0.784,
+     "ry": 2.121,
+     "note": "fight:duel set"
+    },
+    {
+     "t": 6.721,
+     "pose": "chudan",
+     "x": -0.979,
+     "z": 0.784,
+     "ry": 2.121,
+     "note": "fight:duel set kiri-oroshi"
+    },
+    {
+     "t": 6.961,
+     "pose": "chudan",
+     "x": -0.979,
+     "z": 0.784,
+     "ry": 2.121,
+     "note": "fight:duel still"
+    },
+    {
+     "t": 6.971,
+     "pose": "chudan",
+     "x": -0.979,
+     "z": 0.784,
+     "ry": 2.121,
+     "note": "fight:duel kiri-oroshi"
+    },
+    {
+     "t": 7.304,
+     "pose": "furikaburi",
+     "x": -1.021,
+     "z": 0.81,
+     "ry": 2.121,
+     "ease": "antic",
+     "note": "fight:duel kiri-oroshi beat 1"
+    },
+    {
+     "t": 7.388,
+     "pose": "furikaburi",
+     "x": -1.021,
+     "z": 0.81,
+     "ry": 2.121,
+     "cx": -0.17,
+     "crouch": 0.05,
+     "note": "fight:duel kiri-oroshi beat 2"
+    },
+    {
+     "t": 7.471,
+     "pose": "furikaburi",
+     "x": -0.655,
+     "z": 0.585,
+     "ry": 2.121,
+     "stance": 0.8,
+     "weight": 0.45,
+     "crouch": 0.15,
+     "tx": 0.06,
+     "cx": -0.2,
+     "ease": "in",
+     "note": "fight:duel kiri-oroshi beat 3"
+    },
+    {
+     "t": 7.554,
+     "pose": "kiri-oroshi-contact",
+     "x": -0.51,
+     "z": 0.497,
+     "ry": 2.121,
+     "ease": "snap",
+     "drag": 0,
+     "note": "fight:duel kiri-oroshi beat 4"
+    },
+    {
+     "t": 7.638,
+     "pose": "kiri-oroshi-finish",
+     "x": -0.467,
+     "z": 0.47,
+     "ry": 2.121,
+     "settle": 1,
+     "note": "fight:duel kiri-oroshi beat 5"
+    },
+    {
+     "t": 8.013,
+     "pose": "kiri-oroshi-finish",
+     "x": -0.467,
+     "z": 0.47,
+     "ry": 2.121,
+     "note": "fight:duel kiri-oroshi beat 6"
+    },
+    {
+     "t": 8.471,
+     "pose": "chudan",
+     "x": -0.467,
+     "z": 0.47,
+     "ry": 2.121,
+     "ease": "out",
+     "settle": 0.5,
+     "note": "fight:duel kiri-oroshi beat 7"
+    }
+   ],
+   "life": [
+    [
+     0,
+     0
+    ],
+    [
+     2.4,
+     0
+    ],
+    [
+     2.8,
+     1
+    ],
+    [
+     3.6,
+     1
+    ],
+    [
+     3.673,
+     1
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4.023,
+     0
+    ],
+    [
+     8.047,
+     0
+    ],
+    [
+     8.547,
+     1
+    ],
+    [
+     9,
+     0
+    ]
+   ],
+   "twoHand": [
+    [
+     0.4,
+     8.471
+    ]
+   ]
+  },
+  "target": {
+   "keys": [
+    {
+     "t": 0,
+     "pose": "chudan",
+     "x": 2.2,
+     "z": 0,
+     "ry": -1.5708
+    },
+    {
+     "t": 0.4,
+     "pose": "chudan",
+     "x": 2.2,
+     "z": 0,
+     "ry": -1.571,
+     "note": "fight:duel start"
+    },
+    {
+     "t": 0.9,
+     "pose": "chudan",
+     "x": 2.083,
+     "z": -0.247,
+     "ry": -1.433,
+     "note": "fight:duel face-off 1/4"
+    },
+    {
+     "t": 1.4,
+     "pose": "chudan",
+     "x": 1.936,
+     "z": -0.462,
+     "ry": -1.296,
+     "note": "fight:duel face-off 2/4"
+    },
+    {
+     "t": 1.9,
+     "pose": "chudan",
+     "x": 1.766,
+     "z": -0.641,
+     "ry": -1.158,
+     "note": "fight:duel face-off 3/4"
+    },
+    {
+     "t": 2.4,
+     "pose": "chudan",
+     "x": 1.579,
+     "z": -0.784,
+     "ry": -1.021,
+     "note": "fight:duel face-off 4/4"
+    },
+    {
+     "t": 4.2,
+     "pose": "chudan",
+     "x": 1.579,
+     "z": -0.784,
+     "ry": -1.021,
+     "note": "fight:duel set"
+    },
+    {
+     "t": 4.973,
+     "pose": "hasso",
+     "x": 1.042,
+     "z": -0.455,
+     "ry": -1.021,
+     "note": "fight:duel set kesa-giri"
+    },
+    {
+     "t": 5.213,
+     "pose": "hasso",
+     "x": 1.042,
+     "z": -0.455,
+     "ry": -1.021,
+     "note": "fight:duel still"
+    },
+    {
+     "t": 5.223,
+     "pose": "hasso",
+     "x": 1.042,
+     "z": -0.455,
+     "ry": -1.021,
+     "note": "fight:duel kesa-giri"
+    },
+    {
+     "t": 5.39,
+     "pose": "kesa-windup",
+     "x": 1.067,
+     "z": -0.47,
+     "ry": -1.021,
+     "ease": "antic",
+     "note": "fight:duel kesa-giri beat 1"
+    },
+    {
+     "t": 5.458,
+     "pose": "kesa-windup",
+     "x": 0.786,
+     "z": -0.298,
+     "ry": -1.021,
+     "stance": 0.78,
+     "weight": 0.45,
+     "crouch": 0.15,
+     "ty": -0.2,
+     "ease": "in",
+     "note": "fight:duel kesa-giri beat 2"
+    },
+    {
+     "t": 5.523,
+     "pose": "kesa-contact",
+     "x": 0.65,
+     "z": -0.214,
+     "ry": -1.021,
+     "ease": "snap",
+     "drag": 0,
+     "note": "fight:duel kesa-giri beat 3"
+    },
+    {
+     "t": 5.598,
+     "pose": "kesa-finish",
+     "x": 0.615,
+     "z": -0.193,
+     "ry": -1.021,
+     "settle": 1,
+     "note": "fight:duel kesa-giri beat 4"
+    },
+    {
+     "t": 5.806,
+     "pose": "kesa-finish",
+     "x": 0.615,
+     "z": -0.193,
+     "ry": -1.021,
+     "note": "fight:duel kesa-giri beat 5"
+    },
+    {
+     "t": 6.123,
+     "pose": "chudan",
+     "x": 0.615,
+     "z": -0.193,
+     "ry": -1.021,
+     "ease": "out",
+     "settle": 0.5,
+     "note": "fight:duel kesa-giri beat 6"
+    },
+    {
+     "t": 6.13,
+     "pose": "chudan",
+     "x": 0.615,
+     "z": -0.193,
+     "ry": -1.021,
+     "note": "fight:duel set"
+    },
+    {
+     "t": 6.721,
+     "pose": "chudan",
+     "x": 0.982,
+     "z": -0.418,
+     "ry": -1.021,
+     "note": "fight:duel set"
+    },
+    {
+     "t": 7.294,
+     "pose": "chudan",
+     "x": 0.982,
+     "z": -0.418,
+     "ry": -1.021,
+     "note": "fight:duel reads it"
+    },
+    {
+     "t": 7.304,
+     "pose": "chudan",
+     "x": 0.982,
+     "z": -0.418,
+     "ry": -1.021,
+     "note": "fight:duel parry-high"
+    },
+    {
+     "t": 7.464,
+     "pose": "uke-high",
+     "x": 0.982,
+     "z": -0.418,
+     "ry": -1.021,
+     "note": "fight:duel parry-high beat 1"
+    },
+    {
+     "t": 7.804,
+     "pose": "uke-high",
+     "x": 0.982,
+     "z": -0.418,
+     "ry": -1.021,
+     "note": "fight:duel parry-high beat 2"
+    },
+    {
+     "t": 8.154,
+     "pose": "chudan",
+     "x": 0.982,
+     "z": -0.418,
+     "ry": -1.021,
+     "note": "fight:duel parry-high beat 3"
+    }
+   ],
+   "life": [
+    [
+     0,
+     0
+    ],
+    [
+     2.4,
+     0
+    ],
+    [
+     2.8,
+     1
+    ],
+    [
+     3.6,
+     1
+    ],
+    [
+     3.673,
+     1
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4.023,
+     0
+    ],
+    [
+     8.047,
+     0
+    ],
+    [
+     8.547,
+     1
+    ],
+    [
+     9,
+     0
+    ]
+   ],
+   "twoHand": [
+    [
+     0.4,
+     8.471
+    ]
+   ]
+  }
+ },
+ "fights": [
+  {
+   "id": "duel",
+   "a": "hero",
+   "b": "target",
+   "t": 0.4,
+   "camera": "auto",
+   "phrases": [
+    {
+     "do": "face-off",
+     "dur": 2,
+     "gap": 3,
+     "circle": 0.55,
+     "note": "they circle, measuring the distance"
+    },
+    {
+     "do": "pause",
+     "dur": 1.8,
+     "note": "stillness: only the wind moves (the held beat before the burst)"
+    },
+    {
+     "do": "exchange",
+     "by": "b",
+     "attack": "kesa-giri",
+     "result": "clash",
+     "note": "Musashi tests him"
+    },
+    {
+     "do": "exchange",
+     "by": "a",
+     "attack": "kiri-oroshi",
+     "result": "clash",
+     "retreat": true,
+     "note": "Kojiro answers from above"
+    }
+   ],
+   "_life": {
+    "hero": [
+     "3.673,1",
+     "4.023,0",
+     "8.047,0",
+     "8.547,1"
+    ],
+    "target": [
+     "3.673,1",
+     "4.023,0",
+     "8.047,0",
+     "8.547,1"
+    ]
+   },
+   "_twoHand": {
+    "hero": [
+     [
+      0.4,
+      8.471
+     ]
+    ],
+    "target": [
+     [
+      0.4,
+      8.471
+     ]
+    ]
+   },
+   "_plan": [
+    {
+     "i": 0,
+     "do": "face-off",
+     "t": 0.4,
+     "at": {
+      "a": [
+       -1.6,
+       0
+      ],
+      "b": [
+       2.2,
+       0
+      ]
+     },
+     "gap": 3,
+     "end": 2.4
+    },
+    {
+     "i": 1,
+     "do": "pause",
+     "t": 2.4,
+     "at": {
+      "a": [
+       -0.979,
+       0.784
+      ],
+      "b": [
+       1.579,
+       -0.784
+      ]
+     },
+     "end": 4.2
+    },
+    {
+     "i": 2,
+     "do": "exchange",
+     "t": 4.2,
+     "at": {
+      "a": [
+       -0.979,
+       0.784
+      ],
+      "b": [
+       1.579,
+       -0.784
+      ]
+     },
+     "by": "target",
+     "attack": "kesa-giri",
+     "answer": "parry-left",
+     "result": "clash",
+     "gap": 2.37,
+     "s": 0.777,
+     "contact": 5.523,
+     "bladeGap": 0,
+     "apart": 1.91,
+     "end": 6.13
+    },
+    {
+     "i": 3,
+     "do": "exchange",
+     "t": 6.13,
+     "at": {
+      "a": [
+       -0.979,
+       0.784
+      ],
+      "b": [
+       0.615,
+       -0.193
+      ]
+     },
+     "by": "hero",
+     "attack": "kiri-oroshi",
+     "answer": "parry-high",
+     "result": "clash",
+     "gap": 2.3,
+     "s": 0.799,
+     "contact": 7.547,
+     "bladeGap": 0.084,
+     "apart": 1.75,
+     "end": 8.471
+    }
+   ],
+   "_end": 8.471
+  }
+ ],
+ "paperSurface": {
+  "angle": 36,
+  "ink": 0.85,
+  "width": 0.003,
+  "light": 0.55,
+  "mottle": 0.12,
+  "mottle_scale": 7,
+  "ao": 0.35
+ },
+ "wind": {
+  "to": [
+   0.15,
+   -1
+  ],
+  "strength": 3.2,
+  "gust": 0.6,
+  "seed": 2
+ },
+ "cameraOpts": {
+  "solver": 2,
+  "aperture": 4
+ },
+ "effects": {
+  "dof": 4,
+  "motionBlur": 0.5,
+  "vignette": 0.3,
+  "postFx": true,
+  "hitStop": {
+   "min": 2,
+   "max": 3
+  },
+  "contactMinSpeed": 2
+ },
+ "fade": {
+  "in": 0,
+  "out": 0
+ },
+ "sounds": [],
+ "titles": [],
+ "camera": [
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 0,
+   "cut": false,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": 222.742,
+   "az1": 238.742,
+   "elev": 5,
+   "size": 0.4,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: wide face-off, side-on"
+  },
+  {
+   "rig": "compose",
+   "fov": 30,
+   "feel": "locked",
+   "guard": false,
+   "pair": true,
+   "tb": 2.45,
+   "cut": true,
+   "subjects": [
+    "target"
+   ],
+   "basis": "target",
+   "target": "hero",
+   "az": -16,
+   "elev": 1,
+   "aim": "head",
+   "size": 2,
+   "screen": [
+    0.5,
+    0.5
+   ],
+   "note": "fight:duel camera: target's eyes"
+  },
+  {
+   "rig": "compose",
+   "fov": 32,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 4.3,
+   "cut": true,
+   "subjects": [
+    "target"
+   ],
+   "basis": "target",
+   "target": "hero",
+   "az": -24,
+   "elev": 3,
+   "size": 1,
+   "screen": [
+    0.5,
+    0.55
+   ],
+   "note": "fight:duel camera: target winds up (kesa-giri) over hero's shoulder"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "handheld",
+   "guard": false,
+   "pair": true,
+   "tb": 5.303,
+   "cut": true,
+   "subjects": [
+    "target",
+    "hero"
+   ],
+   "az0": -103.416,
+   "az1": -93.416,
+   "elev": 2,
+   "size": 0.56,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: the clash, side-on"
+  },
+  {
+   "rig": "compose",
+   "fov": 32,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 6.23,
+   "cut": true,
+   "subjects": [
+    "hero"
+   ],
+   "basis": "target",
+   "target": "target",
+   "az": 24,
+   "elev": 3,
+   "size": 1,
+   "screen": [
+    0.5,
+    0.55
+   ],
+   "note": "fight:duel camera: hero winds up (kiri-oroshi) over target's shoulder"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "handheld",
+   "guard": false,
+   "pair": true,
+   "tb": 7.327,
+   "cut": true,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": -96.809,
+   "az1": -106.809,
+   "elev": 2,
+   "size": 0.56,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:duel camera: the clash, side-on"
+  }
+ ],
+ "clashes": [
+  {
+   "t": 5.523,
+   "until": 5.643,
+   "attacker": "target",
+   "defender": "hero",
+   "s": 0.777,
+   "note": "fight:duel clash kesa-giri / parry-left"
+  },
+  {
+   "t": 7.547,
+   "until": 7.667,
+   "attacker": "hero",
+   "defender": "target",
+   "s": 0.799,
+   "maxDeg": 60,
+   "note": "fight:duel clash kiri-oroshi / parry-high"
+  }
+ ],
+ "duels": [
+  {
+   "a": "hero",
+   "b": "target",
+   "from": 0.4,
+   "to": 8.471,
+   "note": "fight:duel duel"
+  }
+ ]
+}
