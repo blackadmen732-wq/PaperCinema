@@ -15,4 +15,4 @@ for a in sorted({s['actor'] for s in d}):
             print('%-7s %-9s ' % (a, p) + ' '.join('%8s' % (('%.1f' % (100 * max(r[k] for r in rows))) if k in rows[0] and max(r[k] for r in rows) > 0 else '-') for k in P))
     f = [s['face'] for s in rows_all]
     if f:
-        print('%-7s face hidden: R max %.0f%%, L max %.0f%%' % (a, 100 * max(x['sleeve.R'] for x in f), 100 * max(x['sleeve.L'] for x in f)))
+        print('%-7s face hidden: any max %.0f%%, sleeve adds (excess) max %.0f%%, frames excess>10%%: %d' % (a, 100 * max(x['any'] for x in f), 100 * max(x.get('excess', 0) for x in f), len([s for s in rows_all if s['face'].get('excess', 0) > 0.1])))

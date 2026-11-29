@@ -99,6 +99,7 @@ class Measure:
                      for a, c in chars.items()}
         self.face = {a: self._face_tris(self.head[a]) for a in chars if self.head[a] is not None}
         self.rest = {}
+        self.dbg_hits = {}
         self._rest_baseline()
 
     def _segs(self, aid):
@@ -250,10 +251,18 @@ class Measure:
                         pl += [tuple(off + k for k in t) for t in tris]
                         off += len(w)
                     sleeve_bvh[pn] = BVHTree.FromPolygons(vs, pl)
-            face = {'sleeve.R': 0.0, 'sleeve.L': 0.0, 'any': 0.0}
+                    if os.environ.get('CM_FACEDBG'):
+                        self.named = getattr(self, 'named', {})
+                        off = 0
+                        for ob_, (w_, t_) in zip(self.gar[aid][pn], parts):
+                            self.named[(aid, ob_.name)] = BVHTree.FromPolygons([Vector(x) for x in w_], t_)
+            face = {'sleeve.R': 0.0, 'sleeve.L': 0.0, 'any': 0.0, 'excess': 0.0}
             if cam is not None and aid in self.face and self.face[aid]:
                 face = self._face_cover(aid, dg, cam, sleeve_bvh)
             out['face'] = face
+            if os.environ.get('CM_FACEDBG') and face['any'] > 0.3:
+                print('[facedbg] f%d %s any %.2f hits %s' % (i + 1, aid, face['any'], {k: round(v, 5) for k, v in self.dbg_hits.items()}))
+            self.dbg_hits = {}
             res[aid] = out
         return res
 
@@ -264,7 +273,12 @@ class Measure:
         mw = ev.matrix_world
         eye = cam[0]
         tot = 0.0
-        hid = {'sleeve.R': 0.0, 'sleeve.L': 0.0, 'any': 0.0}
+        hid = {'sleeve.R': 0.0, 'sleeve.L': 0.0, 'any': 0.0, 'excess': 0.0}
+        J_ = self.rigs[aid].J
+        arm_caps = []
+        for sd_ in ('r', 'l'):
+            S_, E_, H_ = (J_[sd_ + k].matrix_world.translation.copy() for k in ('S', 'E', 'H'))
+            arm_caps += [(S_, E_, 0.036), (E_, H_, 0.026)]
         for k, (vi, area) in enumerate(self.face[aid]):
             if k % 2:                                  # every other triangle: the share, not the count, is the answer
                 continue
@@ -285,6 +299,10 @@ class Measure:
             tot += w
             o = eye
             any_hit = False
+            if os.environ.get('CM_FACEDBG'):
+                for (a_, on_), bv_ in getattr(self, 'named', {}).items():
+                    if a_ == aid and bv_.ray_cast(o, d, max(dist - 0.004, 0.0))[0] is not None:
+                        self.dbg_hits[on_] = self.dbg_hits.get(on_, 0) + w
             for pn, bv in bvhs.items():
                 hit = bv.ray_cast(o, d, max(dist - 0.004, 0.0))
                 if hit[0] is not None:
@@ -292,8 +310,24 @@ class Measure:
                     any_hit = True
             if any_hit:
                 hid['any'] += w
+                if not any(seg_dist(o, d, max(dist - 0.004, 0.0), a_, b_) < r_ for a_, b_, r_ in arm_caps):
+                    hid['excess'] += w            # hidden by the sleeve and NOT by the bare arm behind it
         ev.to_mesh_clear()
         return {k: (round(v / tot, 4) if tot > 1e-9 else 0.0) for k, v in hid.items()} | {'visible_area_m2': round(tot, 6)}
+
+
+def seg_dist(p0, d, L, a, b):
+    """Smallest distance between the segment p0 + t d (t in [0, L], d unit) and the segment a-b."""
+    u, v, w = d * L, b - a, p0 - a
+    A, B, C, D, E = u.dot(u), u.dot(v), v.dot(v), u.dot(w), v.dot(w)
+    den = A * C - B * B
+    s_ = min(1.0, max(0.0, (B * E - C * D) / den)) if den > 1e-12 else 0.0
+    t_ = (B * s_ + E) / C if C > 1e-12 else 0.0
+    if t_ < 0.0:
+        t_, s_ = 0.0, min(1.0, max(0.0, -D / A)) if A > 1e-12 else 0.0
+    elif t_ > 1.0:
+        t_, s_ = 1.0, min(1.0, max(0.0, (B - D) / A)) if A > 1e-12 else 0.0
+    return (w + u * s_ - v * t_).length
 
 
 def hand_speed(bake, aid):
@@ -352,7 +386,7 @@ def badness(o, pen_tol=0.01, face_tol=0.15):
     for p, v in o.items():
         if p.startswith(('sleeve', 'hakama')):
             pen = max(pen, max(v.values()))
-    f = o['face']['any'] if 'face' in o else 0.0
+    f = o['face']['excess'] if 'face' in o else 0.0
     return max(pen / pen_tol, f / face_tol), pen, f
 
 
@@ -371,7 +405,7 @@ def pick_worst(samples, k, gap=8):
         return badness(o)[1]
 
     def face(o):
-        return o['face']['any']
+        return o['face']['excess']
     take(face, 3)
     take(depth, k - 3)
     return sorted(pick, key=lambda o: -badness(o)[0])
@@ -391,10 +425,12 @@ def table(samples):
                      + '  %7.1f   %d' % (max(w['own-arm'], 0) * 100, bad))
         fr = [s['face'] for s in samples if s['actor'] == aid and 'face' in s]
         if fr:
-            L.append('%-8s face hidden by: R max %.0f%% (%d frames >15%%), L max %.0f%% (%d frames >15%%), any max %.0f%%' % (
+            L.append('%-8s face hidden by: R max %.0f%% (%d frames >15%%), L max %.0f%% (%d frames >15%%), any max %.0f%%, excess max %.0f%% (%d frames >10%%)' % (
                 aid, 100 * max(f['sleeve.R'] for f in fr), len({s['frame'] for s in samples if s['actor'] == aid and s['face']['sleeve.R'] > 0.15}),
                 100 * max(f['sleeve.L'] for f in fr), len({s['frame'] for s in samples if s['actor'] == aid and s['face']['sleeve.L'] > 0.15}),
-                100 * max(f['any'] for f in fr)))
+                100 * max(f['any'] for f in fr), 100 * max(f['excess'] for f in fr),
+                len({s['frame'] for s in samples if s['actor'] == aid and s['face']['excess'] > 0.10})))
+    L.append('face hidden = share of the face\'s visible area (film camera); excess = hidden by the sleeve and not by the bare arm')
     L.append('(cm into the person: capsules of the body under the clothes; frames>1cm counts distinct frames)')
     return L
 
