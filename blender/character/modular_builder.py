@@ -661,6 +661,10 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
         covered = any(reg.PARTS[e['part']]['slot'] in ('hair', 'hat') for e in recipe['parts'])
         for ex in (recipe.get('expressions') or [None]):
             parts_.append({'part': 'faceplate', 'params': {'face': recipe['face'], 'fit': recipe.get('face_fit'), 'covered': covered, 'expr': ex}})
+    _cov = any(reg.PARTS[e['part']]['slot'] in ('hair', 'hat') for e in parts_)
+    for e in parts_:
+        if e['part'] == 'doll_head':
+            e['params'] = dict(e.get('params') or {}, covered=_cov)          # bare shells show their ears; headwear hides them
     entries = sorted(parts_, key=lambda e: reg.PARTS[e['part']]['layer'])
     for entry in entries:
         key = entry['part']

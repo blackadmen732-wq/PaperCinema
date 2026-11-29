@@ -16,6 +16,12 @@
    "character": "kojiro",
    "face": "eyes",
    "recipe": "ronin-doll-expr"
+  },
+  "target": {
+   "character": "musashi",
+   "face": "eyes",
+   "hidden": true,
+   "recipe": "musashi-ai"
   }
  },
  "performances": {
@@ -53,6 +59,21 @@
     {
      "t": 2.1,
      "pose": "neutral"
+    },
+    {
+     "t": 3.0,
+     "pose": "neutral"
+    }
+   ]
+  },
+  "target": {
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": "neutral",
+     "x": 0.6,
+     "z": -2.0,
+     "ry": 3.14159
     },
     {
      "t": 3.0,

@@ -86,6 +86,18 @@ def build_part(ctx, P, rnd):
                                   'temple_span': round(0.135 * size, 4), 'eye_z': 1.61, 'skin_width': round(0.164 * size, 4),
                                   'top': APEX[2], 'apex': list(apex_co), 'rings': [[round(z, 4), round(rx, 4), round(ry, 4), round(cy, 4), nm] for z, rx, ry, cy, nm in rings]})
     ob['pc_doll'] = P.get('variant', 'standard')
+    if v.get('ears', True) and not P.get('covered'):
+        # a small folded tab each side at the ear line (hidden: omitted when hair or a hood covers the head, so no tab ever
+        # pokes through headwear; a bare shell (the monk) shows them)
+        import doll_wear as DW
+        from mathutils import Vector
+        sk = json.loads(ob['pc_head_socket'])
+        for side in (-1, 1):
+            eb = bmesh.new()
+            p0, nrm = DW.surf(sk, 90.0 * side, 1.600, -0.002)
+            DW.blade(eb, p0, Vector((side * 0.9, 0.55, 0.0)), Vector((0, 0, 1)), float(v.get('ear_len', 0.03)), float(v.get('ear_h', 0.036)), curl=0.006, belly=0.85)
+            eo = ctx.add('doll_ear', eb, [ctx.mat(v.get('sheet', 'washi_natural'))], thickness=0.0, rim_mat=False)
+            eo['pc_open'] = 1
     ob['pc_open'] = 1
     return ob
 
