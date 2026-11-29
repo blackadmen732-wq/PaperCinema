@@ -1,0 +1,398 @@
+{
+ "extra": {
+  "fight_reach": {
+   "detail": "[fight_reach] library/fight-reach.json is fresh (bd55ca35308d67a9)",
+   "ok": true
+  },
+  "motion_check": {
+   "detail": "",
+   "fails": [],
+   "verdict": "PASS"
+  }
+ },
+ "films": {
+  "_legs-lock": {
+   "flagged": 0,
+   "hops": 1,
+   "slide": 0,
+   "valid": true,
+   "walks": []
+  },
+  "dash-test": {
+   "flagged": 0,
+   "hops": 1,
+   "slide": 0,
+   "valid": false,
+   "walks": []
+  },
+  "fx-demo": {
+   "flagged": null,
+   "hops": null,
+   "slide": null,
+   "valid": true,
+   "walks": null
+  },
+  "ganryujima": {
+   "flagged": null,
+   "hops": null,
+   "slide": null,
+   "valid": true,
+   "walks": null
+  },
+  "ganryujima-ep1": {
+   "flagged": 0,
+   "hops": 0,
+   "slide": 0,
+   "valid": true,
+   "walks": [
+    {
+     "from": 19.15,
+     "id": "target",
+     "status": {
+      "cadence": "ok",
+      "clearance": "ok",
+      "doubleSupport": "ok",
+      "kneeLoad": "ok",
+      "kneeSwing": "ok",
+      "legStretch": "ok",
+      "pelvisBob": "out",
+      "pelvisSway": "ok",
+      "pitchStrike": "ok",
+      "pitchToeOff": "ok",
+      "stance": "ok",
+      "stepLength": "ok",
+      "swingTime": "ok"
+     },
+     "to": 22.7,
+     "values": {
+      "cadence": 123,
+      "clearance": 0.036,
+      "doubleSupport": 0.17,
+      "kneeLoad": 18,
+      "kneeSwing": 59,
+      "legStretch": 1.012,
+      "pelvisBob": 0.064,
+      "pelvisSway": 0.044,
+      "pitchStrike": 14,
+      "pitchToeOff": -35,
+      "stance": 0.58,
+      "stepLength": 0.7,
+      "swingTime": 0.41
+     }
+    },
+    {
+     "from": 48.13,
+     "id": "target",
+     "status": {
+      "cadence": "out",
+      "clearance": "ok",
+      "doubleSupport": "ok",
+      "kneeLoad": "ok",
+      "kneeSwing": "ok",
+      "legStretch": "ok",
+      "pelvisBob": "ok",
+      "pelvisSway": "ok",
+      "pitchStrike": "ok",
+      "pitchToeOff": "ok",
+      "stance": "ok",
+      "stepLength": "out",
+      "swingTime": "ok"
+     },
+     "to": 54.63,
+     "values": {
+      "cadence": 97,
+      "clearance": 0.036,
+      "doubleSupport": 0.27,
+      "kneeLoad": 18,
+      "kneeSwing": 59,
+      "legStretch": 1.014,
+      "pelvisBob": 0.051,
+      "pelvisSway": 0.044,
+      "pitchStrike": 15,
+      "pitchToeOff": -35,
+      "stance": 0.62,
+      "stepLength": 0.54,
+      "swingTime": 0.47
+     }
+    }
+   ]
+  },
+  "kojiro-draw": {
+   "flagged": 0,
+   "hops": 0,
+   "slide": 0,
+   "valid": true,
+   "walks": []
+  },
+  "kojiro-draw-shiokaze": {
+   "flagged": 0,
+   "hops": 0,
+   "slide": 0,
+   "valid": true,
+   "walks": []
+  },
+  "kojiro-exchange": {
+   "flagged": 0,
+   "hops": 0,
+   "slide": 0,
+   "valid": true,
+   "walks": []
+  },
+  "kojiro-exchange-ai": {
+   "flagged": 0,
+   "hops": 0,
+   "slide": 0,
+   "valid": true,
+   "walks": []
+  },
+  "kojiro-exchange-ai2": {
+   "flagged": 0,
+   "hops": 0,
+   "slide": 0,
+   "valid": true,
+   "walks": []
+  },
+  "kojiro-exchange-cams": {
+   "flagged": 0,
+   "hops": 0,
+   "slide": 0,
+   "valid": true,
+   "walks": []
+  },
+  "kuroko-duel": {
+   "flagged": 0,
+   "hops": 0,
+   "slide": 0,
+   "valid": true,
+   "walks": []
+  },
+  "lineup": {
+   "flagged": null,
+   "hops": null,
+   "slide": null,
+   "valid": true,
+   "walks": null
+  },
+  "mocap-synth": {
+   "flagged": 0,
+   "hops": 0,
+   "slide": 0,
+   "valid": true,
+   "walks": []
+  },
+  "mocap-test": {
+   "flagged": 0,
+   "hops": 0,
+   "slide": 0,
+   "valid": true,
+   "walks": [
+    {
+     "from": 2.37,
+     "id": "hero",
+     "status": {
+      "cadence": "out",
+      "clearance": "null",
+      "doubleSupport": "ok",
+      "kneeLoad": "null",
+      "kneeSwing": "null",
+      "legStretch": "ok",
+      "pelvisBob": "null",
+      "pelvisSway": "null",
+      "pitchStrike": "null",
+      "pitchToeOff": "null",
+      "stance": "null",
+      "stepLength": "ok",
+      "swingTime": "null"
+     },
+     "to": 3.12,
+     "values": {
+      "cadence": 157,
+      "clearance": null,
+      "doubleSupport": 0.24,
+      "kneeLoad": null,
+      "kneeSwing": null,
+      "legStretch": 1,
+      "pelvisBob": null,
+      "pelvisSway": null,
+      "pitchStrike": null,
+      "pitchToeOff": null,
+      "stance": null,
+      "stepLength": 0.71,
+      "swingTime": null
+     }
+    }
+   ]
+  },
+  "motion-test": {
+   "flagged": 0,
+   "hops": 0,
+   "slide": 0,
+   "valid": true,
+   "walks": []
+  },
+  "moves-gallery": {
+   "flagged": 0,
+   "hops": 2,
+   "slide": 0,
+   "valid": true,
+   "walks": []
+  },
+  "moves-gallery-2": {
+   "flagged": 0,
+   "hops": 0,
+   "slide": 0,
+   "valid": true,
+   "walks": [
+    {
+     "from": 39.78,
+     "id": "hero",
+     "status": {
+      "cadence": "out",
+      "clearance": "out",
+      "doubleSupport": "out",
+      "kneeLoad": "out",
+      "kneeSwing": "out",
+      "legStretch": "ok",
+      "pelvisBob": "ok",
+      "pelvisSway": "out",
+      "pitchStrike": "out",
+      "pitchToeOff": "ok",
+      "stance": "out",
+      "stepLength": "out",
+      "swingTime": "ok"
+     },
+     "to": 42.22,
+     "values": {
+      "cadence": 171,
+      "clearance": 0.214,
+      "doubleSupport": 0,
+      "kneeLoad": 38,
+      "kneeSwing": 103,
+      "legStretch": 1.011,
+      "pelvisBob": 0.03,
+      "pelvisSway": 0.016,
+      "pitchStrike": 4,
+      "pitchToeOff": -43,
+      "stance": 0.33,
+      "stepLength": 1.28,
+      "swingTime": 0.47
+     }
+    }
+   ]
+  },
+  "shore-exchange": {
+   "flagged": 0,
+   "hops": 0,
+   "slide": 0,
+   "valid": true,
+   "walks": []
+  },
+  "sword-mocap": {
+   "flagged": 0,
+   "hops": 0,
+   "slide": 0,
+   "valid": true,
+   "walks": []
+  },
+  "village-exchange": {
+   "flagged": 0,
+   "hops": 0,
+   "slide": 0,
+   "valid": true,
+   "walks": []
+  },
+  "village-exchange-oar": {
+   "flagged": 0,
+   "hops": 0,
+   "slide": 0,
+   "valid": true,
+   "walks": []
+  },
+  "voice-test": {
+   "flagged": 0,
+   "hops": 0,
+   "slide": 0,
+   "valid": true,
+   "walks": []
+  },
+  "walk-bench": {
+   "flagged": 0,
+   "hops": 0,
+   "slide": 0,
+   "valid": true,
+   "walks": [
+    {
+     "from": 1.3,
+     "id": "hero",
+     "status": {
+      "cadence": "ok",
+      "clearance": "ok",
+      "doubleSupport": "ok",
+      "kneeLoad": "ok",
+      "kneeSwing": "ok",
+      "legStretch": "ok",
+      "pelvisBob": "out",
+      "pelvisSway": "ok",
+      "pitchStrike": "ok",
+      "pitchToeOff": "ok",
+      "stance": "ok",
+      "stepLength": "ok",
+      "swingTime": "ok"
+     },
+     "to": 5.47,
+     "values": {
+      "cadence": 125,
+      "clearance": 0.036,
+      "doubleSupport": 0.18,
+      "kneeLoad": 18,
+      "kneeSwing": 58,
+      "legStretch": 1.014,
+      "pelvisBob": 0.063,
+      "pelvisSway": 0.044,
+      "pitchStrike": 14,
+      "pitchToeOff": -36,
+      "stance": 0.58,
+      "stepLength": 0.68,
+      "swingTime": 0.41
+     }
+    },
+    {
+     "from": 8.25,
+     "id": "hero",
+     "status": {
+      "cadence": "ok",
+      "clearance": "ok",
+      "doubleSupport": "ok",
+      "kneeLoad": "ok",
+      "kneeSwing": "ok",
+      "legStretch": "ok",
+      "pelvisBob": "null",
+      "pelvisSway": "null",
+      "pitchStrike": "ok",
+      "pitchToeOff": "ok",
+      "stance": "ok",
+      "stepLength": "out",
+      "swingTime": "ok"
+     },
+     "to": 10.2,
+     "values": {
+      "cadence": 104,
+      "clearance": 0.036,
+      "doubleSupport": 0.18,
+      "kneeLoad": 13,
+      "kneeSwing": 61,
+      "legStretch": 1.015,
+      "pelvisBob": null,
+      "pelvisSway": null,
+      "pitchStrike": 15,
+      "pitchToeOff": -35,
+      "stance": 0.59,
+      "stepLength": 0.52,
+      "swingTime": 0.47
+     }
+    }
+   ]
+  }
+ },
+ "note": "written by tools/check_all.py --update-baseline; compared by tools/check_all.py"
+}
