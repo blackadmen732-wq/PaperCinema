@@ -660,7 +660,10 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
                     ob.data.transform(Matrix.Translation(ctx.socket) @ Matrix.Scale(scale, 4)
                                       @ Matrix.Translation(-ctx.socket))
                 kind = 'rigid' if spec['rigid'] else (spec.get('skin') or 'skin')
-                bind[ob.name] = (kind, bone, bones)
+                if ob.get('pc_bone'):                  # one object of a part riding another bone (a boot shaft on the shin)
+                    bind[ob.name] = ('rigid', ob['pc_bone'], [ob['pc_bone']])
+                else:
+                    bind[ob.name] = (kind, bone, bones)
                 built.append(ob)
             report.append(f'{key:<22}{sock:<14}{len(made)} objects  scale {scale:.2f}')
     bpy.context.view_layer.update()

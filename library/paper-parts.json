@@ -1,0 +1,316 @@
+{
+  "_doc": "Folded-paper board parts: each entry = a BASE (blender/character/paper_parts.py) + its parameters + a palette of paper sheets + where it sits on the body (slot, sockets). Vary by data, never by code.",
+  "sandal_tabi_zori": {
+    "base": "sandal",
+    "label": "Tabi-zori: split-toe sock, layered sole, rope thong (board single-a)",
+    "slot": "foot",
+    "sockets": [
+      "ankle.L",
+      "ankle.R"
+    ],
+    "params": {
+      "sole": "flat",
+      "layers": 3,
+      "thick": 0.022,
+      "sock": true,
+      "thong": "rope",
+      "thong_r": 0.0105,
+      "sock_collar": 0.07,
+      "length": 0.3,
+      "width": 0.12,
+      "sock_size": 1.18
+    },
+    "palette": {
+      "sole": [
+        "washi_natural",
+        [
+          0.57,
+          0.446,
+          0.294
+        ]
+      ],
+      "sock": [
+        "washi_natural",
+        [
+          0.66,
+          0.517,
+          0.341
+        ]
+      ],
+      "strap": [
+        "washi_natural",
+        [
+          0.51,
+          0.399,
+          0.264
+        ]
+      ]
+    }
+  },
+  "sandal_waraji": {
+    "base": "sandal",
+    "label": "Waraji: braided straw sole, rope thong and ankle laces (board single-c)",
+    "slot": "foot",
+    "sockets": [
+      "ankle.L",
+      "ankle.R"
+    ],
+    "params": {
+      "sole": "straw",
+      "thick": 0.014,
+      "ridges": 9,
+      "sock": true,
+      "thong": "rope",
+      "braid": 0.3,
+      "thong_r": 0.0085,
+      "laces": {
+        "ring": 0.105,
+        "loops": 2,
+        "r": 0.0068,
+        "braid": 0.35,
+        "cuff": true
+      },
+      "length": 0.3,
+      "width": 0.12,
+      "sock_size": 1.12,
+      "sock_collar": 0.02,
+      "rim": 0.0075
+    },
+    "palette": {
+      "sole": [
+        "washi_natural",
+        [
+          0.55,
+          0.42,
+          0.24
+        ]
+      ],
+      "strap": [
+        "washi_natural",
+        [
+          0.6,
+          0.47,
+          0.27
+        ]
+      ],
+      "laces": [
+        "washi_natural",
+        [
+          0.62,
+          0.49,
+          0.28
+        ]
+      ],
+      "cuff": [
+        "washi_natural",
+        [
+          0.51,
+          0.399,
+          0.264
+        ]
+      ],
+      "sock": [
+        "washi_natural",
+        [
+          0.66,
+          0.5,
+          0.38
+        ]
+      ]
+    }
+  },
+  "sandal_geta": {
+    "base": "sandal",
+    "label": "Geta: board on two teeth, arched thong, tabi sock (board single-b)",
+    "slot": "foot",
+    "sockets": [
+      "ankle.L",
+      "ankle.R"
+    ],
+    "params": {
+      "sole": "teeth",
+      "tooth_h": 0.045,
+      "thick": 0.016,
+      "sock": true,
+      "thong": "arch",
+      "length": 0.3,
+      "width": 0.12,
+      "sock_size": 1.12,
+      "thong_w": 0.024
+    },
+    "palette": {
+      "sole": [
+        "washi_natural",
+        [
+          0.6,
+          0.47,
+          0.31
+        ]
+      ],
+      "teeth": [
+        "washi_natural",
+        [
+          0.54,
+          0.423,
+          0.279
+        ]
+      ],
+      "sock": [
+        "washi_natural",
+        [
+          0.66,
+          0.517,
+          0.341
+        ]
+      ],
+      "strap": [
+        "washi_natural",
+        [
+          0.54,
+          0.423,
+          0.279
+        ]
+      ]
+    }
+  },
+  "boot_tabi": {
+    "base": "boot",
+    "label": "Tabi boot: split toe, tall shaft, crossing straps with bows (board single-d)",
+    "slot": "foot",
+    "sockets": [
+      "ankle.L",
+      "ankle.R"
+    ],
+    "params": {
+      "shaft": 0.3,
+      "straps": 3,
+      "length": 0.3,
+      "foot_size": 1.15,
+      "strap_w": 0.026
+    },
+    "palette": {
+      "sole": [
+        "washi_natural",
+        [
+          0.48,
+          0.376,
+          0.248
+        ]
+      ],
+      "upper": [
+        "washi_natural",
+        [
+          0.6,
+          0.47,
+          0.31
+        ]
+      ],
+      "trim": [
+        "washi_natural",
+        [
+          0.66,
+          0.517,
+          0.341
+        ]
+      ],
+      "strap": [
+        "washi_natural",
+        [
+          0.54,
+          0.423,
+          0.279
+        ]
+      ]
+    }
+  },
+  "wrap_shin_laced": {
+    "base": "wrap",
+    "label": "Laced shin guard: plated tube with front lacing (board single-a)",
+    "slot": "armor",
+    "sockets": [
+      "knee.L",
+      "knee.R"
+    ],
+    "params": {
+      "length": 0.32,
+      "top": -0.03,
+      "r_top": 0.085,
+      "r_bot": 0.068,
+      "sides": 6,
+      "rings": 4,
+      "lacing": {
+        "eyelets": 6,
+        "gap": 0.022,
+        "t0": 0.08,
+        "t1": 0.92
+      }
+    },
+    "palette": {
+      "body": "card_charcoal",
+      "lacing": "washi_crimson"
+    }
+  },
+  "wrap_leg_ragged": {
+    "base": "wrap",
+    "label": "Ragged wrapped leg: torn cloth spiral wraps (board single-c)",
+    "slot": "armor",
+    "sockets": [
+      "knee.L",
+      "knee.R"
+    ],
+    "params": {
+      "length": 0.34,
+      "top": -0.02,
+      "r_top": 0.082,
+      "r_bot": 0.064,
+      "sides": 7,
+      "rings": 5,
+      "ragged": 0.02,
+      "spiral": {
+        "bands": 2,
+        "turns": 2.2,
+        "width": 0.034,
+        "flare": 0.2
+      }
+    },
+    "palette": {
+      "body": [
+        "washi_natural",
+        [
+          0.52,
+          0.45,
+          0.32
+        ]
+      ],
+      "band": [
+        "washi_natural",
+        [
+          0.43,
+          0.36,
+          0.24
+        ]
+      ]
+    }
+  },
+  "guard_knee": {
+    "base": "guard",
+    "label": "Knee guard: faceted shield, lapped plates, cord (board single-d)",
+    "slot": "armor",
+    "sockets": [
+      "knee.L",
+      "knee.R"
+    ],
+    "params": {
+      "width": 0.115,
+      "height": 0.13,
+      "y": -0.07,
+      "limb_r": 0.075,
+      "ridge": 0.022
+    },
+    "palette": {
+      "plate": "card_charcoal",
+      "lap": "card_oxblood",
+      "cord": "washi_crimson"
+    }
+  }
+}

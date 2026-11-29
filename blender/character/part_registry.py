@@ -1369,6 +1369,9 @@ def load_ai_parts(path=AI_PARTS_FILE):
 
 load_ai_parts()
 
+import paper_parts                         # the folded board parts (library/paper-parts.json), one base per kind
+paper_parts.register()
+
 
 def describe(slots_only=False):
     out = ['SLOTS (what goes where, and what covers what)',
