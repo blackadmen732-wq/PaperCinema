@@ -1,7 +1,7 @@
 {
  "extra": {
   "fight_reach": {
-   "detail": "[fight_reach] library/fight-reach.json is fresh (bd55ca35308d67a9)",
+   "detail": "[fight_reach] library/fight-reach.json is fresh (1cd17f4799543652)",
    "ok": true
   },
   "motion_check": {
@@ -23,6 +23,13 @@
    "hops": 1,
    "slide": 0,
    "valid": false,
+   "walks": []
+  },
+  "fight-bench": {
+   "flagged": 0,
+   "hops": 0,
+   "slide": 0,
+   "valid": true,
    "walks": []
   },
   "fx-demo": {
