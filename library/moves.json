@@ -945,5 +945,786 @@
   "to": 3.5,
   "anime": 1.25,
   "note": "recorded swordplay: giving ground and recovering guard"
- }
+ },
+ "hand-on-hilt": [
+  {
+   "dt": 0,
+   "pose": "g-rest"
+  },
+  {
+   "dt": 0.22,
+   "pose": "g-hilt-antic",
+   "ease": "antic"
+  },
+  {
+   "dt": 0.52,
+   "pose": "g-hilt-over",
+   "ease": "out"
+  },
+  {
+   "dt": 0.68,
+   "pose": "g-hilt"
+  },
+  {
+   "dt": 1.1,
+   "pose": "g-hilt"
+  },
+  {
+   "dt": 1.55,
+   "pose": "g-rest"
+  }
+ ],
+ "ready-to-draw": [
+  {
+   "dt": 0,
+   "pose": "g-rest"
+  },
+  {
+   "dt": 0.3,
+   "pose": "g-hilt"
+  },
+  {
+   "dt": 0.55,
+   "pose": "g-ready-antic",
+   "ease": "antic"
+  },
+  {
+   "dt": 0.8,
+   "pose": "g-ready-over",
+   "ease": "out"
+  },
+  {
+   "dt": 0.98,
+   "pose": "g-ready"
+  },
+  {
+   "dt": 1.6,
+   "pose": "g-ready"
+  },
+  {
+   "dt": 2.1,
+   "pose": "g-rest"
+  }
+ ],
+ "point": [
+  {
+   "dt": 0,
+   "pose": "g-rest"
+  },
+  {
+   "dt": 0.2,
+   "pose": "g-point-antic",
+   "ease": "antic"
+  },
+  {
+   "dt": 0.38,
+   "pose": "g-point-look",
+   "ease": "out"
+  },
+  {
+   "dt": 0.55,
+   "pose": "g-point-over",
+   "ease": "snap"
+  },
+  {
+   "dt": 0.7,
+   "pose": "g-point"
+  },
+  {
+   "dt": 1.3,
+   "pose": "g-point"
+  },
+  {
+   "dt": 1.8,
+   "pose": "g-rest"
+  }
+ ],
+ "reach-and-take": [
+  {
+   "dt": 0,
+   "pose": "g-rest"
+  },
+  {
+   "dt": 0.22,
+   "pose": "g-reach-antic",
+   "ease": "antic"
+  },
+  {
+   "dt": 0.55,
+   "pose": "g-reach-over",
+   "ease": "out"
+  },
+  {
+   "dt": 0.7,
+   "pose": "g-reach"
+  },
+  {
+   "dt": 0.85,
+   "pose": "g-take-grip"
+  },
+  {
+   "dt": 0.97,
+   "pose": "g-take-grip"
+  },
+  {
+   "dt": 1.22,
+   "pose": "g-take-over",
+   "ease": "out"
+  },
+  {
+   "dt": 1.4,
+   "pose": "g-take"
+  },
+  {
+   "dt": 1.8,
+   "pose": "g-take"
+  },
+  {
+   "dt": 2.3,
+   "pose": "g-rest"
+  }
+ ],
+ "give": [
+  {
+   "dt": 0,
+   "pose": "g-rest"
+  },
+  {
+   "dt": 0.28,
+   "pose": "g-give-antic",
+   "ease": "antic"
+  },
+  {
+   "dt": 0.62,
+   "pose": "g-give-over",
+   "ease": "out"
+  },
+  {
+   "dt": 0.8,
+   "pose": "g-give"
+  },
+  {
+   "dt": 1.4,
+   "pose": "g-give"
+  },
+  {
+   "dt": 1.95,
+   "pose": "g-rest"
+  }
+ ],
+ "two-hand-hold": [
+  {
+   "dt": 0,
+   "pose": "g-rest"
+  },
+  {
+   "dt": 0.2,
+   "pose": "g-hold-antic",
+   "ease": "antic"
+  },
+  {
+   "dt": 0.45,
+   "pose": "g-hold-over",
+   "ease": "out"
+  },
+  {
+   "dt": 0.6,
+   "pose": "g-hold"
+  },
+  {
+   "dt": 1.0,
+   "pose": "g-hold-low"
+  },
+  {
+   "dt": 1.4,
+   "pose": "g-hold"
+  },
+  {
+   "dt": 1.8,
+   "pose": "g-rest"
+  }
+ ],
+ "wave": [
+  {
+   "dt": 0,
+   "pose": "g-rest"
+  },
+  {
+   "dt": 0.2,
+   "pose": "g-wave-antic",
+   "ease": "antic"
+  },
+  {
+   "dt": 0.5,
+   "pose": "g-wave-a",
+   "ease": "out"
+  },
+  {
+   "dt": 0.68,
+   "pose": "g-wave-b"
+  },
+  {
+   "dt": 0.86,
+   "pose": "g-wave-a"
+  },
+  {
+   "dt": 1.04,
+   "pose": "g-wave-b"
+  },
+  {
+   "dt": 1.22,
+   "pose": "g-wave-a"
+  },
+  {
+   "dt": 1.4,
+   "pose": "g-wave"
+  },
+  {
+   "dt": 1.55,
+   "pose": "g-wave"
+  },
+  {
+   "dt": 2.05,
+   "pose": "g-rest"
+  }
+ ],
+ "beckon": [
+  {
+   "dt": 0,
+   "pose": "g-rest"
+  },
+  {
+   "dt": 0.22,
+   "pose": "g-beckon-antic",
+   "ease": "antic"
+  },
+  {
+   "dt": 0.5,
+   "pose": "g-beckon-out",
+   "ease": "out"
+  },
+  {
+   "dt": 0.62,
+   "pose": "g-beckon-in"
+  },
+  {
+   "dt": 0.76,
+   "pose": "g-beckon-out"
+  },
+  {
+   "dt": 0.88,
+   "pose": "g-beckon-in"
+  },
+  {
+   "dt": 1.05,
+   "pose": "g-beckon-out"
+  },
+  {
+   "dt": 1.4,
+   "pose": "g-beckon-out"
+  },
+  {
+   "dt": 1.9,
+   "pose": "g-rest"
+  }
+ ],
+ "hand-to-chest": [
+  {
+   "dt": 0,
+   "pose": "g-rest"
+  },
+  {
+   "dt": 0.24,
+   "pose": "g-chest-antic",
+   "ease": "antic"
+  },
+  {
+   "dt": 0.58,
+   "pose": "g-chest-over",
+   "ease": "out"
+  },
+  {
+   "dt": 0.76,
+   "pose": "g-chest"
+  },
+  {
+   "dt": 1.6,
+   "pose": "g-chest"
+  },
+  {
+   "dt": 2.15,
+   "pose": "g-rest"
+  }
+ ],
+ "cover-face": [
+  {
+   "dt": 0,
+   "pose": "g-rest"
+  },
+  {
+   "dt": 0.14,
+   "pose": "g-cover-antic",
+   "ease": "antic"
+  },
+  {
+   "dt": 0.34,
+   "pose": "g-cover-over",
+   "ease": "snap"
+  },
+  {
+   "dt": 0.48,
+   "pose": "g-cover"
+  },
+  {
+   "dt": 1.3,
+   "pose": "g-cover"
+  },
+  {
+   "dt": 1.9,
+   "pose": "g-rest"
+  }
+ ],
+ "fists-tense": [
+  {
+   "dt": 0,
+   "pose": "g-rest"
+  },
+  {
+   "dt": 0.2,
+   "pose": "g-fists-antic",
+   "ease": "antic"
+  },
+  {
+   "dt": 0.42,
+   "pose": "g-fists-over",
+   "ease": "out"
+  },
+  {
+   "dt": 0.56,
+   "pose": "g-fists"
+  },
+  {
+   "dt": 0.68,
+   "pose": "g-fists-shake"
+  },
+  {
+   "dt": 0.8,
+   "pose": "g-fists"
+  },
+  {
+   "dt": 0.92,
+   "pose": "g-fists-shake"
+  },
+  {
+   "dt": 1.04,
+   "pose": "g-fists"
+  },
+  {
+   "dt": 1.6,
+   "pose": "g-fists"
+  },
+  {
+   "dt": 2.1,
+   "pose": "g-rest"
+  }
+ ],
+ "shrug": [
+  {
+   "dt": 0,
+   "pose": "g-rest"
+  },
+  {
+   "dt": 0.2,
+   "pose": "g-shrug-antic",
+   "ease": "antic"
+  },
+  {
+   "dt": 0.42,
+   "pose": "g-shrug-over",
+   "ease": "out"
+  },
+  {
+   "dt": 0.56,
+   "pose": "g-shrug"
+  },
+  {
+   "dt": 1.0,
+   "pose": "g-shrug"
+  },
+  {
+   "dt": 1.22,
+   "pose": "g-shrug-drop",
+   "ease": "in"
+  },
+  {
+   "dt": 1.45,
+   "pose": "g-rest"
+  }
+ ],
+ "nod": [
+  {
+   "dt": 0,
+   "pose": "g-rest"
+  },
+  {
+   "dt": 0.16,
+   "pose": "g-nod-antic",
+   "ease": "antic"
+  },
+  {
+   "dt": 0.34,
+   "pose": "g-nod-over",
+   "ease": "out"
+  },
+  {
+   "dt": 0.44,
+   "pose": "g-nod"
+  },
+  {
+   "dt": 0.6,
+   "pose": "g-nod-up"
+  },
+  {
+   "dt": 0.76,
+   "pose": "g-nod-small",
+   "ease": "out"
+  },
+  {
+   "dt": 1.05,
+   "pose": "g-nod-up"
+  },
+  {
+   "dt": 1.3,
+   "pose": "g-rest"
+  }
+ ],
+ "head-shake": [
+  {
+   "dt": 0,
+   "pose": "g-rest"
+  },
+  {
+   "dt": 0.14,
+   "pose": "g-shake-antic",
+   "ease": "antic"
+  },
+  {
+   "dt": 0.34,
+   "pose": "g-shake-1",
+   "ease": "out"
+  },
+  {
+   "dt": 0.56,
+   "pose": "g-shake-2"
+  },
+  {
+   "dt": 0.76,
+   "pose": "g-shake-3"
+  },
+  {
+   "dt": 0.94,
+   "pose": "g-shake-4"
+  },
+  {
+   "dt": 1.1,
+   "pose": "g-shake-5"
+  },
+  {
+   "dt": 1.4,
+   "pose": "g-rest"
+  }
+ ],
+ "look-around": [
+  {
+   "dt": 0,
+   "pose": "g-rest"
+  },
+  {
+   "dt": 0.18,
+   "pose": "g-look-r1",
+   "ease": "antic"
+  },
+  {
+   "dt": 0.4,
+   "pose": "g-look-r2",
+   "ease": "out"
+  },
+  {
+   "dt": 0.62,
+   "pose": "g-look-r3",
+   "ease": "out"
+  },
+  {
+   "dt": 1.15,
+   "pose": "g-look-r3"
+  },
+  {
+   "dt": 1.3,
+   "pose": "g-look-l1"
+  },
+  {
+   "dt": 1.55,
+   "pose": "g-look-l2",
+   "ease": "out"
+  },
+  {
+   "dt": 1.78,
+   "pose": "g-look-l3",
+   "ease": "out"
+  },
+  {
+   "dt": 2.3,
+   "pose": "g-look-l3"
+  },
+  {
+   "dt": 2.6,
+   "pose": "g-look-c"
+  },
+  {
+   "dt": 2.95,
+   "pose": "g-rest"
+  }
+ ],
+ "idle-calm": [
+  {
+   "dt": 0,
+   "pose": "g-rest"
+  },
+  {
+   "dt": 0.4,
+   "pose": "g-calm",
+   "ease": "out"
+  },
+  {
+   "dt": 1.1,
+   "pose": "g-calm-in"
+  },
+  {
+   "dt": 1.9,
+   "pose": "g-calm-out"
+  },
+  {
+   "dt": 2.6,
+   "pose": "g-calm"
+  },
+  {
+   "dt": 3.1,
+   "pose": "g-rest"
+  }
+ ],
+ "idle-tense": [
+  {
+   "dt": 0,
+   "pose": "g-rest"
+  },
+  {
+   "dt": 0.3,
+   "pose": "g-tense",
+   "ease": "out"
+  },
+  {
+   "dt": 0.65,
+   "pose": "g-tense-in"
+  },
+  {
+   "dt": 0.95,
+   "pose": "g-tense-out"
+  },
+  {
+   "dt": 1.25,
+   "pose": "g-tense-in"
+  },
+  {
+   "dt": 1.55,
+   "pose": "g-tense-glance"
+  },
+  {
+   "dt": 1.95,
+   "pose": "g-tense-out"
+  },
+  {
+   "dt": 2.25,
+   "pose": "g-tense"
+  },
+  {
+   "dt": 2.75,
+   "pose": "g-rest"
+  }
+ ],
+ "idle-tired": [
+  {
+   "dt": 0,
+   "pose": "g-rest"
+  },
+  {
+   "dt": 0.55,
+   "pose": "g-tired",
+   "ease": "out"
+  },
+  {
+   "dt": 1.2,
+   "pose": "g-tired-in"
+  },
+  {
+   "dt": 1.85,
+   "pose": "g-tired-sigh"
+  },
+  {
+   "dt": 2.15,
+   "pose": "g-tired-blink"
+  },
+  {
+   "dt": 2.4,
+   "pose": "g-tired"
+  },
+  {
+   "dt": 3.0,
+   "pose": "g-tired"
+  },
+  {
+   "dt": 3.6,
+   "pose": "g-rest"
+  }
+ ],
+ "idle-angry": [
+  {
+   "dt": 0,
+   "pose": "g-rest"
+  },
+  {
+   "dt": 0.3,
+   "pose": "g-angry",
+   "ease": "out"
+  },
+  {
+   "dt": 0.75,
+   "pose": "g-angry-in"
+  },
+  {
+   "dt": 1.1,
+   "pose": "g-angry-out"
+  },
+  {
+   "dt": 1.22,
+   "pose": "g-angry-shake"
+  },
+  {
+   "dt": 1.34,
+   "pose": "g-angry-out"
+  },
+  {
+   "dt": 1.46,
+   "pose": "g-angry-shake"
+  },
+  {
+   "dt": 1.58,
+   "pose": "g-angry"
+  },
+  {
+   "dt": 2.1,
+   "pose": "g-angry"
+  },
+  {
+   "dt": 2.6,
+   "pose": "g-rest"
+  }
+ ],
+ "flinch": [
+  {
+   "dt": 0,
+   "pose": "g-rest"
+  },
+  {
+   "dt": 0.07,
+   "pose": "g-flinch-antic",
+   "ease": "antic"
+  },
+  {
+   "dt": 0.2,
+   "pose": "g-flinch-over",
+   "ease": "snap"
+  },
+  {
+   "dt": 0.3,
+   "pose": "g-flinch"
+  },
+  {
+   "dt": 0.55,
+   "pose": "g-flinch"
+  },
+  {
+   "dt": 0.9,
+   "pose": "g-flinch-ease",
+   "ease": "in"
+  },
+  {
+   "dt": 1.3,
+   "pose": "g-rest"
+  }
+ ],
+ "surprise": [
+  {
+   "dt": 0,
+   "pose": "g-rest"
+  },
+  {
+   "dt": 0.12,
+   "pose": "g-surprise-antic",
+   "ease": "antic"
+  },
+  {
+   "dt": 0.28,
+   "pose": "g-surprise-over",
+   "ease": "snap"
+  },
+  {
+   "dt": 0.42,
+   "pose": "g-surprise"
+  },
+  {
+   "dt": 1.0,
+   "pose": "g-surprise"
+  },
+  {
+   "dt": 1.4,
+   "pose": "g-surprise-ease",
+   "ease": "in"
+  },
+  {
+   "dt": 1.9,
+   "pose": "g-rest"
+  }
+ ],
+ "hit-reaction": [
+  {
+   "dt": 0,
+   "pose": "g-rest"
+  },
+  {
+   "dt": 0.06,
+   "pose": "g-hit-antic"
+  },
+  {
+   "dt": 0.17,
+   "pose": "g-hit-over",
+   "ease": "snap"
+  },
+  {
+   "dt": 0.3,
+   "pose": "g-hit"
+  },
+  {
+   "dt": 0.55,
+   "pose": "g-hit-fold",
+   "ease": "out"
+  },
+  {
+   "dt": 0.9,
+   "pose": "g-hit-fold"
+  },
+  {
+   "dt": 1.45,
+   "pose": "g-rest"
+  }
+ ]
 }

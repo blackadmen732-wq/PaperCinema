@@ -1,0 +1,382 @@
+{
+ "title": "Gestures gallery: the upper-body acting library, one character on the beach",
+ "note": "every gesture once, 0.5 s apart; same names and timings on every character. Built by film/src/gestures-gallery.py",
+ "page": "engine/motion.html",
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "format": "vertical",
+ "duration": 57.9,
+ "mode": "dawn",
+ "motion": {
+  "overlap": true,
+  "lockFeet": true
+ },
+ "stage": {
+  "mark": "MARK_center",
+  "origin": true,
+  "turn": 0
+ },
+ "cast": {
+  "hero": {
+   "character": "musashi",
+   "face": "eyes",
+   "recipe": "musashi-ai"
+  },
+  "target": {
+   "character": "kojiro",
+   "face": "eyes",
+   "recipe": "kojiro-ai2",
+   "hidden": true
+  }
+ },
+ "index": [
+  {
+   "move": "hand-on-hilt",
+   "t": 1.0,
+   "end": 2.55,
+   "peak": 1.68,
+   "peakFrame": 50
+  },
+  {
+   "move": "ready-to-draw",
+   "t": 3.05,
+   "end": 5.15,
+   "peak": 4.03,
+   "peakFrame": 121
+  },
+  {
+   "move": "point",
+   "t": 5.65,
+   "end": 7.45,
+   "peak": 6.35,
+   "peakFrame": 191
+  },
+  {
+   "move": "reach-and-take",
+   "t": 7.95,
+   "end": 10.25,
+   "peak": 9.35,
+   "peakFrame": 280
+  },
+  {
+   "move": "give",
+   "t": 10.75,
+   "end": 12.7,
+   "peak": 11.55,
+   "peakFrame": 346
+  },
+  {
+   "move": "two-hand-hold",
+   "t": 13.2,
+   "end": 15.0,
+   "peak": 13.8,
+   "peakFrame": 414
+  },
+  {
+   "move": "wave",
+   "t": 15.5,
+   "end": 17.55,
+   "peak": 16.36,
+   "peakFrame": 491
+  },
+  {
+   "move": "beckon",
+   "t": 18.05,
+   "end": 19.95,
+   "peak": 18.93,
+   "peakFrame": 568
+  },
+  {
+   "move": "hand-to-chest",
+   "t": 20.45,
+   "end": 22.6,
+   "peak": 21.21,
+   "peakFrame": 636
+  },
+  {
+   "move": "cover-face",
+   "t": 23.1,
+   "end": 25.0,
+   "peak": 23.58,
+   "peakFrame": 707
+  },
+  {
+   "move": "fists-tense",
+   "t": 25.5,
+   "end": 27.6,
+   "peak": 26.06,
+   "peakFrame": 782
+  },
+  {
+   "move": "shrug",
+   "t": 28.1,
+   "end": 29.55,
+   "peak": 28.66,
+   "peakFrame": 860
+  },
+  {
+   "move": "nod",
+   "t": 30.05,
+   "end": 31.35,
+   "peak": 30.39,
+   "peakFrame": 912
+  },
+  {
+   "move": "head-shake",
+   "t": 31.85,
+   "end": 33.25,
+   "peak": 32.41,
+   "peakFrame": 972
+  },
+  {
+   "move": "look-around",
+   "t": 33.75,
+   "end": 36.7,
+   "peak": 34.37,
+   "peakFrame": 1031
+  },
+  {
+   "move": "idle-calm",
+   "t": 37.2,
+   "end": 40.3,
+   "peak": 38.3,
+   "peakFrame": 1149
+  },
+  {
+   "move": "idle-tense",
+   "t": 40.8,
+   "end": 43.55,
+   "peak": 41.75,
+   "peakFrame": 1253
+  },
+  {
+   "move": "idle-tired",
+   "t": 44.05,
+   "end": 47.65,
+   "peak": 45.9,
+   "peakFrame": 1377
+  },
+  {
+   "move": "idle-angry",
+   "t": 48.15,
+   "end": 50.75,
+   "peak": 49.25,
+   "peakFrame": 1478
+  },
+  {
+   "move": "flinch",
+   "t": 51.25,
+   "end": 52.55,
+   "peak": 51.55,
+   "peakFrame": 1547
+  },
+  {
+   "move": "surprise",
+   "t": 53.05,
+   "end": 54.95,
+   "peak": 53.47,
+   "peakFrame": 1604
+  },
+  {
+   "move": "hit-reaction",
+   "t": 55.45,
+   "end": 56.9,
+   "peak": 55.62,
+   "peakFrame": 1669
+  }
+ ],
+ "performances": {
+  "hero": {
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": "g-rest",
+     "x": 0.0,
+     "z": 0.0,
+     "ry": 0.0
+    },
+    {
+     "t": 1.0,
+     "move": "hand-on-hilt",
+     "note": "hand-on-hilt"
+    },
+    {
+     "t": 3.05,
+     "move": "ready-to-draw",
+     "note": "ready-to-draw"
+    },
+    {
+     "t": 5.65,
+     "move": "point",
+     "note": "point"
+    },
+    {
+     "t": 7.95,
+     "move": "reach-and-take",
+     "note": "reach-and-take"
+    },
+    {
+     "t": 10.75,
+     "move": "give",
+     "note": "give"
+    },
+    {
+     "t": 13.2,
+     "move": "two-hand-hold",
+     "note": "two-hand-hold"
+    },
+    {
+     "t": 15.5,
+     "move": "wave",
+     "note": "wave"
+    },
+    {
+     "t": 18.05,
+     "move": "beckon",
+     "note": "beckon"
+    },
+    {
+     "t": 20.45,
+     "move": "hand-to-chest",
+     "note": "hand-to-chest"
+    },
+    {
+     "t": 23.1,
+     "move": "cover-face",
+     "note": "cover-face"
+    },
+    {
+     "t": 25.5,
+     "move": "fists-tense",
+     "note": "fists-tense"
+    },
+    {
+     "t": 28.1,
+     "move": "shrug",
+     "note": "shrug"
+    },
+    {
+     "t": 30.05,
+     "move": "nod",
+     "note": "nod"
+    },
+    {
+     "t": 31.85,
+     "move": "head-shake",
+     "note": "head-shake"
+    },
+    {
+     "t": 33.75,
+     "move": "look-around",
+     "note": "look-around"
+    },
+    {
+     "t": 37.2,
+     "move": "idle-calm",
+     "note": "idle-calm"
+    },
+    {
+     "t": 40.8,
+     "move": "idle-tense",
+     "note": "idle-tense"
+    },
+    {
+     "t": 44.05,
+     "move": "idle-tired",
+     "note": "idle-tired"
+    },
+    {
+     "t": 48.15,
+     "move": "idle-angry",
+     "note": "idle-angry"
+    },
+    {
+     "t": 51.25,
+     "move": "flinch",
+     "note": "flinch"
+    },
+    {
+     "t": 53.05,
+     "move": "surprise",
+     "note": "surprise"
+    },
+    {
+     "t": 55.45,
+     "move": "hit-reaction",
+     "note": "hit-reaction"
+    },
+    {
+     "t": 57.4,
+     "pose": "g-rest"
+    }
+   ]
+  },
+  "target": {
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": "neutral",
+     "x": 30.0,
+     "z": 30.0,
+     "ry": 0.0
+    }
+   ]
+  }
+ },
+ "paperSurface": {
+  "angle": 36.0,
+  "ink": 0.85,
+  "width": 0.003,
+  "light": 0.55,
+  "mottle": 0.12,
+  "mottle_scale": 7.0,
+  "ao": 0.35
+ },
+ "wind": {
+  "to": [
+   0.15,
+   -1.0
+  ],
+  "strength": 3.2,
+  "gust": 0.6,
+  "seed": 2
+ },
+ "cameraOpts": {
+  "solver": 2,
+  "aperture": 4.0
+ },
+ "effects": {
+  "dof": 4.0,
+  "motionBlur": 0.5,
+  "vignette": 0.3,
+  "postFx": true
+ },
+ "fade": {
+  "in": 0,
+  "out": 0.0
+ },
+ "camera": [
+  {
+   "t": 0.0,
+   "rig": "compose",
+   "subjects": [
+    "hero"
+   ],
+   "basis": "facing",
+   "az0": 0,
+   "az1": 0,
+   "elev": 2,
+   "size": 1.0,
+   "screen": [
+    0.5,
+    0.5
+   ],
+   "fov": 30,
+   "feel": "dolly",
+   "note": "FRONT: the upper body, the arms and the head"
+  }
+ ],
+ "sounds": [],
+ "titles": []
+}
