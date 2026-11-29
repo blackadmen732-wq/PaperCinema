@@ -1,0 +1,40 @@
+{
+ "_about": "The FIGHT VOCABULARY for engine/fight.js (docs/FIGHT.md): what each move of library/moves.json is in a fight. role: attack (a cut or thrust; 'line' = where it lands on the opponent, the cut-clock names of library/cuts.json), parry (meets the blade; 'covers' = the lines it can stop), dodge (takes the body off the line; 'covers'), react (what a struck fighter does), step, bind. key = the beat index the fight times on (an attack's contact, a parry's set guard, a dodge's clear point); left out = the first contact beat (drag 0) or the last beat. hands: 1 = one-handed (no two-hand grip window over it). from = the guard the move starts in (the layer puts the fighter in it before the move). The measured blade and body of every key beat: library/fight-reach.json (node tools/fight_reach.mjs).",
+ "rules": {
+  "lead": 0.083,
+  "react": 0.12,
+  "setup": 0.3,
+  "minGap": 0.75,
+  "stepSpeed": 1.4,
+  "clashS": 0.6,
+  "hitDepth": 0.04,
+  "dodgeClear": 0.28
+ },
+ "moves": {
+  "kiri-oroshi": {"role": "attack", "line": "shomen", "hands": 2, "from": "chudan"},
+  "lunge-shomen": {"role": "attack", "line": "shomen", "hands": 2, "from": "jodan"},
+  "kesa-giri": {"role": "attack", "line": "kesa", "hands": 2, "from": "hasso"},
+  "yoko-giri": {"role": "attack", "line": "yoko", "hands": 2, "from": "chudan"},
+  "rising-cut": {"role": "attack", "line": "kiri-age", "hands": 2, "from": "chudan"},
+  "tsuki": {"role": "attack", "line": "tsuki", "hands": 2, "from": "chudan", "key": 2},
+  "linear-drive": {"role": "attack", "line": "tsuki", "hands": 2, "from": "chudan"},
+  "spin-cut": {"role": "attack", "line": "yoko", "hands": 2, "from": "chudan"},
+  "nukitsuke": {"role": "attack", "line": "yoko", "hands": 1, "from": "iai-ready"},
+  "nuki-uchi": {"role": "attack", "line": "shomen", "hands": 1, "from": "iai-ready"},
+  "parry-high": {"role": "parry", "covers": ["shomen"], "hands": 2, "key": 1},
+  "parry-left": {"role": "parry", "covers": ["kesa", "yoko", "tsuki"], "hands": 2, "key": 1},
+  "dodge-left": {"role": "dodge", "covers": ["shomen", "kesa", "gyaku-kesa", "tsuki"], "hands": 2, "key": 1},
+  "low-dodge": {"role": "dodge", "covers": ["yoko", "kesa", "gyaku-kesa"], "hands": 1, "key": 1},
+  "jump-back": {"role": "dodge", "covers": ["shomen", "kesa", "gyaku-kesa", "yoko", "kiri-age", "tsuki"], "hands": 2, "key": 3},
+  "stagger-back": {"role": "react", "hands": 2},
+  "fall-back": {"role": "react", "hands": 1},
+  "step-in": {"role": "step", "hands": 2},
+  "step-back": {"role": "step", "hands": 2},
+  "bind": {"role": "bind", "hands": 2},
+  "chiburi": {"role": "finish", "hands": 1},
+  "noto": {"role": "finish", "hands": 1},
+  "gyaku-kesa": {"role": "attack", "line": "gyaku-kesa", "hands": 2, "from": "chudan"},
+  "parry-right": {"role": "parry", "covers": ["gyaku-kesa", "tsuki"], "hands": 2, "key": 1},
+  "parry-low": {"role": "parry", "covers": ["kiri-age", "yoko"], "hands": 2, "key": 1}
+ }
+}

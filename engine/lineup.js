@@ -112,7 +112,7 @@ if (show === 'swords') {
     scene.add(f.root);
     const x = (i - (names.length - 1) / 2) * gap;
     const pose = posesMode
-      ? { ...BASE_POSE, ...POSES[poseNames[i]], x, ry: -Math.PI / 2 }   // side-on: facing -x, so legs and balance read clearly
+      ? { ...BASE_POSE, ...POSES[poseNames[i]], x, ry: params.get('facing') === 'front' ? 0 : -Math.PI / 2 }   // side-on (facing -x) so legs and balance read clearly; &facing=front for blocks across the body
       : { ...BASE_POSE, x, ry: 0.25 - i * 0.25, rsx: -0.75, rsz: 0.3, rex: -0.6, lsx: -0.7, lsz: -0.3, lex: -0.6 };
     applyPose(f, pose);
     if (preset.weapon && preset.weapon !== 'bokken') {
