@@ -92,7 +92,11 @@ const data = await page.evaluate(({ SUB }) => {
         // lock pinned each foot, as two positions and two contact flags. Anything whose name starts
         // with an underscore is that kind of scratch value and is not a channel, so it is left out
         // rather than fed to a rounder that expects a number.
+        // DISCRETE channels are not numbers: "face" is a mask name or null (the doll head's expression masks, a STEP
+        // channel since 29 Nov). They pass through as they are; every other channel must be a finite number.
+        const DISCRETE = new Set(['face']);
         F.cast[id].pose = Object.fromEntries(Object.entries(p).filter(([k]) => !k.startsWith('_')).map(([k, v]) => {
+          if (DISCRETE.has(k)) return [k, typeof v === 'string' ? v : null];
           if (typeof v !== 'number' || !Number.isFinite(v)) {
             throw new Error(`pose channel ${k} of ${id} at t=${t.toFixed(3)} is ${typeof v} ${JSON.stringify(v)}, not a finite number`);
           }
