@@ -1,0 +1,7 @@
+{
+  "_about": "Headwear for the doll head (blender/character/doll_head.py build_wear): a sheet cut from the shell's own rings. off = metres off the shell; z_lo = lower edge (m); window = [z0, z1, half-width] of the front opening left for the face; bun = length of a topknot (0 = none). Mounts on the shell's sockets: crown, back, temples.",
+  "hair":     {"sheet": "washi_sumi", "off": 0.007, "z_lo": 1.545, "window": [1.40, 1.668, 0.074], "bun": 0.0},
+  "topknot":  {"sheet": "washi_sumi", "off": 0.007, "z_lo": 1.545, "window": [1.40, 1.668, 0.074], "bun": 0.075},
+  "hood":     {"sheet": "washi_sumi", "off": 0.009, "z_lo": 1.40,  "window": [1.50, 1.660, 0.064], "bun": 0.0},
+  "headband": {"sheet": "washi_crimson", "off": 0.004, "z_lo": 1.655, "window": [1.40, 1.66, 0.0], "bun": 0.0}
+}

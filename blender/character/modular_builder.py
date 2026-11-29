@@ -573,7 +573,7 @@ def hide_internal_faces(objs, bind):
     """Delete faces sealed inside another RIGID part on the same bone: they never show and cost samples."""
     removed = 0
     rigid = [o for o in objs if bind.get(o.name, ('rigid', None))[0] == 'rigid' and o.type == 'MESH'
-             and len(o.data.polygons) < 3000]
+             and len(o.data.polygons) < 3000 and not o.get('pc_open')]       # open sheets (doll shell, hair, plate) have no inside
     trees = {}
     for o in rigid:
         bm = bmesh.new()
@@ -634,7 +634,8 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
     if recipe.get('face'):
         # a face is ASSIGNED, not part of the head: "face": "face-oval" lays a folded-paper plate on the head's front
         # (blender/character/face_plate.py, library/faces.json). Absent = faceless, as before.
-        parts_.append({'part': 'faceplate', 'params': {'face': recipe['face'], 'fit': recipe.get('face_fit')}})
+        covered = any(reg.PARTS[e['part']]['slot'] in ('hair', 'hat') for e in recipe['parts'])
+        parts_.append({'part': 'faceplate', 'params': {'face': recipe['face'], 'fit': recipe.get('face_fit'), 'covered': covered}})
     entries = sorted(parts_, key=lambda e: reg.PARTS[e['part']]['layer'])
     for entry in entries:
         key = entry['part']

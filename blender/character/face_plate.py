@@ -57,9 +57,10 @@ def measure_head(ctx):
     The window is what the plate may cover: from the chin up to the hairline (or the crown, on a bald head), across
     the width at the eyes. `surface` is a BVH of the skin facets only, so hair in front never lifts the plate."""
     from part_registry import PARTS
-    heads = [o for o in ctx.objects if PARTS.get(o.get('pc_recipe', ''), {}).get('slot') == 'face']
+    heads = [o for o in ctx.objects if PARTS.get(o.get('pc_recipe', ''), {}).get('slot') in ('face', 'head')]
     if not heads:
         return None
+    sock = next((json.loads(o['pc_head_socket']) for o in heads if o.get('pc_head_socket')), None)    # a doll head states its socket
     bm = bmesh.new()
     zmin = 9.0
     hair_n = 0
@@ -92,7 +93,7 @@ def measure_head(ctx):
     band.sort()
     x0, x1 = band[int(0.03 * len(band))], band[int(0.97 * len(band))]
     bvh = BVHTree.FromBMesh(bm)
-    out = dict(chin=lo, top=hi, x0=x0, x1=x1, cx=(x0 + x1) / 2, width=x1 - x0, bvh=bvh, head_top=max(allz),
+    out = dict(socket=sock, chin=lo, top=hi, x0=x0, x1=x1, cx=(x0 + x1) / 2, width=x1 - x0, bvh=bvh, head_top=max(allz),
                head_bottom=min(allz), faces=len(bm.faces), hair_front=hair_n > 20)
     bm.free()
     return out
@@ -344,10 +345,18 @@ def plate_bmesh(face_id, head, fit=None):
     xtl, xtr = mount['temple_l'][0], mount['temple_r'][0]
     yc = mount['chin'][1]
     # ---- the head's socket: its brow centre, temple span and chin (the rig's own eye line is 1.61 m, docs/AI-PARTS.md)
-    brow_z = head['head_bottom'] + float(fit.get('brow_above_bottom', 0.118)) + float(fit.get('dz', 0.0))
-    chin_z = head['head_bottom'] - float(fit.get('chin_below_bottom', 0.002))
-    T = float(fit.get('temple_span', min(max(0.63 * head['width'], 0.105), 0.135)))
-    cx = head['cx'] + float(fit.get('dx', 0.0))
+    sock = head.get('socket')
+    if sock:                                               # a doll head AUTHORS its socket: brow centre, temple span, chin
+        brow_z = sock['brow_z'] + float(fit.get('dz', 0.0))
+        chin_z = sock['chin_z'] - float(fit.get('chin_below_bottom', 0.0))
+        T = float(fit.get('temple_span', sock['temple_span']))
+        cx = sock['cx'] + float(fit.get('dx', 0.0))
+        head['head_top'] = sock['top']
+    else:
+        brow_z = head['head_bottom'] + float(fit.get('brow_above_bottom', 0.118)) + float(fit.get('dz', 0.0))
+        chin_z = head['head_bottom'] - float(fit.get('chin_below_bottom', 0.002))
+        T = float(fit.get('temple_span', min(max(0.63 * head['width'], 0.105), 0.135)))
+        cx = head['cx'] + float(fit.get('dx', 0.0))
     sx = T / (xtr - xtl)                                   # metres per plate x unit
     nat = 2.0 * sx * aspect                                # metres per plate y unit if the board's proportions were kept
     sz = (brow_z - chin_z) / (yc - yb)
@@ -491,9 +500,12 @@ def build_part(ctx, P, rnd):
     head = measure_head(ctx)
     if head is None:
         raise ValueError('face %r: this recipe has no head part (slot face) to fit it to' % face_id)
+    if head.get('socket') and P.get('covered') is not None:
+        head['hair_front'] = bool(P['covered'])          # headwear covers the plate's top edge: tuck it
     bm, info = plate_bmesh(face_id, head, P.get('fit'))
     blank_head_paint(ctx)
-    recess_head(ctx, faces()[face_id], info)
+    if not head.get('socket'):
+        recess_head(ctx, faces()[face_id], info)       # a generated head is recessed and darkened behind the plate; a doll head's socket already is
     e = faces()[face_id]
     key = 'PC_face_%s%s' % (face_id, ctx.suffix)
     base = ctx.mat(P.get('sheet', 'washi_natural'), glow=ctx.lit(0.3))
@@ -509,6 +521,7 @@ def build_part(ctx, P, rnd):
                      glow=(bpy.data.images.load(glow, check_existing=True), ctx.glow[0], float(P.get('glow_strength', 6.0))) if os.path.exists(glow) else None)
     ob = ctx.add('faceplate_' + face_id, bm, [m], thickness=0.0, rim_mat=False)   # one sheet: a solidify spiked at the sharp folds
     ob['pc_face'] = face_id
+    ob['pc_open'] = 1
     ob['pc_face_info'] = json.dumps({k: (round(v, 4) if isinstance(v, float) else v) for k, v in info.items()})
     return ob
 
