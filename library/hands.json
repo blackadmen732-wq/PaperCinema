@@ -1,49 +1,395 @@
 {
-  "note": "ONE paper hand, varied by data. Local hand frame: l = toward the thumb, p = toward the palm side, d = distal (down the fingers); origin = the wrist joint (rig joint lH/rH). World = socket + (-side*p, -l, -d), side +1 left, -1 right. Rings are [d, half-width toward thumb, half-width toward little finger, half-thickness palm side, half-thickness back]. The first two rings are the WRIST MOUNT: identical for every variant so any hand (bare, glove, wrap, gauntlet) seats in the same cuff.",
-  "mount": {"d": [-0.034, -0.010], "hw": 0.0245, "ht": 0.0165},
-  "palm": [
-    [-0.034, 0.0245, 0.0245, 0.0165, 0.0165],
-    [-0.010, 0.0255, 0.0255, 0.0170, 0.0170],
-    [0.004, 0.0270, 0.0260, 0.0165, 0.0175],
-    [0.022, 0.0370, 0.0320, 0.0190, 0.0180],
-    [0.050, 0.0410, 0.0370, 0.0155, 0.0180],
-    [0.079, 0.0420, 0.0380, 0.0115, 0.0150]
+ "note": "ONE paper hand, varied by data. Local hand frame: l = toward the thumb, p = toward the palm side, d = distal (down the fingers); origin = the wrist joint (rig joint lH/rH). World = socket + (-side*p, -l, -d), side +1 left, -1 right. Rings are [d, half-width toward thumb, half-width toward little finger, half-thickness palm side, half-thickness back]. The first two rings are the WRIST MOUNT: identical for every variant so any hand (bare, glove, wrap, gauntlet) seats in the same cuff.",
+ "mount": {
+  "d": [
+   -0.034,
+   -0.01
   ],
-  "knuckle_d": 0.079,
-  "fingers": {
-    "index":  {"l": 0.0285,  "len": [0.040, 0.023, 0.019], "hw": 0.0102, "ht": 0.0094},
-    "middle": {"l": 0.0095,  "len": [0.044, 0.026, 0.020], "hw": 0.0102, "ht": 0.0094},
-    "ring":   {"l": -0.0095, "len": [0.041, 0.024, 0.019], "hw": 0.0090, "ht": 0.0084},
-    "pinky":  {"l": -0.0285, "len": [0.033, 0.018, 0.016], "hw": 0.0080, "ht": 0.0075}
+  "hw": 0.0245,
+  "ht": 0.0165
+ },
+ "palm": [
+  [
+   -0.034,
+   0.0245,
+   0.0245,
+   0.0165,
+   0.0165
+  ],
+  [
+   -0.01,
+   0.0255,
+   0.0255,
+   0.017,
+   0.017
+  ],
+  [
+   0.004,
+   0.027,
+   0.026,
+   0.0165,
+   0.0175
+  ],
+  [
+   0.022,
+   0.037,
+   0.032,
+   0.019,
+   0.018
+  ],
+  [
+   0.05,
+   0.041,
+   0.037,
+   0.0155,
+   0.018
+  ],
+  [
+   0.079,
+   0.042,
+   0.038,
+   0.0115,
+   0.015
+  ]
+ ],
+ "knuckle_d": 0.079,
+ "fingers": {
+  "index": {
+   "l": 0.0285,
+   "len": [
+    0.04,
+    0.023,
+    0.019
+   ],
+   "hw": 0.0102,
+   "ht": 0.0094
   },
-  "thumb": {"base": [0.030, 0.006, 0.014], "dir_deg": 30, "lift": 0.22, "len": [0.036, 0.029, 0.024], "hw": 0.0125, "ht": 0.0105},
-  "variants": {
-    "standard": {"scale": 1.0, "finger_len": 1.0, "palm_w": 1.0, "knuckle": 0.6, "taper": 0.86},
-    "slim":     {"scale": 0.97, "finger_len": 1.03, "palm_w": 0.92, "knuckle": 0.45, "taper": 0.84},
-    "broad":    {"scale": 1.04, "finger_len": 0.98, "palm_w": 1.1, "knuckle": 0.8, "taper": 0.88},
-    "feminine": {"scale": 0.92, "finger_len": 1.08, "palm_w": 0.88, "knuckle": 0.25, "taper": 0.80}
+  "middle": {
+   "l": 0.0095,
+   "len": [
+    0.044,
+    0.026,
+    0.02
+   ],
+   "hw": 0.0102,
+   "ht": 0.0094
   },
-  "cuff": {"material": "washi_crimson", "rings": [[-0.045, 0.0575], [-0.018, 0.0575], [0.002, 0.0450], [0.024, 0.0400]], "wall": 0.004},
-  "grip_socket": {"note": "where the palm holds a handle: a point and an axis in the hand frame (l, p, d). The sword's mount (library/swords/*.json 'mount') is the matching frame. Axis runs from the little-finger heel toward the index knuckle across the palm.", "point": [0.0, 0.0105, 0.043], "axis": [0.5, 0.0, 0.866], "radius": 0.0165},
-  "finger_order": ["index", "middle", "ring", "pinky"],
-  "states": {
-    "note": "angles in DEGREES, 'palm-side positive'. fingers: [splay toward thumb, curl at knuckle, curl at middle joint, curl at tip joint]. thumb: per joint [adduct, curl, roll] for Th0 (base), Th1, Th2. A state may be a name, or a number 0-1 (open -> fist), or {state: name, curl: {finger: 0-1}}.",
-    "open": {
-      "index": [4, 4, 2, 2], "middle": [0, 4, 3, 2], "ring": [-3, 6, 4, 3], "pinky": [-8, 8, 5, 3],
-      "thumb": [[10, -4, 0], [0, -3, 0], [0, -2, 0]]
-    },
-    "relaxed": {
-      "index": [3, 16, 24, 14], "middle": [0, 20, 28, 16], "ring": [-2, 24, 32, 18], "pinky": [-5, 28, 34, 20],
-      "thumb": [[-6, 8, 8], [0, 12, 0], [0, 12, 0]]
-    },
-    "fist": {
-      "index": [0, 88, 100, 62], "middle": [0, 90, 102, 62], "ring": [0, 90, 100, 60], "pinky": [0, 88, 98, 58],
-      "thumb": [[-30, 28, 40], [0, 30, 0], [0, 40, 0]]
-    },
-    "sword-grip": {
-      "note": "placeholder until tools/hand_fit.py writes the solved grip",
-      "index": [0, 70, 80, 50], "middle": [0, 72, 82, 50], "ring": [0, 72, 82, 48], "pinky": [0, 70, 80, 46],
-      "thumb": [[-25, 22, 35], [0, 25, 0], [0, 28, 0]]
-    }
+  "ring": {
+   "l": -0.0095,
+   "len": [
+    0.041,
+    0.024,
+    0.019
+   ],
+   "hw": 0.009,
+   "ht": 0.0084
+  },
+  "pinky": {
+   "l": -0.0285,
+   "len": [
+    0.033,
+    0.018,
+    0.016
+   ],
+   "hw": 0.008,
+   "ht": 0.0075
   }
+ },
+ "thumb": {
+  "base": [
+   0.03,
+   0.006,
+   0.014
+  ],
+  "dir_deg": 30,
+  "lift": 0.22,
+  "len": [
+   0.036,
+   0.029,
+   0.024
+  ],
+  "hw": 0.0125,
+  "ht": 0.0105
+ },
+ "variants": {
+  "standard": {
+   "scale": 1.0,
+   "finger_len": 1.0,
+   "palm_w": 1.0,
+   "knuckle": 0.6,
+   "taper": 0.86
+  },
+  "slim": {
+   "scale": 0.97,
+   "finger_len": 1.03,
+   "palm_w": 0.92,
+   "knuckle": 0.45,
+   "taper": 0.84
+  },
+  "broad": {
+   "scale": 1.04,
+   "finger_len": 0.98,
+   "palm_w": 1.1,
+   "knuckle": 0.8,
+   "taper": 0.88
+  },
+  "feminine": {
+   "scale": 0.92,
+   "finger_len": 1.08,
+   "palm_w": 0.88,
+   "knuckle": 0.25,
+   "taper": 0.8
+  }
+ },
+ "cuff": {
+  "material": "washi_crimson",
+  "rings": [
+   [
+    -0.045,
+    0.0575
+   ],
+   [
+    -0.018,
+    0.0575
+   ],
+   [
+    0.002,
+    0.045
+   ],
+   [
+    0.024,
+    0.04
+   ]
+  ],
+  "wall": 0.004
+ },
+ "grip_socket": {
+  "note": "where the palm holds a handle, in the hand frame (l toward thumb, p palm side, d down the fingers): the handle line passes through `point`, running along `axis` (blade direction); psi = its angle from d toward l. Sword frame in the hand: x = axis, y = (cos psi, -sin psi) in (l, d), z = x cross y. The sword's own mount is tsuka.grip_x (guard-relative, default -0.075).",
+  "point": [
+   -0.02,
+   0.03,
+   0.045
+  ],
+  "psi_deg": 60.0,
+  "axis": [
+   0.866,
+   0.0,
+   0.5
+  ],
+  "grip_x": -0.075,
+  "tsuka_radii": [
+   0.0165,
+   0.0128
+  ],
+  "fit_gap_mm": {
+   "index": [
+    0.4,
+    -0.5,
+    3.4
+   ],
+   "middle": [
+    0.2,
+    -0.3,
+    -0.4
+   ],
+   "ring": [
+    2.1,
+    -0.2,
+    -0.2
+   ],
+   "pinky": [
+    5.1,
+    0.2,
+    -0.3
+   ],
+   "thumb": [
+    3.5,
+    -0.0,
+    -0.3
+   ],
+   "palm": -0.9
+  }
+ },
+ "finger_order": [
+  "index",
+  "middle",
+  "ring",
+  "pinky"
+ ],
+ "states": {
+  "note": "angles in DEGREES, 'palm-side positive'. fingers: [splay toward thumb, curl at knuckle, curl at middle joint, curl at tip joint]. thumb: per joint [adduct, curl, roll] for Th0 (base), Th1, Th2. A state may be a name, or a number 0-1 (open -> fist), or {state: name, curl: {finger: 0-1}}.",
+  "open": {
+   "index": [
+    4,
+    4,
+    2,
+    2
+   ],
+   "middle": [
+    0,
+    4,
+    3,
+    2
+   ],
+   "ring": [
+    -3,
+    6,
+    4,
+    3
+   ],
+   "pinky": [
+    -8,
+    8,
+    5,
+    3
+   ],
+   "thumb": [
+    [
+     10,
+     -4,
+     0
+    ],
+    [
+     0,
+     -3,
+     0
+    ],
+    [
+     0,
+     -2,
+     0
+    ]
+   ]
+  },
+  "relaxed": {
+   "index": [
+    3,
+    16,
+    24,
+    14
+   ],
+   "middle": [
+    0,
+    20,
+    28,
+    16
+   ],
+   "ring": [
+    -2,
+    24,
+    32,
+    18
+   ],
+   "pinky": [
+    -5,
+    28,
+    34,
+    20
+   ],
+   "thumb": [
+    [
+     -6,
+     8,
+     8
+    ],
+    [
+     0,
+     12,
+     0
+    ],
+    [
+     0,
+     12,
+     0
+    ]
+   ]
+  },
+  "fist": {
+   "index": [
+    0,
+    88,
+    100,
+    62
+   ],
+   "middle": [
+    0,
+    90,
+    102,
+    62
+   ],
+   "ring": [
+    0,
+    90,
+    100,
+    60
+   ],
+   "pinky": [
+    0,
+    88,
+    98,
+    58
+   ],
+   "thumb": [
+    [
+     -30,
+     28,
+     40
+    ],
+    [
+     0,
+     30,
+     0
+    ],
+    [
+     0,
+     40,
+     0
+    ]
+   ]
+  },
+  "sword-grip": {
+   "note": "solved by blender/character/hand_fit.py against the tsuka ellipse",
+   "index": [
+    -8.0,
+    61.0,
+    71.5,
+    28.4
+   ],
+   "middle": [
+    -8.0,
+    77.5,
+    78.0,
+    52.2
+   ],
+   "ring": [
+    -8.0,
+    94.0,
+    44.5,
+    75.5
+   ],
+   "pinky": [
+    -8.0,
+    99.2,
+    42.1,
+    15.6
+   ],
+   "thumb": [
+    [
+     -52.7,
+     70,
+     51.2
+    ],
+    [
+     0.4,
+     43.8,
+     -20
+    ],
+    [
+     20,
+     -10,
+     -20
+    ]
+   ]
+  }
+ }
 }

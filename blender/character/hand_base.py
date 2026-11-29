@@ -198,8 +198,13 @@ def resolve(spec):
         base = spec.get('state', base)
         over = spec.get('curl', {}) or {}
     elif isinstance(spec, (int, float)):
-        base = None
-        over = {'all': float(spec)}
+        v = float(spec)
+        if v < 0:                      # -1 = automatic: the base is relaxed (the sword code overrides it while holding)
+            base = 'relaxed'
+        elif v > 1.5:                  # 2 = the sword grip
+            base = 'sword-grip'
+        else:
+            base, over = None, {'all': v}
     elif isinstance(spec, str):
         base = spec
     if base is None:
@@ -258,3 +263,27 @@ def apply(J, side_letter, side, spec):
         if e is not None:
             e.rotation_euler = ang
     return st
+
+
+# ----------------------------------------------------------------------------- the grip mount (palm <-> handle)
+def mside(side):
+    """Hand-local (l, p, d) -> joint frame (world-aligned at rest), for side +1 (left) / -1 (right)."""
+    return Matrix(((0, -side, 0), (-1, 0, 0), (0, 0, -1)))
+
+
+def holder(side, grip_x=None):
+    """The sword's frame (guard at x = 0, blade +x, edge -y) expressed in the hand JOINT's frame, from the fitted grip
+    socket in library/hands.json: sword_world = hand_joint_world @ holder(side, grip_x). The handle line passes
+    through the palm's grip point; grip_x is where on the handle (metres from the guard, negative) that point sits
+    (front hand -0.075, rear hand about -0.19). The same mount serves both hands: the joint frames are world-aligned
+    on both sides, so the left palm lands on the far side of the handle automatically."""
+    g = data()['grip_socket']
+    xg = g.get('grip_x', -0.075) if grip_x is None else grip_x
+    a = math.radians(g['psi_deg'])
+    M = mside(side)
+    x, y = M @ Vector((math.sin(a), 0, math.cos(a))), M @ Vector((math.cos(a), 0, -math.sin(a)))
+    R = Matrix((x, y, x.cross(y))).transposed()
+    G = M @ Vector(g['point'])
+    H = R.to_4x4()
+    H.translation = G - R @ Vector((xg, 0, 0))
+    return H

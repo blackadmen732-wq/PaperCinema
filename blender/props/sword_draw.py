@@ -245,11 +245,17 @@ def _hand_fk(rig, p, H, side='r'):
     return M @ H
 
 
-def _err(M, T, wr):
+def _err(M, T, wr, full=False):
     """Position error, plus the turn that lines the hand's handle axis up with the target's. The twist ABOUT
     the handle is left free: a hand wraps round a handle at any roll, and the wrist cannot match a forced
     roll (that conflict alone left the hand 5-7 cm off the handle)."""
     e = list(T.translation - M.translation)
+    if full:                                                 # the whole frame, roll about the handle included
+        q = (T.to_3x3() @ M.to_3x3().inverted()).to_quaternion()
+        ax, ang = q.to_axis_angle()
+        if ang > math.pi:
+            ang -= 2 * math.pi
+        return e + [c * ang * wr for c in ax]
     a, b = M.to_3x3().col[0].normalized(), T.to_3x3().col[0].normalized()
     ax = a.cross(b)
     ang = math.atan2(ax.length, a.dot(b))
@@ -270,19 +276,19 @@ def _solve6(A, b):
     return [M[i][n] / M[i][i] if M[i][i] else 0.0 for i in range(n)]
 
 
-def _ik(rig, pose, target, H, iters, wr, lam, side):
+def _ik(rig, pose, target, H, iters, wr, lam, side, full=False):
     p = dict(pose)
     keys = arm_keys(side)
     for _ in range(iters):
         M = _hand_fk(rig, p, H, side)
-        e = _err(M, target, wr)
+        e = _err(M, target, wr, full)
         if sum(c * c for c in e) ** 0.5 < 1e-3:
             break
         Jc = []
         for k in keys:
             q = dict(p)
             q[k] += 1e-3
-            ek = _err(_hand_fk(rig, q, H, side), target, wr)
+            ek = _err(_hand_fk(rig, q, H, side), target, wr, full)
             Jc.append([(a - b) / 1e-3 for a, b in zip(e, ek)])   # -(d error)/dk = (d hand)/dk
         # J (6 x 7) = d hand / d angles ; dp = J^T (J J^T + lam^2 I)^-1 e
         Jm = [[Jc[k][i] for k in range(len(keys))] for i in range(6)]
@@ -296,13 +302,16 @@ def _ik(rig, pose, target, H, iters, wr, lam, side):
     return p
 
 
-def ik_arm(rig, pose, target, H, side='r', wr=0.25):
+def ik_arm(rig, pose, target, H, side='r', wr=0.25, full=False):
     """Return (pose with that arm turned so the hand grips `target`, gap in metres). Two passes: first the
     hand goes TO the handle (position only, always reachable here), then it turns along the handle without
     leaving it. One weighted pass got stuck 5-7 cm off."""
     p = _ik(rig, pose, target, H, 40, 0.0, 0.06, side)
-    p = _ik(rig, p, target, H, 40, wr, 0.06, side)
+    p = _ik(rig, p, target, H, 60 if full else 40, wr, 0.06, side, full)
+    if full:                                                  # a last pass with a light damping: sub-millimetre
+        p = _ik(rig, p, target, H, 40, wr, 0.01, side, True)
     M = _hand_fk(rig, p, H, side)
+    ik_arm.last_roll = round(math.degrees((target.to_3x3() @ M.to_3x3().inverted()).to_quaternion().angle), 2)
     ik_arm.last_angle = round(math.degrees(M.to_3x3().col[0].normalized().angle(
         target.to_3x3().col[0].normalized(), 0.0)), 1)
     return p, (target.translation - M.translation).length
@@ -404,6 +413,15 @@ class Draw:
         self._corr = {}                                     # side -> last frame's elbow-out correction
         self.max_corr_step = 0.25                           # rad per frame: the correction can't pop
         self.H = hand_holder()
+        self.paper_hands = 'rF0a' in rig.J                  # the volumetric hand (hand_base.py): its own grip mount
+        if self.paper_hands:
+            import hand_base as HB
+            self.H = HB.holder(-1)                           # the sword's frame in the right hand's joint frame
+            self.Hl = HB.holder(1)
+        else:
+            self.Hl = self.H
+        self.Hs = {'r': self.H, 'l': self.Hl}
+        self.finger_log = []                                 # (frame, side, weight) rows for the proof
         self.Mrest = saya_rest_in_torso()
         from part_registry import REST                     # noqa: the rig's rest joints
         self.torso_rest = Vector(REST['torso'])
@@ -564,7 +582,7 @@ class Draw:
             wl = 1.0 - _smooth((f - self.clear - self.let_go) / self.recover)
         if wl > 0:
             lt = frame(Y @ Vector((LEFT_AT, 0, 0)), Y.to_3x3().col[0])
-            solved, res = ik_arm(rig, pose, lt, self.H, side='l')
+            solved, res = ik_arm(rig, pose, lt, self.Hl, side='l')
             self.residual_l[f] = round(res, 3)
             pose = dict(pose)
             for k in arm_keys('l'):
@@ -576,7 +594,7 @@ class Draw:
             D = self._D()
             spot = D @ self.recover_at
             fist = Matrix.Translation(spot) @ D.to_3x3().to_4x4()
-            solved, _r = ik_arm(rig, pose, fist, self.H, side='l', wr=0.0)
+            solved, _r = ik_arm(rig, pose, fist, self.Hl, side='l', wr=0.0)
             pose = dict(pose)
             for k in arm_keys('l'):
                 pose[k] = pose[k] + (solved[k] - pose[k]) * (1.0 - wl)
@@ -586,8 +604,8 @@ class Draw:
             # both arms out of the body: the elbow swings out, a holding hand stays on what it holds
             self.caps.update()
             for side, held in (('r', w > 0.85 or phase == 'drawing'), ('l', wl > 0.85)):
-                hold = (rig.J[side + 'H'].matrix_world @ self.H) if held else None
-                fixed, b_, a_ = arm_keep_out(rig, pose, self.caps, side, hold=hold, H=self.H)
+                hold = (rig.J[side + 'H'].matrix_world @ self.Hs[side]) if held else None
+                fixed, b_, a_ = arm_keep_out(rig, pose, self.caps, side, hold=hold, H=self.Hs[side])
                 # rate-limit the correction so the elbow eases out instead of snapping on the frame it starts
                 prev = self._corr.get(side, {})
                 corr = {}
@@ -625,14 +643,14 @@ class Draw:
             if wl > 0.85:
                 final.append(('l', frame(Y @ Vector((LEFT_AT, 0, 0)), Y.to_3x3().col[0])))
             for side, tg in final:
-                solved, res = ik_arm(rig, pose, tg, self.H, side=side)
+                solved, res = ik_arm(rig, pose, tg, self.Hs[side], side=side)
                 pose = dict(pose)
                 for k in arm_keys(side):
                     pose[k] = solved[k]
                 if side == 'l':
                     # planted contact: the hand stays ON the scabbard, the elbow swings out of the belly in the
                     # SAME solve (re-gripping after the elbow pass used to drop the elbow back in)
-                    pose, _b, _a = arm_keep_out(rig, pose, self.caps.update(), 'l', hold=tg, H=self.H)
+                    pose, _b, _a = arm_keep_out(rig, pose, self.caps.update(), 'l', hold=tg, H=self.Hl)
                 self._corr[side] = {}
             if final:
                 rig.pose(pose)
@@ -678,7 +696,29 @@ class Draw:
             for ob in opens:
                 key_visible(ob, f, not holding[side])
             key_visible(grip, f, holding[side])
+        if self.paper_hands:
+            self._drive_fingers(f, pose, w, wl, phase, holding)
         return phase
+
+    def _drive_fingers(self, f, pose, w, wl, phase, holding):
+        """The fingers follow the SAME grip weights as the arm: the hand state of the pose channel (open / relaxed / a
+        curl / forced grip) blends to the solved sword grip by how far the hand has reached the handle, so the fingers
+        close as the hand arrives and open as it lets go; both sides, any pose, any frame order."""
+        import hand_base as HB
+        wr = _smooth(max(0.0, (w - 0.35) / 0.65)) if phase != 'drawn' else (1.0 if holding['r'] else 0.0)
+        wl_ = _smooth(max(0.0, (wl - 0.35) / 0.65)) if holding['l'] else 0.0
+        grip = HB.resolve('sword-grip')
+        for sd, sg, g in (('r', -1, wr), ('l', 1, wl_)):
+            ch = pose.get(sd + 'hand', -1)
+            base = HB.resolve(ch if ch is not None else -1)
+            if isinstance(ch, (int, float)):
+                if ch > 1.5:
+                    g = 1.0                                   # forced sword grip by key
+                elif ch >= 0:
+                    g = 0.0                                   # an acted state (open / curl): the key decides, not the sword
+            HB.apply(self.rig.J, sd, sg, HB.blend_states(base, grip, g))
+            self.finger_log.append((f, sd, round(g, 3)))
+        bpy.context.view_layer.update()
 
     def _throw_step(self, f, Y, pose, pose_in):
         """The scabbard throw for frame f (see set_throw). Returns (saya frame, pose, left hand holding or None)."""
@@ -687,7 +727,7 @@ class Draw:
         if f < T['grab']:                                   # reach: the left hand to the mouth of the scabbard
             wl = _smooth((f - g0) / T['reach'])
             lt = frame(Y @ Vector((LEFT_AT, 0, 0)), Y.to_3x3().col[0])
-            solved, _res = ik_arm(rig, pose, lt, self.H, side='l')
+            solved, _res = ik_arm(rig, pose, lt, self.Hl, side='l')
             pose = dict(pose)
             for k in arm_keys('l'):
                 pose[k] = pose[k] + (solved[k] - pose[k]) * wl
@@ -705,7 +745,7 @@ class Draw:
                 pose[k] = start + (pose_in[k] - start) * u
             rig.pose(pose)
             bpy.context.view_layer.update()
-            Yh = (rig.J['lH'].matrix_world @ self.H) @ Matrix.Translation((-LEFT_AT, 0, 0))
+            Yh = (rig.J['lH'].matrix_world @ self.Hl) @ Matrix.Translation((-LEFT_AT, 0, 0))
             self._last_held = (f, Yh)
             if f < T['release']:
                 return Yh, pose, True
@@ -790,6 +830,8 @@ class Draw:
 
     def add_hands(self, open_r, open_l, mat_r=None, mat_l=None):
         """Give this swordsman gripping hands (swapped with the open-hand objects open_r / open_l)."""
+        if self.paper_hands:                               # the real fingers close: no swapped-in grip object
+            return None, None
         coll = self.sword.users_collection[0]
         gr = build_grip_hand('GRIP_R', coll, self.rig.J['rH'], self.H, mat_r, radius=0.017)
         gl = build_grip_hand('GRIP_L', coll, self.rig.J['lH'], self.H, mat_l, radius=0.023, thumb_side=-1.0)

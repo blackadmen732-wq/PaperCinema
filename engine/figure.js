@@ -361,7 +361,12 @@ export function holdInHand(hand, prop, gripX = -0.06) {
   return holder;
 }
 
+// HAND STATE channels rhand / lhand (library/hands.json): -1 = automatic (the right hand grips while it holds a weapon,
+// the left grips inside a twoHand window, otherwise relaxed); 0..1 = a curl from open (0) to fist (1); 2 = the sword grip.
+// A key may also give a state NAME ("open", "relaxed", "fist", "grip"); resolveKeys turns it into the number.
+export const HAND_STATES = { auto: -1, open: 0, relaxed: 0.25, fist: 1, grip: 2, 'sword-grip': 2 };
 export const BASE_POSE = {
+  rhand: -1, lhand: -1,
   x: 0, y: 0, z: 0, ry: 0, rx: 0, rz: 0,
   tx: 0, ty: 0, tz: 0, hx: 0, hy: 0,
   rsx: 0.05, rsz: 0.12, rex: -0.15,
@@ -710,7 +715,7 @@ export function resolveKeys(keys, poses) {
     // or from the previous key when the key has no pose (an "overrides only" key).
     const joints = k.pose ? { ...BASE_POSE, ...named } : { ...last };
     const full = { ...joints, x: last.x, z: last.z, ry: last.ry, y: 0, rx: 0, rz: 0 };
-    for (const [key, v] of Object.entries(k)) if (key in BASE_POSE) full[key] = v;
+    for (const [key, v] of Object.entries(k)) if (key in BASE_POSE) full[key] = (key === 'rhand' || key === 'lhand') && typeof v === 'string' ? (HAND_STATES[v] ?? NaN) : v;
     // Last line of defence: nothing downstream may receive a joint past its limit, whatever made
     // it - an authored key, a named pose, a retargeted capture or an exaggerated move. Every
     // renderer reads this function's output, so clamping here is the one place that covers them
