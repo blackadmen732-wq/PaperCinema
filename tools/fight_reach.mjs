@@ -35,7 +35,7 @@ const poseNames = new Set();
 for (const m of used) for (const b of Array.isArray(MOVES[m]) ? MOVES[m] : []) if (b.pose) poseNames.add(b.pose);
 const stamp = crypto.createHash('sha1').update(JSON.stringify({
   moves: used.map((m) => [m, MOVES[m]]), poses: [...poseNames].sort().map((p) => [p, POSES[p]]),
-  fight: Object.fromEntries(used.map((m) => [m, FIGHT.moves[m].key ?? null])),
+  fight: Object.fromEntries(used.map((m) => [m, [FIGHT.moves[m].key ?? null, FIGHT.moves[m].role]])),
   figure: crypto.createHash('sha1').update(read('engine/figure.js')).digest('hex'),
 })).digest('hex').slice(0, 16);
 
@@ -87,11 +87,27 @@ for (const name of used) {
     speed = +(d.length() / Math.max(1e-3, tk - tp)).toFixed(2);
     if (d.length() > 1e-6) dir = r3(d.normalize());
   }
+  // the SWEEP into the key beat (attacks): the blade at 12 steps from the beat before the contact to the contact, the
+  // channels blended linearly. A block meets the swing somewhere on this arc, usually before the contact pose (an
+  // overhead block stops a vertical cut ABOVE the head, where the contact pose has already passed it).
+  let sweep;
+  if (def.role === 'attack' && ki > 0) {
+    const [t0, p0] = res[ki - 1], [t1, p1] = res[ki];
+    sweep = [];
+    for (let i = 0; i <= 12; i++) {
+      const u = i / 12, q = {};
+      for (const [c, v] of Object.entries(p1)) q[c] = typeof v === 'number' && typeof p0[c] === 'number' ? p0[c] + (v - p0[c]) * u : v;
+      poseAt(q);
+      const b = blade();
+      sweep.push({ dt: +(t0 + (t1 - t0) * u).toFixed(4), b20: r3(b.b20), b60: r3(b.b60), tip: r3(b.tip) });
+    }
+    poseAt(full);
+  }
   const last = res[res.length - 1][1];
   out.moves[name] = {
     key: ki, t: +tk.toFixed(3), len: +res[res.length - 1][0].toFixed(3),
     root: [+full.x.toFixed(3), +full.z.toFixed(3)], end: [+last.x.toFixed(3), +last.z.toFixed(3)],
-    blade: Object.fromEntries(Object.entries(B).map(([k, v]) => [k, r3(v)])), dir, speed, body,
+    blade: Object.fromEntries(Object.entries(B).map(([k, v]) => [k, r3(v)])), dir, speed, body, ...(sweep ? { sweep } : {}),
   };
 }
 fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');

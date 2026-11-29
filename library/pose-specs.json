@@ -1,9 +1,9 @@
 {
  "_about": "Sword poses stated by what they must DO, solved by tools/pose_solve.mjs into library/poses.json (node tools/pose_solve.mjs --write). Fighter frame: x = his LEFT, y up, z forward, metres; guard = the tsuba, dir = where the blade points, edge = the way the cutting edge faces. The arms are short (0.59 m), so a two-hand block keeps both hands near the middle: the overhead block points the tip to the fighter's RIGHT, so the left hand can close on the handle (with the tip to the left the left hand would have to reach 0.73 m across the face).",
  "uke-high": {
-  "base": "uke-high", "vary": ["rsx", "rsz", "rsy", "rex", "rfy", "rwx", "rwz"],
-  "guard": [-0.04, 1.8, 0.28], "dir": [-1, 0.1, 0.12], "edge": [0, 1, 0],
-  "note": "roof block against a vertical cut (shomen): the blade level over the head, tip to his right, edge up; the attacker's blade crosses it square"
+  "base": "uke-high", "vary": ["rsx", "rsz", "rsy", "rex", "rfy", "rwx", "rwz", "ty", "cy", "tz"],
+  "guard": [0.16, 1.8, 0.26], "dir": [-1, 0.1, 0.1], "edge": [0, 1, 0],
+  "note": "roof block against a vertical cut (shomen): the hands up on his LEFT, the blade level across the whole head to the tip on his right, edge up, so a cut down the middle meets the blade a fifth of the way along it (29 Nov: with the hands right of centre the middle of the head was bare and the bench clash missed by 31 cm)"
  },
  "uke-left": {
   "base": "uke-left", "vary": ["rsx", "rsz", "rsy", "rex", "rfy", "rwx", "rwz"],

@@ -181,7 +181,11 @@ function poseAll(tb) {
 // ---------- 3. EVENTS: contacts, whooshes, scrapes (in body time, 240 Hz) → window.EVENTS ----------
 const hero = cast[ids[0]], foe = cast[ids[1]];
 console.log('[motion] cast ready, analysing', performance.now() | 0);
-const C = combat.analyse({ film, fighters: [hero, foe], pose: poseAll, fps: FPS, dur: DUR, armed: hero.hidden || foe.hidden ? () => false : null });
+// a film with a fight layer (film.fights, engine/fight.js) has both fighters attacking: the contact speed must be the
+// blades' TRUE relative speed (29 Nov: Musashi's kesa clash on the fight bench read 0.09 m/s, intensity 0, because the
+// default rule takes the hero as the attacker). film.effects.symmetricContacts forces it either way.
+const C = combat.analyse({ film, fighters: [hero, foe], pose: poseAll, fps: FPS, dur: DUR, armed: hero.hidden || foe.hidden ? () => false : null,
+  symmetric: film.effects?.symmetricContacts ?? !!film.fights?.length });
 const { contacts, stops, bodyT } = C;
 CONTACTS = contacts;
 // THREE CLOCKS. film time t (what the viewer sees: camera, sound, post FX) → speed ramps (film.ramps) → world time s
