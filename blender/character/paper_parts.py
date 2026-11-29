@@ -46,12 +46,14 @@ class Fold:
 
     def __init__(self, ctx, jitter=0.0012, tri=0.7):
         self.ctx, self.rnd = ctx, ctx.rnd
-        self.sg, self.sx = ctx.side, ctx.socket.x
+        self.sg = ctx.side
+        self.sx = ctx.socket.x + ctx.side * getattr(ctx, 'dx', 0.0)      # per-body fit: the leg is not always on the socket
+        self.dy = getattr(ctx, 'dy', 0.0)
         self.bm = bmesh.new()
         self.jitter, self.tri = jitter, tri
 
     def P(self, lx, y, z):
-        return (self.sx + self.sg * lx, y, z)
+        return (self.sx + self.sg * lx, y + self.dy, z)
 
     def v(self, p, jit=True):
         j = self.jitter if jit else 0.0
@@ -97,7 +99,7 @@ class Fold:
             self.f((c, b, a) if flip else (c, a, b))
 
     def bm_local(self, v):
-        return ((v.co.x - self.sx) * self.sg, v.co.y, v.co.z)
+        return ((v.co.x - self.sx) * self.sg, v.co.y - self.dy, v.co.z)
 
     def orient_up(self):
         """Flip faces that point down: a strap lying over a foot must face up."""
@@ -112,7 +114,7 @@ class Fold:
         bad = []
         for f in self.bm.faces:
             c = f.calc_center_median()
-            lx, ly = (c.x - self.sx) * self.sg, c.y
+            lx, ly = (c.x - self.sx) * self.sg, c.y - self.dy
             n = f.normal
             if ((lx - cx) * n.x * self.sg + (ly - cy) * n.y) < 0:
                 bad.append(f)
@@ -297,7 +299,7 @@ def sock_top(y, size=1.0):
     return (st[0][2] if y > st[0][0] else st[-1][2]) * size
 
 
-def strap_path(zs, size, sgn, lift_on, y0=-0.094, x0=-0.022, xs=0.056, y1=-0.010, over=0.008):
+def strap_path(zs, size, sgn, lift_on, y0=-0.094, x0=-0.022, xs=0.056, y1=-0.010, over=0.008, const=0.0):
     """A thong / strap from the post between the toes, over the instep, down to the side of the sole."""
     pts = []
     for i in range(7):
@@ -305,7 +307,7 @@ def strap_path(zs, size, sgn, lift_on, y0=-0.094, x0=-0.022, xs=0.056, y1=-0.010
         y = lerp(y0, y1, t)
         x = lerp(x0, sgn * xs * size, t ** 0.8)
         top = sock_top(y, size) * (1.0 - 0.30 * abs(x) / (0.05 * size)) if lift_on else 0.0
-        z = zs + top + over * (1 - t) + 0.001
+        z = zs + top + over * (1 - t) + 0.001 + const
         if t > 0.75 and lift_on:
             z = lerp(z, zs + 0.004, (t - 0.75) / 0.25)
         pts.append((x, y, z))
@@ -377,13 +379,13 @@ def sandal(ctx, P, rnd):
         rr = float(P.get('thong_r', 0.0075))
         if th == 'arch':                               # geta: a wide flat band arching over the instep
             for sgn in (1, -1):
-                pts = strap_path(zs, ss, sgn, lift_on, over=0.016)
+                pts = strap_path(zs, ss, sgn, lift_on, over=0.016, const=float(P.get('thong_over', 0.012)))
                 ribbon(F, pts, float(P.get('thong_w', 0.022)), hint=(0, 0, 1))
             F.orient_up()
             F.done('geta_strap', [sheet(ctx, P, 'strap'), seam(ctx)], thickness=0.005)
         else:
             for sgn in (1, -1):
-                pipe(F, strap_path(zs, ss, sgn, lift_on, over=rr * 0.9), rr, n=5, lump=float(P.get('braid', 0.0)))
+                pipe(F, strap_path(zs, ss, sgn, lift_on, over=rr * 0.9, const=float(P.get('thong_over', 0.0))), rr, n=5, lump=float(P.get('braid', 0.0)))
             F.done('thong', [sheet(ctx, P, 'strap'), seam(ctx)], closed=True, rim=False)
     rim = P.get('rim')
     if rim:                                            # a braided rope round the edge of the sole (waraji)
@@ -505,7 +507,8 @@ def axis_rest(ctx, P):
 
 @base('wrap')
 def wrap(ctx, P, rnd):
-    """A folded tube round a limb with spiral bands, lacing and ragged ends: leg wraps, shin guards, bracers, forearm wraps."""
+    """A folded tube round a limb with spiral bands, tie bands, lacing and ragged ends: leg wraps, shin guards, bracers,
+    forearm wraps.  Everything is data: sides, rings, flute (alternate facets pushed in), crumple, ragged, spiral, bands, lacing, knot."""
     S, sg = ctx.socket, ctx.side
     L = float(P.get('length', 0.30))
     z_top = S.z + float(P.get('top', 0.0))
@@ -513,152 +516,180 @@ def wrap(ctx, P, rnd):
     r0, r1 = float(P.get('r_top', 0.075)), float(P.get('r_bot', 0.060))
     n = int(P.get('sides', 7))
     cy = float(P.get('y', 0.0))
-    bone = P.get('bone_override')
-
-    def ring_c(t):                                      # t: 0 at the top, 1 at the bottom
-        return (0.0, cy, lerp(z_top, z_bot, t))
+    sq = float(P.get('squash', 0.95))
+    bo = P.get('bone_override')
 
     def rad(t):
-        return lerp(r0, r1, t)
-    out = None
+        return lerp(r0, r1, t) * (1 + float(P.get('belly', 0.0)) * math.sin(math.pi * t))
+
+    def put(F, name, mats, **kw):
+        ob = F.done(name, mats, **kw)
+        if ob and bo:
+            ob['pc_bone'] = ('l' if sg > 0 else 'r') + bo
+        return ob
     F = Fold(ctx, jitter=float(P.get('jitter', 0.0012)), tri=float(P.get('tri', 0.7)))
-    # the body tube: `rings` stations, ragged hem (data: ragged = amplitude in m)
     nr = int(P.get('rings', 5))
+    rag, fl = float(P.get('ragged', 0.0)), float(P.get('flute', 0.0))
     rg = []
-    rag = float(P.get('ragged', 0.0))
     for k in range(nr):
         t = k / (nr - 1)
-        rg.append(section(ring_c(t), rad(t), rad(t) * float(P.get('squash', 0.95)), 0, n, phase=0.2))
+        ring = section((0.0, cy, lerp(z_top, z_bot, t)), rad(t), rad(t) * sq, 0, n, phase=0.2)
+        if fl:                                           # alternate facets pushed in: pleats you can point at
+            ring = [(x * (1 - fl * ((i + k) % 2)), cy + (y - cy) * (1 - fl * ((i + k) % 2)), z) for i, (x, y, z) in enumerate(ring)]
+        rg.append(ring)
     vs = F.rings(rg)
-    if rag:                                            # ragged ends: drag alternate bottom verts down / top up, a torn hem
+    if rag:
         for i, v in enumerate(vs[-1]):
             v.co.z -= rag * (0.4 + 0.6 * ((i * 7919) % 5) / 4)
         for i, v in enumerate(vs[0]):
             v.co.z += rag * 0.5 * (((i * 104729) % 3) / 2)
-    out = F.done('wrap_tube', [sheet(ctx, P, 'body'), seam(ctx)], thickness=float(P.get('thick', 0.004)))
-    if out and P.get('bone_override'):
-        out['pc_bone'] = ('l' if sg > 0 else 'r') + P['bone_override']
-    # spiral bands: bandages / cord lacing
+    out = put(F, 'wrap_tube', [sheet(ctx, P, 'body'), seam(ctx)], thickness=float(P.get('thick', 0.004)))
     sp = P.get('spiral')
     if sp:
         F2 = Fold(ctx, jitter=0.0005, tri=0.2)
         cnt = int(sp.get('bands', 2))
-        for b in range(cnt):
+        steps = int(sp.get('steps', max(24, int(float(sp.get('turns', 2.0)) * n * 3))))
+        for b_ in range(cnt):
             pts = []
-            steps = int(sp.get('steps', 14))
             for i in range(steps + 1):
                 t = lerp(sp.get('t0', 0.05), sp.get('t1', 0.95), i / steps)
                 a = (i / steps) * math.pi * 2 * float(sp.get('turns', 2.0)) * (1 if sp.get('dir', 1) > 0 else -1) \
-                    + b * (2 * math.pi / cnt) + math.pi * 1.5
-                r = rad(t) + 0.003 + (0.001 if i % 2 else 0.0)
-                pts.append((r * math.cos(a), cy + r * math.sin(a) * float(P.get('squash', 0.95)), lerp(z_top, z_bot, t)))
+                    + b_ * (2 * math.pi / cnt) + math.pi * 1.5
+                r = rad(t) + float(sp.get('lift', 0.005))
+                pts.append((r * math.cos(a), cy + r * math.sin(a) * sq, lerp(z_top, z_bot, t)))
             ribbon(F2, pts, float(sp.get('width', 0.026)), flare=float(sp.get('flare', 0.0)), around=(0.0, cy))
         F2.orient_out(0.0, cy)
-        ob = F2.done('wrap_band', [sheet(ctx, P, 'band'), seam(ctx)], thickness=float(sp.get('thick', 0.003)))
-        if ob and P.get('bone_override'):
-            ob['pc_bone'] = ('l' if sg > 0 else 'r') + P['bone_override']
-    # lacing across a front seam: X cords between two rows of eyelets, bows at the top
+        put(F2, 'wrap_band', [sheet(ctx, P, 'band'), seam(ctx)], thickness=float(sp.get('thick', 0.003)))
+    # tie bands: flat rings round the limb at t, optional bow at the front (the board's guards tie at the ankle)
+    bands = P.get('bands')
+    if bands:
+        F5, F6 = Fold(ctx, jitter=0.0004, tri=0.2), Fold(ctx, jitter=0.0004, tri=0.2)
+        for bd in bands:
+            t, w = float(bd['t']), float(bd.get('w', 0.03))
+            pts = []
+            for i in range(n * 2 + 1):
+                a = i / (n * 2) * math.pi * 2 + 0.2 + (math.pi / n) * 0
+                r = rad(t) + float(bd.get('lift', 0.006))
+                pts.append((r * math.cos(a), cy + r * math.sin(a) * sq, lerp(z_top, z_bot, t)))
+            ribbon(F5, pts, w, around=(0.0, cy))
+            if bd.get('bow'):
+                r = rad(t) + 0.008
+                bow(F6, (0.0, cy - r * sq, lerp(z_top, z_bot, t)), float(bd.get('bow_size', 0.022)))
+                for sgn in (-1, 1):
+                    ribbon(F6, [(sgn * 0.006, cy - r * sq - 0.004, lerp(z_top, z_bot, t) - 0.004),
+                                (sgn * 0.016, cy - r * sq - 0.008, lerp(z_top, z_bot, t) - 0.030),
+                                (sgn * 0.026, cy - r * sq - 0.004, lerp(z_top, z_bot, t) - 0.060)], 0.010, hint=(1, 0, 0))
+        F5.orient_out(0.0, cy)
+        put(F5, 'wrap_bands', [sheet(ctx, P, 'band'), seam(ctx)], thickness=0.004)
+        put(F6, 'wrap_bow', [sheet(ctx, P, 'knot'), seam(ctx)], thickness=0.003)
     lc = P.get('lacing')
     if lc:
         F3 = Fold(ctx, jitter=0.0003, tri=0.2)
         eye = int(lc.get('eyelets', 5))
         gap = float(lc.get('gap', 0.022))
         a_front = -math.pi / 2
+
         def on(t, side_):
-            r = rad(t) + 0.004
+            r = rad(t) + float(lc.get('lift', 0.006))
             a = a_front + side_ * gap / r
-            return (r * math.cos(a), cy + r * math.sin(a) * float(P.get('squash', 0.95)), lerp(z_top, z_bot, t))
+            return (r * math.cos(a), cy + r * math.sin(a) * sq, lerp(z_top, z_bot, t))
         t0, t1 = float(lc.get('t0', 0.10)), float(lc.get('t1', 0.90))
         for k in range(eye - 1):
             ta, tb = lerp(t0, t1, k / (eye - 1)), lerp(t0, t1, (k + 1) / (eye - 1))
-            pipe(F3, [on(ta, -1), on(tb, 1)], float(lc.get('r', 0.0032)), n=3)
-            pipe(F3, [on(ta, 1), on(tb, -1)], float(lc.get('r', 0.0032)), n=3)
-        ob = F3.done('wrap_lacing', [sheet(ctx, P, 'lacing'), seam(ctx)], closed=True, rim=False)
-        if ob and P.get('bone_override'):
-            ob['pc_bone'] = ('l' if sg > 0 else 'r') + P['bone_override']
-    # a tied knot with two tails at the front (bracer cord, wrap end)
+            pipe(F3, [on(ta, -1), on(tb, 1)], float(lc.get('r', 0.0032)), n=4)
+            pipe(F3, [on(ta, 1), on(tb, -1)], float(lc.get('r', 0.0032)), n=4)
+        put(F3, 'wrap_lacing', [sheet(ctx, P, 'lacing'), seam(ctx)], closed=True, rim=False)
     kn = P.get('knot')
     if kn:
         F4 = Fold(ctx, jitter=0.0004, tri=0.2)
         t = float(kn.get('t', 0.5))
-        r = rad(t) + 0.006
-        c = (0.0, cy - r * float(P.get('squash', 0.95)), lerp(z_top, z_bot, t))
-        bow(F4, (c[0], c[1], c[2]), float(kn.get('size', 0.014)))
+        r = rad(t) + 0.008
+        c = (0.0, cy - r * sq, lerp(z_top, z_bot, t))
+        bow(F4, c, float(kn.get('size', 0.014)))
         for sgn in (-1, 1):
             ribbon(F4, [(sgn * 0.004, c[1] - 0.004, c[2] - 0.004), (sgn * 0.010, c[1] - 0.006, c[2] - 0.026),
                         (sgn * 0.016, c[1] - 0.004, c[2] - float(kn.get('tail', 0.045)))], 0.007, hint=(1, 0, 0))
-        ob = F4.done('wrap_knot', [sheet(ctx, P, 'knot'), seam(ctx)], thickness=0.003)
-        if ob and P.get('bone_override'):
-            ob['pc_bone'] = ('l' if sg > 0 else 'r') + P['bone_override']
+        put(F4, 'wrap_knot', [sheet(ctx, P, 'knot'), seam(ctx)], thickness=0.003)
     return out
 
 
 # =========================================================================== GUARD (plates over a joint)
 @base('guard')
 def guard(ctx, P, rnd):
-    """A folded plate over a joint (knee guard, shin plate): a faceted dome or a flat shield, lapped side wings,
-    optional ridge, and a cord band round the limb."""
+    """A faceted shield over a joint (knee guard, shin plate, bracer plate): a kite of rows and columns, domed at the middle,
+    wings bent back round the limb, optional lapped plates above/below, and a strap round the limb with a square buckle."""
     S, sg = ctx.socket, ctx.side
     W, H = float(P.get('width', 0.115)), float(P.get('height', 0.13))
-    cy = float(P.get('y', -0.065))
+    r = float(P.get('limb_r', 0.070))              # radius of what it covers: the plate stands off by `stand`
+    cy = float(P.get('y', 0.0)) - r - float(P.get('stand', 0.008))
     zc = S.z + float(P.get('top', 0.0)) - H / 2
-    r = float(P.get('limb_r', 0.070))
-    F = Fold(ctx, jitter=float(P.get('jitter', 0.0012)), tri=0.5)
-    # the main shield: a kite of rows, widest at the middle, pulled forward at the centre (a ridge down the front)
-    rows = int(P.get('rows', 5))
-    ridge = float(P.get('ridge', 0.018))
-    cols = int(P.get('cols', 5))
+    bo = P.get('bone_override')
+
+    def put(F, name, mats, **kw):
+        ob = F.done(name, mats, **kw)
+        if ob and bo:
+            ob['pc_bone'] = ('l' if sg > 0 else 'r') + bo
+        return ob
+    rows, cols = int(P.get('rows', 6)), int(P.get('cols', 5))
+    dome = float(P.get('dome', 0.024))
+    bend = float(P.get('bend', 0.9))                # radians the wings wrap round the limb
+    peak = float(P.get('peak', 0.4))                # where the kite is widest (0 top .. 1 bottom)
+    F = Fold(ctx, jitter=float(P.get('jitter', 0.0012)), tri=0.6)
+
+    def width(t):
+        k = (t / peak) if t < peak else ((1 - t) / (1 - peak))
+        return W / 2 * (0.42 + 0.58 * k ** 0.8)
     grid = []
     for i in range(rows):
         t = i / (rows - 1)
-        w = W / 2 * (1 - float(P.get('taper', 0.35)) * abs(t - 0.45) * 2 * 0.9 - (0.0 if 0 < t < 1 else 0.12))
-        z = zc + H / 2 - t * H
-        rowv = []
+        row = []
         for j in range(cols):
-            s = j / (cols - 1) * 2 - 1
-            fwd = ridge * (1 - abs(s)) ** 1.3 * (1 - 0.35 * abs(t - 0.5) * 2)
-            rowv.append((s * w, cy - fwd - r * (1 - math.cos(s * 0.9)) * -0.0, z + abs(s) * 0.0))
-        grid.append(rowv)
+            u = j / (cols - 1) * 2 - 1
+            lift = dome * (1 - abs(u) ** 1.6) * (1 - (2 * t - 1) ** 2 * 0.55)
+            ang = u * bend * (width(t) / (W / 2))
+            R = r + float(P.get('stand', 0.008))
+            row.append((R * math.sin(ang), P.get('y', 0.0) - R * math.cos(ang) - lift, zc + H / 2 - t * H))
+        grid.append(row)
     vs = [[F.v(p) for p in row] for row in grid]
-    for a, b in zip(vs, vs[1:]):
+    for a_, b_ in zip(vs, vs[1:]):
         for j in range(cols - 1):
-            F.quad(a[j], a[j + 1], b[j + 1], b[j])
-    # bend the wings back round the leg
-    for row in vs:
-        for j, v in enumerate(row):
-            s = abs(j / (cols - 1) * 2 - 1)
-            lx, ly = (v.co.x - F.sx) * sg, v.co.y
-            ly += (s ** 2) * float(P.get('wrap', 0.035))
-            v.co = Vector(F.P(lx, ly, v.co.z))
-    ob = F.done('guard_plate', [sheet(ctx, P, 'plate'), seam(ctx)], thickness=float(P.get('thick', 0.006)))
-    if ob and P.get('bone_override'):
-        ob['pc_bone'] = ('l' if sg > 0 else 'r') + P['bone_override']
-    # lapped plates above and below
-    for nm, dz, k in (('lap_top', H / 2 + 0.004, 1), ('lap_bot', -H / 2 - 0.004, -1)):
-        if not P.get(nm.split('_')[1] + '_lap', True):
-            continue
-        F2 = Fold(ctx, jitter=0.0008, tri=0.4)
-        w2, h2 = W * 0.42, float(P.get('lap_h', 0.040))
-        zz = zc + dz
-        pts = [(-w2, cy + 0.004, zz), (w2, cy + 0.004, zz), (w2 * 0.85, cy - 0.012, zz - k * h2 * 0.4), (0, cy - 0.020, zz - k * h2),
-               (-w2 * 0.85, cy - 0.012, zz - k * h2 * 0.4)]
-        vv = [F2.v(p) for p in pts]
-        F2.f(vv)
-        o2 = F2.done('guard_' + nm, [sheet(ctx, P, 'lap'), seam(ctx)], thickness=0.0055)
-        if o2 and P.get('bone_override'):
-            o2['pc_bone'] = ('l' if sg > 0 else 'r') + P['bone_override']
-    # cord band round the limb behind the plate
-    if P.get('cord', True):
-        F3 = Fold(ctx, jitter=0.0003, tri=0.2)
-        for dz in (H * 0.30, -H * 0.30):
+            F.quad(a_[j], a_[j + 1], b_[j + 1], b_[j])
+    ob = put(F, 'guard_plate', [sheet(ctx, P, 'plate'), seam(ctx)], thickness=float(P.get('thick', 0.006)))
+    # a ridge cap: a narrow raised strip down the middle (the board's guard has a centre fold, and a rim)
+    if P.get('rim', True):
+        F2 = Fold(ctx, jitter=0.0006, tri=0.3)
+        pts = []
+        for i in range(rows):
+            t = i / (rows - 1)
+            R = r + float(P.get('stand', 0.008)) + 0.003
+            pts.append((0.0, P.get('y', 0.0) - R - dome * (1 - (2 * t - 1) ** 2 * 0.55), zc + H / 2 - t * H))
+        ribbon(F2, pts, float(P.get('rim_w', 0.014)), hint=(0, -1, 0))
+        F2.orient_out(0.0, P.get('y', 0.0))
+        put(F2, 'guard_ridge', [sheet(ctx, P, 'rim'), seam(ctx)], thickness=0.004)
+    # strap round the limb at the side with a buckle
+    if P.get('strap', True):
+        F3 = Fold(ctx, jitter=0.0004, tri=0.2)
+        for dz in P.get('strap_at', [0.0]):
             pts = []
-            for i in range(9):
-                a = lerp(-1.2, 1.2, i / 8) - math.pi / 2
-                pts.append((r * math.cos(a), r * math.sin(a) * 0.95, zc + dz))
-            pipe(F3, pts, 0.0040, n=4, cap=True)
-        o3 = F3.done('guard_cord', [sheet(ctx, P, 'cord'), seam(ctx)], closed=True, rim=False)
-        if o3 and P.get('bone_override'):
-            o3['pc_bone'] = ('l' if sg > 0 else 'r') + P['bone_override']
+            R = r + float(P.get('stand', 0.008)) + 0.004
+            for i in range(17):
+                a = i / 16 * math.pi * 2 + 0.3
+                pts.append((R * math.cos(a), P.get('y', 0.0) + R * math.sin(a) * 0.96, zc + float(dz)))
+            ribbon(F3, pts, float(P.get('strap_w', 0.022)), around=(0.0, P.get('y', 0.0)))
+            xb = R * 1.0
+            bk = Fold(ctx, jitter=0.0003, tri=0.2)
+        F3.orient_out(0.0, P.get('y', 0.0))
+        put(F3, 'guard_strap', [sheet(ctx, P, 'strap'), seam(ctx)], thickness=0.004)
+        F4 = Fold(ctx, jitter=0.0003, tri=0.2)
+        for dz in P.get('strap_at', [0.0]):
+            R = r + float(P.get('stand', 0.008)) + 0.006
+            bm_ = F4.bm
+            cxs, cys, czs = R * math.cos(0.3), P.get('y', 0.0) + R * math.sin(0.3) * 0.96, zc + float(dz)
+            q = [(cxs + 0.003, cys - 0.016, czs - 0.015), (cxs + 0.003, cys + 0.016, czs - 0.015),
+                 (cxs + 0.003, cys + 0.016, czs + 0.015), (cxs + 0.003, cys - 0.016, czs + 0.015)]
+            qq = [F4.v(p_, jit=False) for p_ in q]
+            F4.f(qq)
+        put(F4, 'guard_buckle', [sheet(ctx, P, 'buckle'), seam(ctx)], thickness=0.006)
     return ob
 
 
@@ -681,7 +712,11 @@ def register(path=PARTS_FILE):
 
         def _make(fn=fn, e=e):
             def _built(ctx, P, rnd):
-                return fn(ctx, P, rnd)
+                ctx.dx, ctx.dy = float(P.get('dx', 0.0)), float(P.get('dy', 0.0))
+                try:
+                    return fn(ctx, P, rnd)
+                finally:
+                    ctx.dx = ctx.dy = 0.0
             _built.__doc__ = e.get('label', e['base'])
             return _built
         reg.part(pid, slot=e['slot'], socket=socks, bone=e.get('bone'), bones=None, rigid=True,

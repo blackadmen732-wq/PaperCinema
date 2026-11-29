@@ -28,6 +28,7 @@ def arg(n, d=None):
     return ARGV[ARGV.index('--' + n) + 1] if '--' + n in ARGV else d
 
 
+SURF = {'angle': 36.0, 'ink': 0.85, 'width': 0.003, 'light': 0.55, 'mottle': 0.12, 'mottle_scale': 7.0, 'ao': 0.35}
 REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
 
 
@@ -58,7 +59,7 @@ def main():
     out = arg('out', 'output/fold')
     res = int(arg('res', 360))
     samples = int(arg('samples', 24))
-    body = arg('body', 'kojiro-ai2-paper')
+    body = arg('body', 'kojiro-ai2')
     pose = arg('pose', 'neutral')
     os.makedirs(out, exist_ok=True)
     report = {}
@@ -67,10 +68,9 @@ def main():
         # ---- alone: just this part (left side), on the rig, no body
         bpy.ops.wm.read_factory_settings(use_empty=True)
         sc = bpy.context.scene
-        ent = {'part': pid}
+        ent = {'part': pid, **({'params': json.loads(arg('params'))} if arg('params') else {})}
         if len(spec['socket']) > 1:
             ent['sockets'] = [spec['socket'][0]]
-        SURF = {'angle': 36.0, 'ink': 0.85, 'width': 0.003, 'light': 0.55, 'mottle': 0.12, 'mottle_scale': 7.0, 'ao': 0.35}
         ch = MB.build({'id': 'alone', 'parts': [ent], 'surface': SURF}, pose='neutral')
         MB.studio(sc, arg('light', 'neutral'))
         MB.render_settings(sc, f'{res}x{res}', samples)
@@ -88,7 +88,8 @@ def main():
         drop = arg('drop')
         if drop:
             tmp['drop'] = drop.split(',')
-        tmp['add'] = [{'part': pid}]
+        tmp['add'] = [{'part': pid, **({'params': json.loads(arg('params'))} if arg('params') else {})}]
+        tmp['surface'] = SURF
         tp = os.path.join(out, '_tmp-recipe.json')
         json.dump(tmp, open(tp, 'w'))
         recipe = MB.load_recipe(tp)

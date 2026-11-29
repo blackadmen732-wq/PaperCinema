@@ -15,7 +15,7 @@ C = a.cell
 rows = []
 for r in a.rows:
     pid, board, *rest = r.split(':')
-    body = rest[0] if rest else 'kojiro-ai2-paper'
+    body = rest[0] if rest else 'kojiro-ai2'
     cells = []
     bp = f'output/boards/{board}.png'
     cells.append(Image.open(bp).convert('RGB') if os.path.exists(bp) else Image.new('RGB', (C, C), (30, 30, 30)))

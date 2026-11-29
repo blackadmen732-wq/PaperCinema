@@ -232,22 +232,67 @@
       "knee.R"
     ],
     "params": {
-      "length": 0.32,
-      "top": -0.03,
-      "r_top": 0.085,
-      "r_bot": 0.068,
-      "sides": 6,
+      "length": 0.34,
+      "top": -0.02,
+      "r_top": 0.075,
+      "r_bot": 0.066,
+      "sides": 8,
       "rings": 4,
+      "flute": 0.04,
+      "jitter": 0.0016,
       "lacing": {
         "eyelets": 6,
         "gap": 0.022,
-        "t0": 0.08,
-        "t1": 0.92
-      }
+        "t0": 0.12,
+        "t1": 0.8,
+        "r": 0.0034
+      },
+      "bands": [
+        {
+          "t": 0.04,
+          "w": 0.03
+        },
+        {
+          "t": 0.9,
+          "w": 0.05,
+          "bow": true,
+          "bow_size": 0.024
+        }
+      ]
     },
     "palette": {
-      "body": "card_charcoal",
-      "lacing": "washi_crimson"
+      "body": [
+        "washi_natural",
+        [
+          0.6,
+          0.47,
+          0.31
+        ]
+      ],
+      "lacing": [
+        "washi_natural",
+        [
+          0.69,
+          0.54,
+          0.356
+        ]
+      ],
+      "band": [
+        "washi_natural",
+        [
+          0.54,
+          0.423,
+          0.279
+        ]
+      ],
+      "knot": [
+        "washi_natural",
+        [
+          0.54,
+          0.423,
+          0.279
+        ]
+      ]
     }
   },
   "wrap_leg_ragged": {
@@ -259,35 +304,54 @@
       "knee.R"
     ],
     "params": {
-      "length": 0.34,
+      "length": 0.36,
       "top": -0.02,
-      "r_top": 0.082,
-      "r_bot": 0.064,
+      "r_top": 0.085,
+      "r_bot": 0.062,
+      "belly": 0.18,
       "sides": 7,
-      "rings": 5,
+      "rings": 6,
       "ragged": 0.02,
+      "jitter": 0.0055,
+      "flute": 0.1,
       "spiral": {
         "bands": 2,
-        "turns": 2.2,
-        "width": 0.034,
-        "flare": 0.2
-      }
+        "turns": 1.6,
+        "width": 0.036,
+        "flare": 0.15
+      },
+      "bands": [
+        {
+          "t": 0.93,
+          "w": 0.04,
+          "bow": true,
+          "bow_size": 0.02
+        }
+      ]
     },
     "palette": {
       "body": [
         "washi_natural",
         [
-          0.52,
-          0.45,
-          0.32
+          0.57,
+          0.446,
+          0.294
         ]
       ],
       "band": [
         "washi_natural",
         [
-          0.43,
-          0.36,
-          0.24
+          0.468,
+          0.367,
+          0.242
+        ]
+      ],
+      "knot": [
+        "washi_natural",
+        [
+          0.48,
+          0.376,
+          0.248
         ]
       ]
     }
@@ -301,16 +365,52 @@
       "knee.R"
     ],
     "params": {
-      "width": 0.115,
-      "height": 0.13,
-      "y": -0.07,
-      "limb_r": 0.075,
-      "ridge": 0.022
+      "width": 0.13,
+      "height": 0.15,
+      "limb_r": 0.08,
+      "top": 0.08,
+      "rows": 6,
+      "cols": 5,
+      "dome": 0.03,
+      "bend": 1.0,
+      "peak": 0.35,
+      "strap_at": [
+        0.0
+      ]
     },
     "palette": {
-      "plate": "card_charcoal",
-      "lap": "card_oxblood",
-      "cord": "washi_crimson"
+      "plate": [
+        "washi_natural",
+        [
+          0.6,
+          0.47,
+          0.31
+        ]
+      ],
+      "rim": [
+        "washi_natural",
+        [
+          0.69,
+          0.54,
+          0.356
+        ]
+      ],
+      "strap": [
+        "washi_natural",
+        [
+          0.51,
+          0.399,
+          0.264
+        ]
+      ],
+      "buckle": [
+        "washi_natural",
+        [
+          0.66,
+          0.517,
+          0.341
+        ]
+      ]
     }
   }
 }
