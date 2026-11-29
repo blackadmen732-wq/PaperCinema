@@ -1,0 +1,60 @@
+{
+  "id": "ronin-ai-fold",
+  "name": "Ronin - generated body with folded board parts",
+  "extends": "ronin-ai.json",
+  "note": "ronin-ai with geta, laced shin guards, knee guards, a neck bandana, layered bracers and a ragged skirt over the generated hakama top.",
+  "drop": [
+    "ronin_hakama"
+  ],
+  "add": [
+    {
+      "part": "sandal_geta"
+    },
+    {
+      "part": "wrap_shin_laced",
+      "params": {
+        "dx": 0.09,
+        "r_top": 0.115,
+        "r_bot": 0.078,
+        "length": 0.3,
+        "top": -0.1
+      }
+    },
+    {
+      "part": "guard_knee",
+      "params": {
+        "dx": 0.09,
+        "limb_r": 0.12,
+        "top": 0.1
+      }
+    },
+    {
+      "part": "wrap_bracer_layered",
+      "params": {
+        "top": -0.11,
+        "length": 0.2,
+        "r_top": 0.068,
+        "r_bot": 0.054
+      }
+    },
+    {
+      "part": "skirt_ragged"
+    },
+    {
+      "part": "band_bandana",
+      "params": {
+        "z": 0.0,
+        "rx": 0.095,
+        "ry": 0.09
+      }
+    },
+    {
+      "part": "small_pouch",
+      "params": {
+        "y": -0.09,
+        "z": -0.06,
+        "x": 0.03
+      }
+    }
+  ]
+}

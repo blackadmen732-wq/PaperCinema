@@ -1,0 +1,33 @@
+{
+  "id": "musashi-ai-fold",
+  "name": "Musashi - generated body with folded board parts",
+  "extends": "musashi-ai.json",
+  "note": "musashi-ai with tabi boots, a wrap hakama in place of the generated hakama top, a kasa, a big bow on the sash and ragged leg wraps.",
+  "drop": [
+    "musashi_hakama"
+  ],
+  "add": [
+    {
+      "part": "boot_tabi"
+    },
+    {
+      "part": "skirt_wrap_hakama"
+    },
+    {
+      "part": "hat_kasa"
+    },
+    {
+      "part": "band_big_bow"
+    },
+    {
+      "part": "wrap_leg_ragged",
+      "params": {
+        "dx": 0.1,
+        "r_top": 0.12,
+        "r_bot": 0.085,
+        "top": -0.08,
+        "length": 0.3
+      }
+    }
+  ]
+}
