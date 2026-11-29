@@ -635,6 +635,47 @@ def hide_internal_faces(objs, bind):
     return removed
 
 
+def trim_forearm_to_sleeve(built):
+    """A generated sleeve (the AI body sections) is a lumpy shell: the procedural forearm tube that used to run up
+    inside it pokes through its wall (hundreds of crossings, to 0.28 m below the elbow). The visible forearm now STARTS
+    AT THE SLEEVE'S HEM: the sleeve is the joint cover, the shell appears below it. The top ring is moved down to the
+    hem (never below a stub above the cuff) and the radius follows the original profile. Recipes with the folded
+    hanging sleeve (tamoto) are untouched: that sleeve is built to wrap the forearm."""
+    moved = []
+    for fa in [o for o in built if o.get('pc_recipe') == 'forearm_folded']:
+        side = fa.get('pc_socket', '.R')[-1]
+        sl = [o for o in built if o.type == 'MESH' and o.get('pc_socket', '').endswith('.' + side)
+              and reg.PARTS.get(o.get('pc_recipe', ''), {}).get('slot') in ('sleeve_upper', 'sleeve_hanging')
+              and o.get('pc_recipe') not in ('tamoto_wide', 'tamoto_narrow', 'sleeve_upper_folded', 'kote_narrow')]
+        vs = fa.data.vertices
+        if not sl or len(vs) != 15:
+            continue
+        hem = min((o.matrix_world @ v.co).z for o in sl for v in o.data.vertices)
+        rings = [[vs[i * 5 + k].co.copy() for k in range(5)] for i in range(3)]
+        z = [r[0].z for r in rings]
+        cx = sum(v.x for v in rings[0]) / 5
+        rad = [sum(((v.x - cx) ** 2 + v.y ** 2) ** 0.5 for v in r) / 5 for r in rings]
+        end = z[2]
+        top = max(min(hem, end + 0.12), end - 0.0) if hem > end else end + 0.03      # a hem below the wrist: a stub
+        top = min(top - 0.015, z[0])                       # a 15 mm margin: the hem is skinned and moves
+        if top >= z[1]:                                      # the hem is above the middle ring: keep the original rings
+            top = max(top, z[1] + 0.02)
+        zs = [top, (top + end) / 2, end]
+
+        def r_at(zz):
+            if zz >= z[1]:
+                return rad[1] + (rad[0] - rad[1]) * (zz - z[1]) / max(z[0] - z[1], 1e-6)
+            return rad[2] + (rad[1] - rad[2]) * (zz - z[2]) / max(z[1] - z[2], 1e-6)
+        for i in range(3):
+            for k in range(5):
+                v = vs[i * 5 + k]
+                ang = math.atan2(v.co.y, v.co.x - cx)
+                v.co = Vector((cx + r_at(zs[i]) * math.cos(ang), r_at(zs[i]) * math.sin(ang), zs[i]))
+        fa.data.update()
+        moved.append((fa.name, round(z[0] - top, 3)))
+    return moved
+
+
 # =========================================================================== build
 def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=None, name=None,
           seed=None, pose_overrides=None):
@@ -705,6 +746,8 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
     bpy.context.view_layer.update()
     import proportion_fit as PF            # size the parts from the character's canon (docs/PROPORTIONS.md)
     report += PF.fit(built, recipe)
+    for nm_, dz_ in trim_forearm_to_sleeve(built):
+        report.append(f'{nm_:<22}forearm starts at the sleeve hem ({dz_:+.3f} m from its old top)')
     hidden = hide_internal_faces(built, {k: (v[0], v[1]) for k, v in bind.items()})
     for ob in built:
         kind, bone, bones = bind[ob.name]

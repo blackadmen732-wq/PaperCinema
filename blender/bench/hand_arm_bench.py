@@ -104,7 +104,7 @@ class Meter:
                 self.objs['cuff'] = ob
             if ob.get('pc_recipe') == 'forearm_folded' and ob.get('pc_socket') == 'elbow.' + U:
                 self.objs['forearm'] = ob
-            if ob.get('pc_recipe', '').startswith('ronin_sleeve') and ob.get('pc_socket', '').endswith('.' + U):
+            if '_sleeve_' in ob.get('pc_recipe', '') and ob.get('pc_socket', '').endswith('.' + U):
                 self.objs['sleeve'] = ob
         self.local = {k: [v.co.copy() for v in o.data.vertices] for k, o in self.objs.items()}
         self.rig = ch['rig']
@@ -373,7 +373,7 @@ def part_colours(sc, ch, sw):
             c = pal['cuff']
         elif ob.get('pc_recipe') == 'forearm_folded':
             c = pal['forearm']
-        elif ob.get('pc_recipe', '').startswith('ronin_sleeve'):
+        elif '_sleeve_' in ob.get('pc_recipe', ''):
             c = pal['sleeve']
         elif ob.parent is not None and ob.parent.name.startswith('KAT'):
             c = pal['sword']
