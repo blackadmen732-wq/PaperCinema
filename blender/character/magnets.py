@@ -1,0 +1,259 @@
+"""MAGNETS: how separate paper parts stay connected through any movement (docs/PUPPET-STANDARD.md section 3b).
+
+Three kinds, all DATA on the part (`ob['pc_magnets']`, a JSON list), all evaluated by Blender's own depsgraph from the
+keyed empties and deform bones. Nothing is baked into the mesh and no handler runs, so any frame, any order, any
+fresh render process gives the same vertices (blender/bench/magnets_test.py proves it, 0.1 mm).
+
+  SNAP    {"kind": "snap", "joint": "rH", "socket": [16 floats, row major], "mount": [16 floats]}
+          part_world = joint_world @ socket_local @ inverse(mount_local). The part is parented to the joint with an
+          identity parent-inverse and that matrix as its basis, so the lock is exact at every frame.
+  RIVET   {"kind": "rivet", "target": "<object name>"}
+          every vertex of the part is bound at the build pose to a triangle of the target (its 3 vertex ids, the
+          barycentric foot point, and the offset in that triangle's own frame t1/t2/normal). A Geometry Nodes
+          modifier reads the target's EVALUATED triangle each frame and rebuilds the vertex: a cuff ring on a
+          forearm shell twists and bends with the shell, not only with the bone. (Surface Deform was tried first:
+          on a 15-vertex shell it let a 61 mm ring breathe 43-61 mm; this keeps a rigid shell rigid to 0.00 mm.)
+  STITCH  {"kind": "stitch", "to": "<object name>", "ring": [vertex ids], "pair": {vid: cuff vertex id},
+           "weight": "pc_stitch"}
+          the part's EDGE RING is pulled onto the partner's ring (paired vertices); the vertices behind it follow
+          through a smooth falloff (their own pair is the nearest ring vertex); the rest of the part stays free.
+          A Geometry Nodes modifier AFTER the armature: pos += w * (partner[pair_cuff] - self[pair_ring]).
+
+    import magnets as MG
+    cuff = MG.make_cuff('cuff_R', ring_world_points, axis, height, coll)       # a band whose top ring IS the mouth
+    MG.rivet(cuff, forearm_obj)
+    MG.stitch(sleeve_obj, cuff, ring_ids, ...)
+The order matters only in one way: a stitch partner must not depend on the stitched part (the cuff rivets to the
+forearm, never to the sleeve), or the depsgraph has a cycle.
+"""
+import json
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+
+
+# --------------------------------------------------------------------------- data on the part
+def add_magnet(ob, spec):
+    cur = json.loads(ob.get('pc_magnets', '[]'))
+    cur.append(spec)
+    ob['pc_magnets'] = json.dumps(cur)
+
+
+def magnets_of(ob):
+    return json.loads(ob.get('pc_magnets', '[]'))
+
+
+# --------------------------------------------------------------------------- SNAP
+def snap(part, joint, socket_local, mount_local=None):
+    """Lock `part`'s authored mount frame to the socket frame on `joint` (an empty). Exact at every frame."""
+    mount_local = mount_local or Matrix.Identity(4)
+    part.parent = joint
+    part.matrix_parent_inverse = Matrix.Identity(4)
+    part.matrix_basis = socket_local @ mount_local.inverted()
+    add_magnet(part, {'kind': 'snap', 'joint': joint.name, 'socket': [list(r) for r in socket_local],
+                      'mount': [list(r) for r in mount_local]})
+    return part
+
+
+# --------------------------------------------------------------------------- the cuff band
+def make_cuff(name, ring_world, axis, height, coll, shrink=0.0):
+    """A thin open band: the top ring is `ring_world` (an ordered loop of world points), the bottom ring is the same
+    loop moved `height` along `axis` and pulled `shrink` towards its centre. One quad per ring edge."""
+    n = len(ring_world)
+    c = sum(ring_world, Vector()) / n
+    axis = Vector(axis).normalized()
+    lower = [p + axis * height + (c - p).normalized() * shrink for p in ring_world]
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([tuple(p) for p in ring_world] + [tuple(p) for p in lower], [],
+                   [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)])
+    me.update()
+    ob = bpy.data.objects.new(name, me)
+    coll.objects.link(ob)
+    return ob
+
+
+# --------------------------------------------------------------------------- GN helpers
+def _attr(me, nm, dt, vals, flat=False):
+    a = me.attributes.get(nm) or me.attributes.new(nm, dt, 'POINT')
+    if flat:
+        a.data.foreach_set('vector', [c for v in vals for c in v])
+    else:
+        a.data.foreach_set('value', vals)
+
+
+def _new_group(name):
+    g = bpy.data.node_groups.new(name, 'GeometryNodeTree')
+    g.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry')
+    g.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
+    return g, g.nodes.new('NodeGroupInput'), g.nodes.new('NodeGroupOutput')
+
+
+def _named(g, nm, dt):
+    n = g.nodes.new('GeometryNodeInputNamedAttribute')
+    n.data_type = dt
+    n.inputs['Name'].default_value = nm
+    return n.outputs['Attribute']
+
+
+def _sample(g, geom, value, index):
+    n = g.nodes.new('GeometryNodeSampleIndex')
+    n.data_type, n.domain = 'FLOAT_VECTOR', 'POINT'
+    g.links.new(geom, n.inputs['Geometry'])
+    g.links.new(value, n.inputs['Value'])
+    g.links.new(index, n.inputs['Index'])
+    return n.outputs[0]
+
+
+def _vm(g, op, a, b=None, scale=None):
+    n = g.nodes.new('ShaderNodeVectorMath')
+    n.operation = op
+    g.links.new(a, n.inputs[0])
+    if b is not None:
+        g.links.new(b, n.inputs[1])
+    if scale is not None:
+        g.links.new(scale, n.inputs['Scale'])
+    return n.outputs['Vector']
+
+
+def _object_info(g, ob):
+    oi = g.nodes.new('GeometryNodeObjectInfo')
+    oi.transform_space = 'RELATIVE'
+    oi.inputs['Object'].default_value = ob
+    return oi.outputs['Geometry']
+
+
+# --------------------------------------------------------------------------- RIVET
+def _tri_frame(g, pa, pb, pc):
+    e1, e2 = _vm(g, 'SUBTRACT', pb, pa), _vm(g, 'SUBTRACT', pc, pa)
+    n = _vm(g, 'NORMALIZE', _vm(g, 'CROSS_PRODUCT', e1, e2))
+    t1 = _vm(g, 'NORMALIZE', e1)
+    return t1, _vm(g, 'CROSS_PRODUCT', n, t1), n
+
+
+def _sep(g, v):
+    s = g.nodes.new('ShaderNodeSeparateXYZ')
+    g.links.new(v, s.inputs[0])
+    return s.outputs['X'], s.outputs['Y'], s.outputs['Z']
+
+
+def rivet(part, target, name='pc_rivet'):
+    """Bind every vertex of `part` to the nearest triangle of `target` at the CURRENT pose (the rest pose of the
+    pair) and rebuild it from that triangle's evaluated corners every frame. `part` has an identity transform."""
+    from mathutils.bvhtree import BVHTree
+    from mathutils.geometry import closest_point_on_tri
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    te = target.evaluated_get(dg)
+    tme = te.to_mesh()
+    tw = te.matrix_world
+    P = [tw @ v.co for v in tme.vertices]
+    tme.calc_loop_triangles()
+    tris = [(tuple(t.vertices), t.polygon_index) for t in tme.loop_triangles]
+    polys = {}
+    for k, (vs, pi) in enumerate(tris):
+        polys.setdefault(pi, []).append(vs)
+    bvh = BVHTree.FromPolygons([tuple(p) for p in P], [tuple(pl.vertices) for pl in tme.polygons])
+    ia, ib, ic, bary, off = [], [], [], [], []
+    pw = part.matrix_world
+    for v in part.data.vertices:
+        p = pw @ v.co
+        loc, nrm, pi, d = bvh.find_nearest(p)
+        best = None
+        for vs in polys[pi]:
+            a, b, c = (P[i] for i in vs)
+            q = closest_point_on_tri(p, a, b, c)
+            dd = (p - q).length
+            if best is None or dd < best[0]:
+                best = (dd, vs)
+        vs = best[1]
+        a, b, c = (P[i] for i in vs)
+        # barycentric of the point's projection on the triangle's plane (extrapolated: linear, so exact on motion)
+        e1, e2 = b - a, c - a
+        n = e1.cross(e2).normalized()
+        t1 = e1.normalized()
+        t2 = n.cross(t1)
+        w = p - a
+        d11, d12, d22 = e1.dot(e1), e1.dot(e2), e2.dot(e2)
+        pe1, pe2 = (w - n * w.dot(n)).dot(e1), (w - n * w.dot(n)).dot(e2)
+        den = d11 * d22 - d12 * d12
+        u = (d22 * pe1 - d12 * pe2) / den
+        vv = (d11 * pe2 - d12 * pe1) / den
+        base = a * (1 - u - vv) + b * u + c * vv
+        r = p - base
+        ia.append(vs[0]); ib.append(vs[1]); ic.append(vs[2])
+        bary.append((1 - u - vv, u, vv))
+        off.append((r.dot(t1), r.dot(t2), r.dot(n)))
+    te.to_mesh_clear()
+    me = part.data
+    _attr(me, 'pc_rv_a', 'INT', ia); _attr(me, 'pc_rv_b', 'INT', ib); _attr(me, 'pc_rv_c', 'INT', ic)
+    _attr(me, 'pc_rv_bary', 'FLOAT_VECTOR', bary, True); _attr(me, 'pc_rv_off', 'FLOAT_VECTOR', off, True)
+    g, gi, go = _new_group(name + '_' + part.name)
+    pos = g.nodes.new('GeometryNodeInputPosition').outputs['Position']
+    tg = _object_info(g, target)
+    pa, pb, pc = (_sample(g, tg, pos, _named(g, 'pc_rv_' + k, 'INT')) for k in 'abc')
+    b0, b1, b2 = _sep(g, _named(g, 'pc_rv_bary', 'FLOAT_VECTOR'))
+    o0, o1, o2 = _sep(g, _named(g, 'pc_rv_off', 'FLOAT_VECTOR'))
+    t1, t2, n = _tri_frame(g, pa, pb, pc)
+    base = _vm(g, 'ADD', _vm(g, 'ADD', _vm(g, 'SCALE', pa, scale=b0), _vm(g, 'SCALE', pb, scale=b1)),
+               _vm(g, 'SCALE', pc, scale=b2))
+    res = _vm(g, 'ADD', _vm(g, 'ADD', base, _vm(g, 'SCALE', t1, scale=o0)),
+              _vm(g, 'ADD', _vm(g, 'SCALE', t2, scale=o1), _vm(g, 'SCALE', n, scale=o2)))
+    sp = g.nodes.new('GeometryNodeSetPosition')
+    g.links.new(gi.outputs['Geometry'], sp.inputs['Geometry'])
+    g.links.new(res, sp.inputs['Position'])
+    g.links.new(sp.outputs['Geometry'], go.inputs['Geometry'])
+    mod = part.modifiers.new(name, 'NODES')
+    mod.node_group = g
+    add_magnet(part, {'kind': 'rivet', 'target': target.name})
+    return mod
+
+
+# --------------------------------------------------------------------------- STITCH
+K = 4                                                              # ring vertices a band vertex follows (smooth)
+
+
+def stitch(part, cuff, ring_ids, pair_cuff, falloff_ids, falloff_w, near_ring, name='pc_stitch'):
+    """Hold the edge ring `ring_ids` of `part` to `cuff` (vertex pairs `pair_cuff[vid]`). `falloff_ids` get the weight
+    `falloff_w[vid]` (0..1) and follow `near_ring[vid]`, the list of their K nearest ring vertices with weights
+    [(ring vid, weight), ...] (inverse distance, summing to 1) - a smooth field, not a nearest-vertex step. The
+    modifier sits AFTER the armature: pos += w * sum_k wk * (cuff[pair(rk)] - self[rk])."""
+    me = part.data
+    nv = len(me.vertices)
+    w = [0.0] * nv
+    rk = [[i] * K for i in range(nv)]
+    ck = [[0] * K for _ in range(nv)]
+    wk = [[1.0] + [0.0] * (K - 1) for _ in range(nv)]
+    for v in ring_ids:
+        w[v] = 1.0
+        rk[v] = [v] * K
+        ck[v] = [pair_cuff[v]] * K
+    for v in falloff_ids:
+        lst = near_ring[v]
+        w[v] = falloff_w[v]
+        rk[v] = [r for r, _ in lst] + [lst[0][0]] * (K - len(lst))
+        ck[v] = [pair_cuff[r] for r in rk[v]]
+        wk[v] = [x for _, x in lst] + [0.0] * (K - len(lst))
+    _attr(me, 'pc_stitch', 'FLOAT', w)
+    g, gi, go = _new_group(name + '_' + part.name)
+    pos = g.nodes.new('GeometryNodeInputPosition').outputs['Position']
+    cg = _object_info(g, cuff)
+    wn = _named(g, 'pc_stitch', 'FLOAT')
+    acc = None
+    for k in range(K):
+        _attr(me, f'pc_sr{k}', 'INT', [rk[i][k] for i in range(nv)])
+        _attr(me, f'pc_sc{k}', 'INT', [ck[i][k] for i in range(nv)])
+        _attr(me, f'pc_sw{k}', 'FLOAT', [wk[i][k] for i in range(nv)])
+        d = _vm(g, 'SUBTRACT', _sample(g, cg, pos, _named(g, f'pc_sc{k}', 'INT')),
+                _sample(g, gi.outputs['Geometry'], pos, _named(g, f'pc_sr{k}', 'INT')))
+        d = _vm(g, 'SCALE', d, scale=_named(g, f'pc_sw{k}', 'FLOAT'))
+        acc = d if acc is None else _vm(g, 'ADD', acc, d)
+    sp = g.nodes.new('GeometryNodeSetPosition')
+    g.links.new(gi.outputs['Geometry'], sp.inputs['Geometry'])
+    g.links.new(_vm(g, 'SCALE', acc, scale=wn), sp.inputs['Offset'])
+    g.links.new(sp.outputs['Geometry'], go.inputs['Geometry'])
+    mod = part.modifiers.new(name, 'NODES')
+    mod.node_group = g
+    add_magnet(part, {'kind': 'stitch', 'to': cuff.name, 'ring': list(ring_ids),
+                      'pair': {str(k): v for k, v in pair_cuff.items()}, 'falloff': len(falloff_ids), 'k': K})
+    return mod

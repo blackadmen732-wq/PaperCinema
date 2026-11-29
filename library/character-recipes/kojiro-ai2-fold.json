@@ -1,0 +1,52 @@
+{
+  "id": "kojiro-ai2-fold",
+  "name": "Kojiro - generated body with folded board parts",
+  "extends": "kojiro-ai2.json",
+  "note": "kojiro-ai2 with the simple board parts folded procedurally (library/paper-parts.json, blender/character/paper_parts.py): tabi-zori feet, obi with a knot, standing collar, laced bracers, pouch, kusazuri plates in place of the generated hakama top, jingasa. Zero credits.",
+  "drop": [
+    "kojiro_hakama_t1"
+  ],
+  "add": [
+    {
+      "part": "sandal_tabi_zori"
+    },
+    {
+      "part": "band_obi_knot",
+      "params": {
+        "rx": 0.21,
+        "ry": 0.15,
+        "z": 0.0
+      }
+    },
+    {
+      "part": "band_collar"
+    },
+    {
+      "part": "wrap_bracer_laced",
+      "params": {
+        "top": -0.11,
+        "length": 0.2,
+        "r_top": 0.072,
+        "r_bot": 0.058
+      }
+    },
+    {
+      "part": "skirt_kusazuri",
+      "params": {
+        "top": 0.0,
+        "length": 0.3
+      }
+    },
+    {
+      "part": "hat_jingasa"
+    },
+    {
+      "part": "small_tassel",
+      "params": {
+        "sz": 0.5,
+        "y": -0.23,
+        "z": -0.12
+      }
+    }
+  ]
+}

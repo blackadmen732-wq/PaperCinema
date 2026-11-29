@@ -20,9 +20,9 @@ const poses = JSON.parse(fs.readFileSync('library/poses.json', 'utf8'));
 const moves = JSON.parse(fs.readFileSync('library/moves.json', 'utf8'));
 const FACE_MASKS = Object.keys(JSON.parse(fs.readFileSync('library/face-expressions.json', 'utf8'))).filter((n) => !n.startsWith('_'));   // a key's "face"
 const CLIPS = loadClipsSync(moves, (n) => JSON.parse(fs.readFileSync(`library/mocap/${n}.json`, 'utf8')));
-const JOINTS = ['x', 'y', 'z', 'ry', 'rx', 'rz', 'tx', 'ty', 'tz', 'hx', 'hy', 'rsx', 'rsz', 'rex', 'lsx', 'lsz', 'lex', 'rwx', 'lwx', 'sway', 'swayx', 'stance', 'crouch', 'weight',
+const JOINTS = ['rhand', 'lhand', 'x', 'y', 'z', 'ry', 'rx', 'rz', 'tx', 'ty', 'tz', 'hx', 'hy', 'rsx', 'rsz', 'rex', 'lsx', 'lsz', 'lex', 'rwx', 'lwx', 'sway', 'swayx', 'stance', 'crouch', 'weight',
   'cx', 'cy', 'cz', 'nx', 'ny', 'hz', 'rcy', 'rcz', 'lcy', 'lcz', 'rsy', 'lsy', 'rfy', 'lfy', 'rwz', 'lwz', 'rax', 'lax', 'lid', 'px', 'py', 'pz', 'rtx', 'ltx',
-  'stride', 'phase', 'face'];   // stride/phase: walking feet; motion capture keys a left-foot-forward stance with them (docs/MOCAP.md)
+  'stride', 'phase', 'face', 'feetz', 'slide'];   // stride/phase: walking feet; motion capture keys a left-foot-forward stance with them (docs/MOCAP.md)
 const MOTION_FIELDS = ['ease', 'drag', 'settle', 'arc', 'arcTo', 'hang', 'cut'];   // anime motion layer (docs/ANIMATION.md §10); cut: true = a new piece of continuity starts at this key (engine/figure.js makeMotion)
 const D = film.duration;
 // Joint limits (radians / metres): what the paper body can do without looking broken. Outside = a warning.
@@ -281,6 +281,7 @@ for (const [id, p] of Object.entries(film.performances ?? {})) {
     if (k.pose && poses[k.pose]) checkLimits(`pose "${k.pose}" (library/poses.json)`, poses[k.pose]);
     if (k.move && Array.isArray(moves[k.move])) moves[k.move].forEach((bt, n) => { checkLimits(`move "${k.move}" beat ${n} (library/moves.json)`, bt); if (poses[bt.pose]) checkLimits(`pose "${bt.pose}" (library/poses.json)`, poses[bt.pose]); else err(`move "${k.move}" beat ${n}`, `unknown pose "${bt.pose}"`); });
     if (k.pose && !poses[k.pose]) err(kw, `unknown pose "${k.pose}". Known poses: ${Object.keys(poses).filter((n) => !n.startsWith('_')).join(', ')}`);
+    for (const h of ['rhand', 'lhand']) if (h in k && !(isNum(k[h]) || ['auto', 'open', 'relaxed', 'fist', 'grip', 'sword-grip'].includes(k[h]))) err(kw, `${h} must be a number (-1 auto, 0-1 open to fist, 2 sword grip) or a state name open / relaxed / fist / grip / auto (got ${JSON.stringify(k[h])})`);
     for (const key of Object.keys(k)) if (!['t', 'pose', 'note', 'move', 'speed', 'dist', 'anime', ...MOTION_FIELDS].includes(key) && !JOINTS.includes(key)) err(kw, `unknown field "${key}". Allowed: t, pose, move, speed, dist, anime, note, ${MOTION_FIELDS.join(', ')}, ${JOINTS.join(', ')}`);
     if (j > 0 && isNum(k.t)) {
       const dt = k.t - keys[j - 1].t;

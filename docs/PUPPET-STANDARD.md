@@ -35,6 +35,9 @@ in. Three kinds of magnet, all data on the part, all proven by the seam check (c
 | RIVET | the part rides the DEFORMED SURFACE of the part under it (a point or a ring on that surface), not only its bone, so it twists and bends with it | wrist and ankle cuffs on the forearm/shin shells, the collar on the neck, the obi on the waist, a bracer on a skinned sleeve |
 | STITCH | the edge ring of a part is held to its neighbour's edge ring through the bend (the vertices of the two rings pulled together, the rest of each part free) | sleeve opening to the wrist cuff, hakama hem to the ankle wrap, neck sleeve to the collar |
 What a magnet cannot close, a joint cover hides (section 2).
+Built as data on the part (`ob['pc_magnets']`) in `blender/character/magnets.py`; every one is a Blender modifier on the
+evaluated armature, so the bake and the replay need nothing extra. Proof: `blender/bench/magnets_test.py` (2 s test,
+before/after, replay in a fresh process) and `blender/bench/magnets_stills.py` (part-colour stills).
 
 ## 4. The head is a doll head; expressions are masks
 Head = the standard shell (a folded-paper dome with a recessed face socket and a neck sleeve; its back is a clean paper

@@ -395,12 +395,22 @@ function rigTarget(b, t, tb, s) {
       const m0 = c.motion(Math.max(0, tb - 0.02)), m1 = c.motion(tb + 0.02), rate = R.rateAt(t);
       vel.set(m1.x - m0.x, m1.y - m0.y, m1.z - m0.z).multiplyScalar(rate / 0.04);        // what the viewer sees (slow motion included)
     } else P = hipsOf(who);
+    // a PAIR (two subjects, no aim, no target basis): aim at the middle of the two bodies and stand far enough back that both
+    // chests fit across the frame at this azimuth (a narrow vertical frame cannot hold a side-on two-shot at the size alone)
+    // opt-in ("pair": true; the fight camera sets it): older films' two-subject beats keep their framing
+    const pairId = b.pair && subIds.length >= 2 && !b.aim && b.basis !== 'target' && cast[subIds[1]] ? subIds[1] : null;
+    let pairLine = null;
+    if (pairId) {
+      const q = joint(cast[pairId], 'hips'), h0 = joint(c, 'hips');
+      pairLine = new THREE.Vector3(q.x - h0.x, 0, q.z - h0.z);
+      P = new THREE.Vector3((P.x + q.x) / 2, (P.y + q.y) / 2, (P.z + q.z) / 2);
+    }
     let basis = 0;
     if (b.basis === 'facing' && c) { b._basis ??= c.motion(bodyT(worldT(b.t))).ry; basis = b._basis; }
     else if (b.basis === 'target') { const q = hipsOf(b.target ?? subIds[1]); basis = Math.atan2(q.x - P.x, q.z - P.z); }
     const fov = L('fov', 36), size = L('size', 0.6), span = b.span ?? (b.aim ? 0.6 : 1.8);
     const tv = Math.tan((fov * Math.PI) / 360), th = tv * (W / H);
-    const dist = span / size / (2 * tv);
+    const dist0 = span / size / (2 * tv);
     const solids = [...TREES.filter((x) => !subIds.includes(x.tr.id) || b.guard === 'all').flatMap((x) => x.solids(s)), ...((film.mode ?? 'dawn') === 'dawn' ? world.obstacles : [])];
     const build = (azDeg) => {
       const a = (azDeg * Math.PI) / 180 + basis, e = (L('elev', 0) * Math.PI) / 180;
@@ -412,6 +422,8 @@ function rigTarget(b, t, tb, s) {
         sx = 0.5 - b.lead * (Math.abs(vr) > 0.8 ? Math.sign(vr) * Math.min(1, Math.abs(vr) / 4) : 0.6 * g);
         if (!b.screen) sy = 0.5 + clamp(vel.y / 8, -0.08, 0.1);                           // rising: room above
       }
+      let dist = dist0;
+      if (pairLine) dist = Math.max(dist, (Math.abs(pairLine.dot(right)) / 2 + (b.pairPad ?? 0.55)) / (th * 0.8));
       const off = right.clone().multiplyScalar((0.5 - sx) * 2 * dist * th).addScaledVector(up, (sy - 0.5) * 2 * dist * tv);
       const pos = P.clone().addScaledVector(dir, dist).add(off);
       const minY = GROUND_Y(pos.x, pos.z) + (b.minY ?? 0.14);

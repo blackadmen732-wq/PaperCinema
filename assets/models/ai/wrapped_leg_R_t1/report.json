@@ -1,0 +1,52 @@
+{
+ "id": "wrapped_leg_R_t1",
+ "raw": "output/tripo/board3d/wrapped-leg.pbr.glb",
+ "faces_raw": 964699,
+ "cut_inputs": [
+  "Metallic"
+ ],
+ "facing": {
+  "from": "manifest",
+  "deg": 0.0
+ },
+ "welded_verts": 17047,
+ "open_edges_after_weld": 2,
+ "cut_z_model": null,
+ "faces_cut": 964699,
+ "fit": {
+  "mode": "box",
+  "scale": 0.4005890926178138,
+  "size_m": [
+   0.1603,
+   0.1528,
+   0.4
+  ],
+  "eyes": null
+ },
+ "facets_turned_to_surface": 197,
+ "faces_part": 2999,
+ "bake_s": 3.4,
+ "bake_missed_pct": 27.89,
+ "bake_black_pct": 0.0,
+ "source_black_pct": 0.0,
+ "despeckled_faces": 0,
+ "classes_pct": {
+  "paper": 100.0
+ },
+ "hair_faces_pct": 0.0,
+ "ink_pct": 0.03,
+ "glow_pct": 0.0,
+ "bbox": {
+  "min": [
+   -0.18013806641101837,
+   -0.07633672654628754,
+   0.11994854360818863
+  ],
+  "max": [
+   -0.01956973597407341,
+   0.07617026567459106,
+   0.5191969275474548
+  ]
+ },
+ "total_s": 21.6
+}

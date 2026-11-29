@@ -106,6 +106,34 @@ shader) instead of paper sheets per facet: a tsuba's wave openwork is far finer 
   continuous piece" it came out right. Next: fitted in the weapon frame (1.38 m, handle end at -0.33 m) and swapped
   in for the procedural bokken (queue item 10).
 
+## Look-board accessories from four views (29 Nov 2026, `multiview`)
+Mark's boards give each part as four views (front, left, back, right). `python3 tools/tripo.py multiview --views F L B R
+--version v3.0-20250812 --out output/tripo/board3d/<name>` sends them as Tripo `multiview_to_model` (30 credits each, the
+same as `image_to_model`, no concept step). Crop the views clean first (a board crop that keeps a neighbour's edge
+puts a stray triangle in the model). One model serves both sides: `fit.mirror` mirrors it for the right-hand entry.
+Open shells (tubes, masks, sleeves) set `"no_cap": true` so the hole-fill does not put a lid on them; `cut` (entry
+level, not in `fit`) drops what is below a fraction of the height (the obi's long tails).
+
+| part | slot | on | fit | recipe |
+|---|---|---|---|---|
+| `strap_sandal_L/R_t1` | foot | foot bone (toe split by `bind_foot_toe`) | 0.27 m long, sole at 0 | `ronin-ai-board` |
+| `armour_boot_L/R_t1` | foot | foot bone | 0.28 m long | `samurai-ai-board` |
+| `wrapped_leg_L/R_t1` | accessory | `lshin`/`rshin`, rigid | 0.40 m, 0.12-0.52 | `ronin-ai-board` |
+| `shin_guard_L/R_t1` | armor | `lshin`/`rshin`, rigid | 0.36 m, 0.13-0.49 | `samurai-ai-board` |
+| `red_bracer_L/R_t1` | accessory | `lT`/`rT` (forearm), rigid | 0.28 m, 0.80-1.08 | `ronin-ai-board` |
+| `horned_sode_L/R_t1` | armor | `lS`/`rS` (shoulder), rigid | 0.27 m with the horn, top at 1.47 | `samurai-ai-board` |
+| `oni_menpo_t1` | accessory (socket face) | head, rigid | 0.18 m horn to horn, chin 1.49 | `ronin-ai-board` |
+| `red_obi_t1` | obi | torso, rigid, layer 75 | 0.48 m round, band top 1.03, tails cut to ~0.4 m | `samurai-ai-board` |
+
+All rigid: each is a hard shell or a short band on one bone. A skinned piece would only matter for a long soft
+sleeve or vest (not generated: the credits ran out). `ronin-ai-board` = `ronin-ai` + sandals + wrapped legs + bracers +
+menpo (validator 211/211); `samurai-ai-board` = `samurai-ai` with its baggy generated trouser legs (0.33 m wide, which
+swallowed the guards) swapped for `musashi_leg_L/R`, + boots + guards + sode + obi (272/272). Proof stills:
+`blender/character/board_stills.py` (part alone and on the body, front and three-quarter), the sheet
+`python3 tools/board_sheet.py` -> `output/boards/compare-3d.png`.
+Not made: layered-sleeve, vest (credits). **Never kill a running `tools/tripo.py`**: the task is already paid, and its
+id is lost (30 credits gone with the layered-sleeve when the worker restarted mid-task).
+
 ## Faces and the doll head (29 Nov, Mark: "like switching masks on a face")
 Most characters stay faceless; a face is ASSIGNED. A recipe says `"face": "face-oval"` (library/faces.json; absent = faceless).
 - **Face plates** (`blender/character/face_plate.py`, data `library/faces.json`, paint `assets/models/faces/<id>/`): the 12 board

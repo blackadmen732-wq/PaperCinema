@@ -99,6 +99,7 @@ def _M():
         'cloth_dark': (pm.paper_material, dict(color=(0.03, 0.03, 0.035), translucency=0.0, fibre_scale=60)),
         'cloth_red': (pm.paper_material, dict(color=(0.35, 0.03, 0.02), translucency=0.2, fibre_scale=60)),
         'rain': (pm.rain_material, dict()),
+        'paper_rain': (pm.paper_material, dict(color=(0.86, 0.9, 0.95), translucency=0.55, fibre_scale=30, facet_var=0.05, glow=((0.7, 0.8, 0.95), 0.25))),
         'ember': (pm.emission_material, dict(color=(1.0, 0.35, 0.08), strength=30.0)),
         'petal': (pm.foliage_material, dict(color=(0.92, 0.62, 0.68), trans=(1.0, 0.7, 0.75), translucency=0.5, var=0.15)),
         'dust': (pm.emission_material, dict(color=(1.0, 0.85, 0.6), strength=0.6)),
@@ -1572,6 +1573,60 @@ def rain(ctx, P, rnd):
             for side in (Vector((1, 0, 0)), Vector((0, 1, 0))):
                 s = side * P['width']
                 mb.poly('rain', [a - s, a + s, b + s, b - s], pr=0.5)
+    ob = mb.finish(shadow=False)
+    ob.visible_diffuse = False
+    ob.keyframe_insert('location', index=2, frame=1)
+    frames = H / P['speed'] * 24
+    ob.location.z -= H
+    ob.keyframe_insert('location', index=2, frame=1 + frames)
+    ob.location.z += H
+    try:
+        fc = object_fcurves(ob)[0]
+    except Exception:
+        fc = None
+        for layer in ob.animation_data.action.layers:
+            for strip in layer.strips:
+                for bag in strip.channelbags:
+                    fc = bag.fcurves[0]
+    if fc:
+        for k in fc.keyframe_points:
+            k.interpolation = 'LINEAR'
+        fc.modifiers.new('CYCLES')
+
+
+@piece('paper_rain', area=[30.0, 30.0], height=14.0, density=0.5, length=0.7, width=0.02, speed=9.0, angle=None,
+       key='paper_rain', wind_k=0.55)
+def paper_rain(ctx, P, rnd):
+    """PAPER RAIN: each drop is a thin cut-paper strip (a pointed sliver, rolled about its own axis so it catches the
+    light), falling in a seamless loop at `speed` m/s. `density` = drops per cubic metre (data: 0.2 drizzle, 0.5 rain,
+    1.0 downpour). The slant comes from the wind (scene['wind'], film coordinates, see docs/WIND.md): tan(angle) =
+    wind_k * strength / speed, leaning toward `to`; `angle` (deg) overrides it with a slant toward +X."""
+    W, D = P['area']
+    H = P['height']
+    n = int(P['density'] * W * D * H)
+    wd = ctx.scene.get('wind')
+    if P['angle'] is not None or not wd:
+        tilt, dx, dy = math.radians(P['angle'] or 0.0), 1.0, 0.0
+    else:
+        tx, tz = float(wd['to'][0]), float(wd['to'][1])
+        nn = math.hypot(tx, tz) or 1.0
+        tilt = math.atan(P['wind_k'] * float(wd.get('strength', 3.0)) / P['speed'])
+        dx, dy = tx / nn, -tz / nn                       # film (x, z) -> Blender (x, y)
+    dvec = Vector((math.sin(tilt) * dx, math.sin(tilt) * dy, -math.cos(tilt)))
+    ctx.scene['paper_rain_tilt_deg'] = round(math.degrees(tilt), 1)
+    ref = Vector((0, 0, 1)) if abs(dvec.z) < 0.99 else Vector((1, 0, 0))
+    u0 = dvec.cross(ref).normalized()
+    v0 = dvec.cross(u0).normalized()
+    mb = MB(ctx, ctx.info['name'], rnd)
+    for rep in range(2):
+        for _ in range(n // 2):
+            c = Vector((rnd.uniform(-W / 2, W / 2), rnd.uniform(-D / 2, D / 2), rnd.uniform(0, H) + rep * H))
+            ln = P['length'] * rnd.uniform(0.6, 1.3)
+            roll = rnd.uniform(0, math.pi)
+            side = (u0 * math.cos(roll) + v0 * math.sin(roll)) * P['width'] * rnd.uniform(0.7, 1.3)
+            a, b = c - dvec * ln / 2, c + dvec * ln / 2
+            m1, m2 = c - dvec * ln * 0.12, c + dvec * ln * 0.12
+            mb.poly(P['key'], [a, m1 + side, m2 + side, b, m2 - side, m1 - side], pr=0.5)
     ob = mb.finish(shadow=False)
     ob.visible_diffuse = False
     ob.keyframe_insert('location', index=2, frame=1)

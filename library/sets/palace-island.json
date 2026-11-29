@@ -6,7 +6,7 @@
   "polyhaven": true,
   "paper": {"look": "craft", "width": 0.03, "angle": 35},
   "lighting": {
-    "preset": "dawn",
+    "preset": "dawn-sea",
     "sun": {"elev": 7.0, "az": -7, "color": [1.0, 0.66, 0.42], "energy": 3.4, "angle": 1.2},
     "sky": {"type": "nishita", "strength": 0.7, "dust": 3.0, "air": 1.2},
     "exposure": -1.6,
@@ -50,7 +50,7 @@
     "CAM_sea": {"pos": [-38, -18, 2.2], "look": [2, 42, 14], "lens": 28, "note": "low over the water from the south-west: the castle dark against the dawn, the islet and the bridge in front"},
     "CAM_front": {"pos": [6, -6, 5], "look": [0, 30, 12], "lens": 35, "note": "the sea gate and the keep head-on"},
     "CAM_aerial": {"pos": [-70, 0, 48], "look": [2, 42, 8], "lens": 32, "note": "the whole island from above"},
-    "CAM_courtyard": {"pos": [-1.2, 27.3, 8.9], "look_mark": "MARK_center", "look_z": 1.6, "lens": 24, "note": "from inside the sea gate: the courtyard and the duel line, the keep behind"},
+    "CAM_courtyard": {"pos": [-6.2, 28.4, 9.1], "look": [4.0, 35.0, 10.6], "lens": 16, "note": "eye line 1.6 m, just inside the sea gate beside it: both marks on the duel line and the keep rising behind them"},
     "CAM_texture": {"pos": [34, 82, 10], "look": [2, 44, 12], "lens": 35, "note": "from the north: the low sun on the stone, plaster and roofs (the paper textures)"}
   },
   "preview_cams": ["CAM_sea", "CAM_front", "CAM_aerial", "CAM_texture"],

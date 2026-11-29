@@ -1,0 +1,54 @@
+{
+ "id": "horned_sode_R_t1",
+ "raw": "output/tripo/board3d/horned-sode.pbr.glb",
+ "faces_raw": 980152,
+ "cut_inputs": [
+  "Metallic"
+ ],
+ "facing": {
+  "from": "manifest",
+  "deg": 0.0
+ },
+ "welded_verts": 13135,
+ "open_edges_after_weld": 0,
+ "cut_z_model": null,
+ "faces_cut": 980152,
+ "fit": {
+  "mode": "box",
+  "scale": 0.27113718744107956,
+  "size_m": [
+   0.2019,
+   0.1341,
+   0.27
+  ],
+  "eyes": null
+ },
+ "facets_turned_to_surface": 12,
+ "faces_part": 3500,
+ "bake_s": 2.8,
+ "bake_missed_pct": 31.56,
+ "bake_black_pct": 0.0,
+ "source_black_pct": 0.0,
+ "despeckled_faces": 681,
+ "classes_pct": {
+  "gold": 12.2,
+  "red": 21.5,
+  "lacquer": 66.3
+ },
+ "hair_faces_pct": 0.0,
+ "ink_pct": 45.68,
+ "glow_pct": 0.0,
+ "bbox": {
+  "min": [
+   -0.3760005235671997,
+   -0.0664370134472847,
+   1.1999963521957397
+  ],
+  "max": [
+   -0.1739698201417923,
+   0.06769834458827972,
+   1.4700300693511963
+  ]
+ },
+ "total_s": 21.6
+}

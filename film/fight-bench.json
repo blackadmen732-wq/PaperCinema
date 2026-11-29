@@ -5,7 +5,7 @@
  "width": 1080,
  "height": 1920,
  "format": "vertical",
- "duration": 24.72,
+ "duration": 25.42,
  "mode": "dawn",
  "motion": {
   "overlap": true,
@@ -596,6 +596,56 @@
      0.6,
      23.917
     ]
+   ],
+   "life": [
+    [
+     2.673,
+     1
+    ],
+    [
+     3.023,
+     0
+    ],
+    [
+     13.505,
+     0
+    ],
+    [
+     14.005,
+     1
+    ],
+    [
+     14.432,
+     1
+    ],
+    [
+     14.782,
+     0
+    ],
+    [
+     16.782,
+     0
+    ],
+    [
+     17.282,
+     1
+    ],
+    [
+     20.184,
+     1
+    ],
+    [
+     20.534,
+     0
+    ],
+    [
+     22.534,
+     0
+    ],
+    [
+     23.034,
+     1
+    ]
    ]
   },
   "target": {
@@ -1184,6 +1234,56 @@
      0.6,
      21.934
     ]
+   ],
+   "life": [
+    [
+     2.673,
+     1
+    ],
+    [
+     3.023,
+     0
+    ],
+    [
+     13.505,
+     0
+    ],
+    [
+     14.005,
+     1
+    ],
+    [
+     14.432,
+     1
+    ],
+    [
+     14.782,
+     0
+    ],
+    [
+     16.782,
+     0
+    ],
+    [
+     17.282,
+     1
+    ],
+    [
+     20.184,
+     1
+    ],
+    [
+     20.534,
+     0
+    ],
+    [
+     22.534,
+     0
+    ],
+    [
+     23.034,
+     1
+    ]
    ]
   }
  },
@@ -1270,6 +1370,37 @@
      "note": "the last cut"
     }
    ],
+   "camera": "auto",
+   "_life": {
+    "hero": [
+     "2.673,1",
+     "3.023,0",
+     "13.505,0",
+     "14.005,1",
+     "14.432,1",
+     "14.782,0",
+     "16.782,0",
+     "17.282,1",
+     "20.184,1",
+     "20.534,0",
+     "22.534,0",
+     "23.034,1"
+    ],
+    "target": [
+     "2.673,1",
+     "3.023,0",
+     "13.505,0",
+     "14.005,1",
+     "14.432,1",
+     "14.782,0",
+     "16.782,0",
+     "17.282,1",
+     "20.184,1",
+     "20.534,0",
+     "22.534,0",
+     "23.034,1"
+    ]
+   },
    "_twoHand": {
     "hero": [
      [
@@ -1289,6 +1420,16 @@
      "i": 0,
      "do": "face-off",
      "t": 0.6,
+     "at": {
+      "a": [
+       -1.4,
+       0
+      ],
+      "b": [
+       2.4,
+       0
+      ]
+     },
      "gap": 3,
      "end": 3.2
     },
@@ -1296,13 +1437,23 @@
      "i": 1,
      "do": "exchange",
      "t": 3.2,
+     "at": {
+      "a": [
+       -0.779,
+       0.784
+      ],
+      "b": [
+       1.779,
+       -0.784
+      ]
+     },
      "by": "target",
      "attack": "kesa-giri",
      "answer": "parry-left",
      "result": "clash",
      "gap": 2.37,
-     "contact": 4.523,
      "s": 0.777,
+     "contact": 4.523,
      "bladeGap": 0,
      "apart": 1.91,
      "end": 5.13
@@ -1311,13 +1462,23 @@
      "i": 2,
      "do": "exchange",
      "t": 5.13,
+     "at": {
+      "a": [
+       -0.779,
+       0.784
+      ],
+      "b": [
+       0.815,
+       -0.193
+      ]
+     },
      "by": "hero",
      "attack": "kiri-oroshi",
      "answer": "parry-high",
      "result": "clash",
      "gap": 2.3,
-     "contact": 6.547,
      "s": 0.799,
+     "contact": 6.547,
      "bladeGap": 0.084,
      "apart": 1.75,
      "end": 7.471
@@ -1326,14 +1487,24 @@
      "i": 3,
      "do": "exchange",
      "t": 7.471,
+     "at": {
+      "a": [
+       -0.267,
+       0.47
+      ],
+      "b": [
+       1.182,
+       -0.418
+      ]
+     },
      "clear": 0.434,
      "by": "target",
      "attack": "tsuki",
      "answer": "dodge-left",
      "result": "miss",
      "gap": 2.357,
-     "contact": 8.718,
      "s": 0.75,
+     "contact": 8.718,
      "bladeGap": 0,
      "apart": 1.814,
      "end": 9.268
@@ -1342,19 +1513,39 @@
      "i": 4,
      "do": "pause",
      "t": 9.268,
+     "at": {
+      "a": [
+       -0.588,
+       0.139
+      ],
+      "b": [
+       1.273,
+       -0.474
+      ]
+     },
      "end": 10.168
     },
     {
      "i": 5,
      "do": "exchange",
      "t": 10.168,
+     "at": {
+      "a": [
+       -0.588,
+       0.139
+      ],
+      "b": [
+       1.273,
+       -0.474
+      ]
+     },
      "by": "hero",
      "attack": "gyaku-kesa",
      "answer": "parry-right",
      "result": "clash",
      "gap": 1.95,
-     "contact": 11.031,
      "s": 0.593,
+     "contact": 11.031,
      "bladeGap": 0,
      "apart": 1.49,
      "end": 11.668
@@ -1363,13 +1554,23 @@
      "i": 6,
      "do": "exchange",
      "t": 11.668,
+     "at": {
+      "a": [
+       -0.113,
+       -0.017
+      ],
+      "b": [
+       1.273,
+       -0.474
+      ]
+     },
      "by": "target",
      "attack": "rising-cut",
      "answer": "parry-low",
      "result": "clash",
      "gap": 1.845,
-     "contact": 13.005,
      "s": 0.304,
+     "contact": 13.005,
      "bladeGap": 0.134,
      "apart": 1.395,
      "end": 13.963
@@ -1378,6 +1579,16 @@
      "i": 7,
      "do": "bind",
      "t": 13.963,
+     "at": {
+      "a": [
+       -0.113,
+       -0.017
+      ],
+      "b": [
+       1.165,
+       -0.438
+      ]
+     },
      "winner": "hero",
      "gap": 2.135,
      "contact": 15.232,
@@ -1389,6 +1600,16 @@
      "i": 8,
      "do": "reset",
      "t": 17.682,
+     "at": {
+      "a": [
+       0.177,
+       -0.113
+      ],
+      "b": [
+       1.825,
+       -0.656
+      ]
+     },
      "gap": 3.2,
      "end": 18.682
     },
@@ -1396,6 +1617,16 @@
      "i": 9,
      "do": "face-off",
      "t": 18.682,
+     "at": {
+      "a": [
+       -0.519,
+       0.116
+      ],
+      "b": [
+       2.52,
+       -0.885
+      ]
+     },
      "gap": 3,
      "end": 20.282
     },
@@ -1403,13 +1634,23 @@
      "i": 10,
      "do": "finish",
      "t": 20.282,
+     "at": {
+      "a": [
+       -0.338,
+       0.293
+      ],
+      "b": [
+       2.339,
+       -1.061
+      ]
+     },
      "by": "hero",
      "attack": "kesa-giri",
      "answer": "stagger-back",
      "result": "hit",
      "gap": 1.898,
-     "contact": 22.034,
      "s": 0.75,
+     "contact": 22.034,
      "bladeGap": 0,
      "apart": 2.038,
      "end": 23.917
@@ -1472,7 +1713,7 @@
    "attacker": "hero",
    "defender": "target",
    "s": 0.799,
-   "maxDeg": 50,
+   "maxDeg": 60,
    "note": "fight:bench clash kiri-oroshi / parry-high"
   },
   {
@@ -1489,7 +1730,7 @@
    "attacker": "target",
    "defender": "hero",
    "s": 0.304,
-   "maxDeg": 50,
+   "maxDeg": 60,
    "note": "fight:bench clash rising-cut / parry-low"
   },
   {
@@ -1522,193 +1763,413 @@
  "camera": [
   {
    "rig": "compose",
+   "fov": 34,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 0,
+   "cut": false,
    "subjects": [
     "hero",
     "target"
    ],
-   "elev": 4,
-   "size": 0.42,
+   "az0": 222.742,
+   "az1": 238.742,
+   "elev": 5,
+   "size": 0.4,
    "screen": [
     0.5,
-    0.55
+    0.56
    ],
-   "fov": 34,
-   "feel": "dolly",
-   "guard": false,
-   "t": 0.0,
-   "az0": 84,
-   "az1": 96,
-   "note": "WIDE: both fighters side-on, the gap between them"
+   "note": "fight:bench camera: wide face-off, side-on"
   },
   {
    "rig": "compose",
-   "subjects": [
-    "hero",
-    "target"
-   ],
-   "elev": 4,
-   "size": 0.5,
-   "screen": [
-    0.5,
-    0.55
-   ],
-   "fov": 34,
+   "fov": 32,
    "feel": "dolly",
    "guard": false,
-   "t": 3.35,
+   "pair": true,
+   "tb": 3.3,
    "cut": true,
-   "az0": -120,
-   "az1": -114,
-   "note": "EXCHANGE: target attacks (kesa-giri)"
-  },
-  {
-   "rig": "compose",
    "subjects": [
-    "hero",
     "target"
    ],
-   "elev": 4,
-   "size": 0.5,
+   "basis": "target",
+   "target": "hero",
+   "az": -24,
+   "elev": 3,
+   "size": 1,
    "screen": [
     0.5,
     0.55
    ],
-   "fov": 34,
-   "feel": "dolly",
-   "guard": false,
-   "t": 5.28,
-   "cut": true,
-   "az0": 60,
-   "az1": 66,
-   "note": "EXCHANGE: hero attacks (kiri-oroshi)"
+   "note": "fight:bench camera: target winds up (kesa-giri) over hero's shoulder"
   },
   {
    "rig": "compose",
-   "subjects": [
-    "hero",
-    "target"
-   ],
-   "elev": 4,
-   "size": 0.5,
-   "screen": [
-    0.5,
-    0.55
-   ],
    "fov": 34,
-   "feel": "dolly",
+   "feel": "handheld",
    "guard": false,
-   "t": 7.621,
+   "pair": true,
+   "tb": 4.303,
    "cut": true,
-   "az0": -120,
-   "az1": -114,
-   "note": "EXCHANGE: target attacks (tsuki)"
-  },
-  {
-   "rig": "compose",
    "subjects": [
-    "hero",
-    "target"
+    "target",
+    "hero"
    ],
-   "elev": 4,
-   "size": 0.5,
-   "screen": [
-    0.5,
-    0.55
-   ],
-   "fov": 34,
-   "feel": "dolly",
-   "guard": false,
-   "t": 10.318,
-   "cut": true,
-   "az0": 60,
-   "az1": 66,
-   "note": "EXCHANGE: hero attacks (gyaku-kesa)"
-  },
-  {
-   "rig": "compose",
-   "subjects": [
-    "hero",
-    "target"
-   ],
-   "elev": 4,
-   "size": 0.5,
-   "screen": [
-    0.5,
-    0.55
-   ],
-   "fov": 34,
-   "feel": "dolly",
-   "guard": false,
-   "t": 11.818,
-   "cut": true,
-   "az0": -120,
-   "az1": -114,
-   "note": "EXCHANGE: target attacks (rising-cut)"
-  },
-  {
-   "rig": "compose",
-   "subjects": [
-    "hero",
-    "target"
-   ],
-   "elev": -6,
-   "size": 0.62,
-   "screen": [
-    0.5,
-    0.55
-   ],
-   "fov": 34,
-   "feel": "dolly",
-   "guard": false,
-   "t": 14.163,
-   "cut": true,
-   "az0": 88,
-   "az1": 92,
-   "note": "BIND: low, side-on, the locked blades in the middle"
-  },
-  {
-   "rig": "compose",
-   "subjects": [
-    "hero",
-    "target"
-   ],
-   "elev": 4,
-   "size": 0.38,
-   "screen": [
-    0.5,
-    0.55
-   ],
-   "fov": 34,
-   "feel": "dolly",
-   "guard": false,
-   "t": 18.782,
-   "cut": true,
-   "az0": 100,
-   "az1": 80,
-   "note": "FACE-OFF: wide again"
-  },
-  {
-   "rig": "compose",
-   "subjects": [
-    "hero",
-    "target"
-   ],
+   "az0": -103.416,
+   "az1": -93.416,
    "elev": 2,
-   "size": 0.42,
+   "size": 0.56,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:bench camera: the clash, side-on"
+  },
+  {
+   "rig": "compose",
+   "fov": 32,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 5.23,
+   "cut": true,
+   "subjects": [
+    "hero"
+   ],
+   "basis": "target",
+   "target": "target",
+   "az": 24,
+   "elev": 3,
+   "size": 1,
    "screen": [
     0.5,
     0.55
    ],
+   "note": "fight:bench camera: hero winds up (kiri-oroshi) over target's shoulder"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "handheld",
+   "guard": false,
+   "pair": true,
+   "tb": 6.327,
+   "cut": true,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": -96.809,
+   "az1": -106.809,
+   "elev": 2,
+   "size": 0.56,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:bench camera: the clash, side-on"
+  },
+  {
+   "rig": "compose",
+   "fov": 32,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 7.571,
+   "cut": true,
+   "subjects": [
+    "target"
+   ],
+   "basis": "target",
+   "target": "hero",
+   "az": -24,
+   "elev": 3,
+   "size": 1,
+   "screen": [
+    0.5,
+    0.55
+   ],
+   "note": "fight:bench camera: target winds up (tsuki) over hero's shoulder"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "handheld",
+   "guard": false,
+   "pair": true,
+   "tb": 8.498,
+   "cut": true,
+   "subjects": [
+    "target",
+    "hero"
+   ],
+   "az0": -115.28,
+   "az1": -105.28,
+   "elev": 2,
+   "size": 0.56,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:bench camera: the miss, side-on"
+  },
+  {
+   "rig": "compose",
+   "fov": 30,
+   "feel": "locked",
+   "guard": false,
+   "pair": true,
+   "tb": 9.318,
+   "cut": true,
+   "subjects": [
+    "hero"
+   ],
+   "basis": "target",
+   "target": "target",
+   "az": 16,
+   "elev": 1,
+   "aim": "head",
+   "size": 2,
+   "screen": [
+    0.5,
+    0.5
+   ],
+   "note": "fight:bench camera: hero's eyes"
+  },
+  {
+   "rig": "compose",
+   "fov": 32,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 10.268,
+   "cut": true,
+   "subjects": [
+    "hero"
+   ],
+   "basis": "target",
+   "target": "target",
+   "az": 24,
+   "elev": 3,
+   "size": 1,
+   "screen": [
+    0.5,
+    0.55
+   ],
+   "note": "fight:bench camera: hero winds up (gyaku-kesa) over target's shoulder"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "handheld",
+   "guard": false,
+   "pair": true,
+   "tb": 10.811,
+   "cut": true,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": -123.007,
+   "az1": -133.007,
+   "elev": 2,
+   "size": 0.56,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:bench camera: the clash, side-on"
+  },
+  {
+   "rig": "compose",
+   "fov": 32,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 11.768,
+   "cut": true,
+   "subjects": [
+    "target"
+   ],
+   "basis": "target",
+   "target": "hero",
+   "az": -24,
+   "elev": 3,
+   "size": 1,
+   "screen": [
+    0.5,
+    0.55
+   ],
+   "note": "fight:bench camera: target winds up (rising-cut) over hero's shoulder"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "handheld",
+   "guard": false,
+   "pair": true,
+   "tb": 12.785,
+   "cut": true,
+   "subjects": [
+    "target",
+    "hero"
+   ],
+   "az0": -150.337,
+   "az1": -140.337,
+   "elev": 2,
+   "size": 0.56,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:bench camera: the clash, side-on"
+  },
+  {
+   "rig": "compose",
    "fov": 34,
    "feel": "dolly",
    "guard": false,
-   "t": 20.482,
+   "pair": true,
+   "tb": 14.113,
    "cut": true,
-   "az0": 64,
-   "az1": 58,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az": -133.767,
+   "elev": -8,
    "size0": 0.5,
-   "size1": 0.62,
-   "note": "FINISH: a slow push as the last cut lands"
+   "size1": 0.72,
+   "screen": [
+    0.5,
+    0.6
+   ],
+   "note": "fight:bench camera: the bind, low, pushing in"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 17.732,
+   "cut": true,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": -116.717,
+   "az1": -100.717,
+   "elev": -4,
+   "size": 0.5,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:bench camera: face-off again, lower and tighter"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 18.732,
+   "cut": true,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": -116.728,
+   "az1": -100.728,
+   "elev": -4,
+   "size": 0.5,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:bench camera: face-off again, lower and tighter"
+  },
+  {
+   "rig": "compose",
+   "fov": 30,
+   "feel": "locked",
+   "guard": false,
+   "pair": true,
+   "tb": 20.332,
+   "cut": true,
+   "subjects": [
+    "hero"
+   ],
+   "basis": "target",
+   "target": "target",
+   "az": 14,
+   "elev": 1,
+   "aim": "head",
+   "size": 2.2,
+   "screen": [
+    0.5,
+    0.5
+   ],
+   "note": "fight:bench camera: the attacker's eyes before the last cut"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "dolly",
+   "guard": false,
+   "pair": true,
+   "tb": 21.684,
+   "cut": true,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": -135.17,
+   "az1": -145.17,
+   "elev": -9,
+   "size0": 0.46,
+   "size1": 0.56,
+   "screen": [
+    0.5,
+    0.58
+   ],
+   "note": "fight:bench camera: the last cut, low and wide, slow motion on the contact"
+  },
+  {
+   "rig": "compose",
+   "fov": 34,
+   "feel": "crane",
+   "guard": false,
+   "pair": true,
+   "tb": 22.934,
+   "cut": true,
+   "subjects": [
+    "hero",
+    "target"
+   ],
+   "az0": -150.124,
+   "az1": -158.124,
+   "elev": 7,
+   "size0": 0.36,
+   "size1": 0.44,
+   "screen": [
+    0.5,
+    0.56
+   ],
+   "note": "fight:bench camera: the aftermath, wide"
+  }
+ ],
+ "ramps": [
+  {
+   "tb": 21.974,
+   "rate": 0.25,
+   "in": 0.04,
+   "hold": 0.7,
+   "out": 0.25,
+   "note": "fight:bench the last cut"
   }
  ]
 }

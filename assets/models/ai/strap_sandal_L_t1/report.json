@@ -1,0 +1,53 @@
+{
+ "id": "strap_sandal_L_t1",
+ "raw": "output/tripo/board3d/strap-sandal.pbr.glb",
+ "faces_raw": 989306,
+ "cut_inputs": [
+  "Metallic"
+ ],
+ "facing": {
+  "from": "manifest",
+  "deg": 0.0
+ },
+ "welded_verts": 20042,
+ "open_edges_after_weld": 4,
+ "cut_z_model": null,
+ "faces_cut": 989306,
+ "fit": {
+  "mode": "box",
+  "scale": 0.2701277603971214,
+  "size_m": [
+   0.1341,
+   0.27,
+   0.1767
+  ],
+  "eyes": null
+ },
+ "facets_turned_to_surface": 279,
+ "faces_part": 2500,
+ "bake_s": 4.0,
+ "bake_missed_pct": 25.59,
+ "bake_black_pct": 0.0,
+ "source_black_pct": 0.0,
+ "despeckled_faces": 147,
+ "classes_pct": {
+  "paper": 55.4,
+  "strap": 44.6
+ },
+ "hair_faces_pct": 0.0,
+ "ink_pct": 15.98,
+ "glow_pct": 0.0,
+ "bbox": {
+  "min": [
+   0.03329570218920708,
+   -0.19991622865200043,
+   9.081019925361034e-06
+  ],
+  "max": [
+   0.16676737368106842,
+   0.07002714276313782,
+   0.17652201652526855
+  ]
+ },
+ "total_s": 27.3
+}
