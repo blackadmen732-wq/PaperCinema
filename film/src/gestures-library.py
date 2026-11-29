@@ -165,7 +165,7 @@ gesture('hand-to-chest', 'the right hand rises to the chest, the head bows a lit
          (0.76, 'g-chest', {}), (1.6, 'g-chest', {}), (2.15, 'g-rest', {})], 0.76)
 
 # ---- cover-face: both hands up in front of the face, the head turns away ------------------------------------------
-cover = R(rsx=-1.3, rsz=0.55, rex=-1.8, rwx=0.2, lsx=-1.3, lsz=-0.55, lex=-1.8, lwx=0.2, tx=0.1, cx=0.06, hx=0.12,
+cover = R(rsx=-1.4, rsz=0.9, rex=-1.7, rwx=0.2, lsx=-1.4, lsz=-0.9, lex=-1.7, lwx=0.2, tx=0.1, cx=0.06, hx=0.12,
           hy=0.15, hz=0.05, rcz=0.15, lcz=0.15)
 gesture('cover-face', 'both hands snap up before the face, the head turns away',
         {'g-cover-antic': R(cx=-0.06, tx=-0.06, hx=-0.08, rsx=0.2, lsx=0.2), 'g-cover': cover,
@@ -174,7 +174,7 @@ gesture('cover-face', 'both hands snap up before the face, the head turns away',
          (0.48, 'g-cover', {}), (1.3, 'g-cover', {}), (1.9, 'g-rest', {})], 0.48)
 
 # ---- fists-tense: the arms tighten, the shoulders rise, the fists shake once ---------------------------------------
-fist = R(rsx=0.0, rsz=-0.15, rex=-1.2, rwx=-0.35, rfy=0.3, lsx=0.0, lsz=0.15, lex=-1.2, lwx=-0.35, lfy=-0.3,
+fist = R(rsx=0.15, rsz=0.12, rex=-1.5, rwx=-0.35, rfy=0.3, lsx=0.15, lsz=-0.12, lex=-1.5, lwx=-0.35, lfy=-0.3,
          rcz=0.22, lcz=0.22, tx=0.1, hx=0.1, cx=0.04)
 gesture('fists-tense', 'the shoulders rise, the fists clench and tremble once',
         {'g-fists-antic': R(rcz=-0.04, lcz=-0.04, cx=-0.05, tx=-0.02, hx=-0.04, rsz=0.1, lsz=-0.1),
@@ -258,7 +258,7 @@ gesture('idle-angry', 'chest forward, head low, fists clenched, a hard breath an
          (2.1, 'g-angry', {}), (2.6, 'g-rest', {})], 1.1)
 
 # ---- flinch: a flick of fear, back to guard -----------------------------------------------------------------------------
-flinch = R(tx=0.22, cx=0.12, hx=0.2, hy=-0.2, rcz=0.3, lcz=0.3, rsx=-1.2, rsz=0.5, rex=-1.9, lsx=-1.2, lsz=-0.5,
+flinch = R(tx=0.22, cx=0.12, hx=0.2, hy=-0.2, rcz=0.3, lcz=0.3, rsx=-1.2, rsz=0.95, rex=-1.9, lsx=-1.2, lsz=-0.95,
            lex=-1.9, lid=0.9, tz=0.06, rwx=0.3, lwx=0.3)
 gesture('flinch', 'a flick of fear: the head ducks, the arms jump up, the eyes shut, then it eases',
         {'g-flinch-antic': R(cx=-0.05, tx=-0.04, hx=-0.06, rcz=0.04, lcz=0.04), 'g-flinch': flinch,

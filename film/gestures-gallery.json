@@ -6,7 +6,7 @@
  "width": 1080,
  "height": 1920,
  "format": "vertical",
- "duration": 77.596,
+ "duration": 77.971,
  "mode": "dawn",
  "motion": {
   "overlap": true,
@@ -97,93 +97,93 @@
   {
    "move": "cover-face",
    "t": 30.408,
-   "end": 33.72,
-   "peak": 31.162,
-   "peakFrame": 935
+   "end": 33.911,
+   "peak": 31.195,
+   "peakFrame": 936
   },
   {
    "move": "fists-tense",
-   "t": 34.22,
-   "end": 37.039,
-   "peak": 34.78,
-   "peakFrame": 1043
+   "t": 34.411,
+   "end": 37.159,
+   "peak": 34.971,
+   "peakFrame": 1049
   },
   {
    "move": "shrug",
-   "t": 37.539,
-   "end": 40.581,
-   "peak": 38.457,
-   "peakFrame": 1154
+   "t": 37.659,
+   "end": 40.701,
+   "peak": 38.577,
+   "peakFrame": 1157
   },
   {
    "move": "nod",
-   "t": 41.081,
-   "end": 42.381,
-   "peak": 41.421,
-   "peakFrame": 1243
+   "t": 41.201,
+   "end": 42.501,
+   "peak": 41.541,
+   "peakFrame": 1246
   },
   {
    "move": "head-shake",
-   "t": 42.881,
-   "end": 44.281,
-   "peak": 43.441,
-   "peakFrame": 1303
+   "t": 43.001,
+   "end": 44.401,
+   "peak": 43.561,
+   "peakFrame": 1307
   },
   {
    "move": "look-around",
-   "t": 44.781,
-   "end": 47.997,
-   "peak": 45.477,
-   "peakFrame": 1364
+   "t": 44.901,
+   "end": 48.117,
+   "peak": 45.597,
+   "peakFrame": 1368
   },
   {
    "move": "idle-calm",
-   "t": 48.497,
-   "end": 51.597,
-   "peak": 49.597,
-   "peakFrame": 1488
+   "t": 48.617,
+   "end": 51.717,
+   "peak": 49.717,
+   "peakFrame": 1492
   },
   {
    "move": "idle-tense",
-   "t": 52.097,
-   "end": 55.616,
-   "peak": 53.735,
-   "peakFrame": 1612
+   "t": 52.217,
+   "end": 55.736,
+   "peak": 53.855,
+   "peakFrame": 1616
   },
   {
    "move": "idle-tired",
-   "t": 56.116,
-   "end": 60.108,
-   "peak": 58.358,
-   "peakFrame": 1751
+   "t": 56.236,
+   "end": 60.228,
+   "peak": 58.478,
+   "peakFrame": 1754
   },
   {
    "move": "idle-angry",
-   "t": 60.608,
-   "end": 65.636,
-   "peak": 63.42,
-   "peakFrame": 1903
+   "t": 60.728,
+   "end": 65.756,
+   "peak": 63.54,
+   "peakFrame": 1906
   },
   {
    "move": "flinch",
-   "t": 66.136,
-   "end": 69.245,
-   "peak": 66.891,
-   "peakFrame": 2007
+   "t": 66.256,
+   "end": 69.62,
+   "peak": 67.062,
+   "peakFrame": 2012
   },
   {
    "move": "surprise",
-   "t": 69.745,
-   "end": 72.406,
-   "peak": 70.482,
-   "peakFrame": 2114
+   "t": 70.12,
+   "end": 72.781,
+   "peak": 70.857,
+   "peakFrame": 2126
   },
   {
    "move": "hit-reaction",
-   "t": 72.906,
-   "end": 76.596,
-   "peak": 73.316,
-   "peakFrame": 2199
+   "t": 73.281,
+   "end": 76.971,
+   "peak": 73.691,
+   "peakFrame": 2211
   }
  ],
  "performances": {
@@ -247,67 +247,67 @@
      "note": "cover-face"
     },
     {
-     "t": 34.22,
+     "t": 34.411,
      "move": "fists-tense",
      "note": "fists-tense"
     },
     {
-     "t": 37.539,
+     "t": 37.659,
      "move": "shrug",
      "note": "shrug"
     },
     {
-     "t": 41.081,
+     "t": 41.201,
      "move": "nod",
      "note": "nod"
     },
     {
-     "t": 42.881,
+     "t": 43.001,
      "move": "head-shake",
      "note": "head-shake"
     },
     {
-     "t": 44.781,
+     "t": 44.901,
      "move": "look-around",
      "note": "look-around"
     },
     {
-     "t": 48.497,
+     "t": 48.617,
      "move": "idle-calm",
      "note": "idle-calm"
     },
     {
-     "t": 52.097,
+     "t": 52.217,
      "move": "idle-tense",
      "note": "idle-tense"
     },
     {
-     "t": 56.116,
+     "t": 56.236,
      "move": "idle-tired",
      "note": "idle-tired"
     },
     {
-     "t": 60.608,
+     "t": 60.728,
      "move": "idle-angry",
      "note": "idle-angry"
     },
     {
-     "t": 66.136,
+     "t": 66.256,
      "move": "flinch",
      "note": "flinch"
     },
     {
-     "t": 69.745,
+     "t": 70.12,
      "move": "surprise",
      "note": "surprise"
     },
     {
-     "t": 72.906,
+     "t": 73.281,
      "move": "hit-reaction",
      "note": "hit-reaction"
     },
     {
-     "t": 77.096,
+     "t": 77.471,
      "pose": "g-rest"
     }
    ],
@@ -370,8 +370,8 @@
     "hero"
    ],
    "basis": "facing",
-   "az0": 28,
-   "az1": 28,
+   "az0": -25,
+   "az1": -25,
    "elev": 2,
    "size": 1.1,
    "screen": [
