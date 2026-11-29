@@ -214,7 +214,7 @@ def rig_check():
     if not os.path.exists(js):
         return {'ok': False, 'detail': 'seam_check crashed: ' + last_line(so + se), 'rows': []}
     rows = json.load(open(js))['rows']
-    keep = ('actor', 'recipe', 'seam', 'side', 'gap_mm', 'hole_mm', 'outside', 'frame', 'label')
+    keep = ('actor', 'recipe', 'seam', 'side', 'gap_mm', 'hole_mm', 'outside', 'outside_depth_mm', 'inner_part', 'outer_part', 'frame', 'outside_frame', 'label')
     return {'ok': True, 'rows': [{k: r.get(k) for k in keep} for r in rows],
             'absolute_fails': [f"{r['actor']} {r['seam']} {r['side']}: {r['gap_mm']} mm see-through at frame {r['frame']}" for r in rows if r['gap_mm'] > 5.0]}
 

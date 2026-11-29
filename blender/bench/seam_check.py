@@ -247,13 +247,14 @@ def seam_at(aid, k, whole, pair_cache):
     # the triangles of the two pieces cutting through each other, centre outside the allowed overlap
     tA, vA, pA = pair_cache[ina]
     tB, vB, pB = pair_cache[outa]
-    outside = 0
+    outside, depth = 0, 0.0
     for ia, ib in tA.overlap(tB):
         ctr = sum((vA[i] for i in pA[ia]), Vector()) / 3.0
         s = (ctr - c).dot(ax)
         if s < alo - MARGIN or s > ahi + MARGIN:
             outside += 1
-    return thru, hole, outside
+            depth = max(depth, alo - MARGIN - s, s - ahi - MARGIN)       # how far beyond the allowed overlap along the axis
+    return thru, hole, (outside, depth)
 
 
 results = {}
@@ -268,21 +269,21 @@ for aid in rigs:
     print('[seam] %s (%s): %d evaluations; fastest moves at frames %s' % (aid, chars[aid]['recipe'], len(tests),
           {k: v + f0 for k, v in picks.items()}))
     ms = mesh_by_socket(aid)
-    stats = {k: {'gap': 0.0, 'ang': 0.0, 'ax': 0.0, 'frame': None, 'label': '', 'hole': 0.0, 'hole_frame': None, 'hole_ang': 0.0, 'hole_ax': 0.0, 'out': 0, 'out_frame': None} for k in range(len(SEAMS))}
+    stats = {k: {'gap': 0.0, 'ang': 0.0, 'ax': 0.0, 'frame': None, 'label': '', 'hole': 0.0, 'hole_frame': None, 'hole_ang': 0.0, 'hole_ax': 0.0, 'out_depth': 0.0, 'out': 0, 'out_frame': None} for k in range(len(SEAMS))}
     for lab, fl in tests:
         sc.frame_set(int(math.floor(fl)) + 1, subframe=fl - math.floor(fl))
         bpy.context.view_layer.update()
         whole, _, _ = bvh_of([o for o in chars[aid]['objects'] if o.type == 'MESH' and o.get('pc_socket') != 'hip_side.L'])
         cache = {sock: bvh_of([o]) for sock, o in ms.items()}
         for k in range(len(SEAMS)):
-            (g, a, s_), (hg, ha, hs), out = seam_at(aid, k, whole, cache)
+            (g, a, s_), (hg, ha, hs), (out, odepth) = seam_at(aid, k, whole, cache)
             st = stats[k]
             if g > st['gap']:
                 st.update(gap=g, ang=a, ax=s_, frame=fl + f0, label=lab)
             if hg > st['hole']:
                 st.update(hole=hg, hole_frame=fl + f0, hole_ang=ha, hole_ax=hs)
             if out > st['out']:
-                st.update(out=out, out_frame=fl + f0)
+                st.update(out=out, out_frame=fl + f0, out_depth=odepth)
     results[aid] = stats
 
 # ---- a still of each failing seam: Blender, the real bodies, a magenta world so background showing through cannot hide
@@ -294,7 +295,7 @@ def measure_at(aid, fi):
     return whole, {sock: bvh_of([o]) for sock, o in ms.items()}
 
 
-def render_still(aid, k, fl, path, res=520):
+def render_still(aid, k, fl, path, res=520, flat=False):
     """A render shows whole frames: take the whole frame next to the worst moment where the seam is widest."""
     name, side, ina, outa, ja, jb, jc = SEAMS[k]
     best = None
@@ -345,7 +346,31 @@ def render_still(aid, k, fl, path, res=520):
         sun.rotation_euler = (math.radians(50), 0, math.radians(30))
     mat = bpy.data.materials.get('SEAMGREY') or bpy.data.materials.new('SEAMGREY')
     mat.diffuse_color = (0.55, 0.55, 0.5, 1)
+    sc.render.use_motion_blur = False                                # no blur: the picture must show the frame itself
     sc.view_layers[0].material_override = mat
+    saved = {}
+    legend = {}
+    if flat:
+        # PART-COLOUR PASS: every part one flat emission colour, so the picture says which piece is which
+        sc.view_layers[0].material_override = None
+        import colorsys
+        objs = [o for o in chars[aid]['objects'] if o.type == 'MESH' and o.get('pc_socket') != 'hip_side.L']
+        for n_, o in enumerate(objs):
+            col = colorsys.hsv_to_rgb(n_ / max(1, len(objs)), 0.85, 0.95)
+            m = bpy.data.materials.new('SEAMFLAT_' + o.name)
+            m.use_nodes = True
+            nt = m.node_tree
+            nt.nodes.clear()
+            em = nt.nodes.new('ShaderNodeEmission')
+            em.inputs['Color'].default_value = (col[0], col[1], col[2], 1.0)
+            out_ = nt.nodes.new('ShaderNodeOutputMaterial')
+            nt.links.new(em.outputs[0], out_.inputs[0])
+            saved[o.name] = list(o.data.materials)
+            o.data.materials.clear()
+            o.data.materials.append(m)
+            legend[o.get('pc_part') or o.name] = '#%02x%02x%02x' % tuple(int(v * 255) for v in col)
+        sc.view_settings.view_transform = 'Standard'
+        w.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.0
     bpy.ops.render.render(write_still=True)
     img = bpy.data.images.load(path, check_existing=False)           # the background is MAGENTA: anything magenta is a hole
     import numpy as np
@@ -358,9 +383,17 @@ def render_still(aid, k, fl, path, res=520):
     img.file_format = 'PNG'
     img.save()
     bpy.data.images.remove(img)
+    for oname, mats in saved.items():
+        o = bpy.data.objects[oname]
+        o.data.materials.clear()
+        for m in mats:
+            o.data.materials.append(m)
+    if flat:
+        w.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.6
     for ch in chars.values():
         for o in ch['objects']:
             o.hide_render = False
+    return {'frame': fi + f0, 'opening_mm': round(gap * 1000, 1), 'angle_deg': round(ang), 'legend': legend}
 
 
 # ---- report
@@ -374,7 +407,8 @@ for aid, stats in results.items():
         row = {'actor': aid, 'recipe': chars[aid]['recipe'], 'seam': name, 'side': side, 'overlap_mm': round((ahi - alo) * 1000, 1),
                'window_mm': round((hi - lo) * 1000, 1), 'gap_mm': round(st['gap'] * 1000, 1), 'gap_deg': round(st['ang']),
                'gap_axial_mm': round(st['ax'] * 1000, 1), 'frame': st['frame'], 'hole_mm': round(st['hole'] * 1000, 1),
-               'hole_frame': st['hole_frame'], 'hole_deg': round(st['hole_ang']), 'hole_axial_mm': round(st['hole_ax'] * 1000, 1), 'label': st['label'], 'outside': st['out'],
+               'hole_frame': st['hole_frame'], 'hole_deg': round(st['hole_ang']), 'hole_axial_mm': round(st['hole_ax'] * 1000, 1), 'label': st['label'], 'outside': st['out'], 'outside_depth_mm': round(st['out_depth'] * 1000, 1),
+               'inner_part': mesh_by_socket(aid)[SEAMS[k][2]].get('pc_part'), 'outer_part': mesh_by_socket(aid)[SEAMS[k][3]].get('pc_part'),
                'outside_frame': st['out_frame']}
         rows.append(row)
         bad = st['gap'] > TOL
@@ -389,9 +423,18 @@ if arg('stills'):
         k = next(i for i, sm in enumerate(SEAMS) if sm[0] == r['seam'] and sm[1] == r['side'])
         path = os.path.join(arg('stills'), '%s_%s_%s%s.png' % (r['actor'], r['seam'].replace('/', '-'), r['side'] or 'x', ''))
         render_still(r['actor'], k, r['frame'] - f0, os.path.abspath(path))
-        print('[seam] still ->', path)
+        info = render_still(r['actor'], k, r['frame'] - f0, os.path.abspath(path.replace('.png', '_parts.png')), flat=True)
+        print('[seam] stills -> %s (+ _parts.png, flat part colours: %s)' % (path, info['legend']))
 if arg('json'):
     json.dump({'film': FILM, 'frames': [f0, f1], 'tol_mm': TOL * 1000, 'rows': rows}, open(arg('json'), 'w'), indent=1)
+print()
+for r in rows:
+    if r['gap_mm'] > TOL * 1000:
+        print('[seam] VIOLATION opening  actor=%s frame=%.1f side=%s seam=%s parts=%s|%s opening=%.1f mm (one-sided hole %.1f mm) at %d deg, moment: %s'
+              % (r['actor'], r['frame'], r['side'] or '-', r['seam'], r['inner_part'], r['outer_part'], r['gap_mm'], r['hole_mm'], r['gap_deg'], r['label']))
+    if r['outside'] and r['outside_depth_mm'] > 0:
+        print('[seam] VIOLATION cut-through actor=%s frame=%.1f side=%s seam=%s parts=%s|%s %d triangles outside the allowed overlap, up to %.1f mm beyond it'
+              % (r['actor'], r['outside_frame'] if r['outside_frame'] is not None else -1, r['side'] or '-', r['seam'], r['inner_part'], r['outer_part'], r['outside'], r['outside_depth_mm']))
 print('\n[seam] %s' % ('FAIL: %d seam(s) with a gap wider than %.0f mm: %s' % (len(fails), TOL * 1000, ['%s %s %s %s mm' % (r['actor'], r['seam'], r['side'], r['gap_mm']) for r in fails])
                        if fails else 'PASS: every seam closed within %.0f mm all the way round' % (TOL * 1000)))
 sys.exit(1 if fails else 0)
