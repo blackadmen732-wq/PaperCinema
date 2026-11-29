@@ -1,0 +1,474 @@
+{
+ "note": "Proportion canons in head units (H = stature / heads). See docs/PROPORTIONS.md. Each recipe names its canon.",
+ "default": "hero",
+ "canons": {
+  "hero": {
+   "heads": 7.5,
+   "note": "the standard adult man, classical 7.5 heads (anime hero 7-8.5)",
+   "units": {
+    "head_h": [
+     0.95,
+     1.3
+    ],
+    "head_w": [
+     0.7,
+     1.05
+    ],
+    "jaw_w": [
+     0.6,
+     0.95
+    ],
+    "neck_w": [
+     0.34,
+     0.55
+    ],
+    "neck_len": [
+     0.25,
+     0.6
+    ],
+    "shoulder_w": [
+     2.0,
+     3.0
+    ],
+    "chest_d": [
+     0.9,
+     1.7
+    ],
+    "waist_w": [
+     1.4,
+     2.2
+    ],
+    "upper_arm_w": [
+     0.35,
+     0.9
+    ],
+    "wrist_w": [
+     0.3,
+     0.55
+    ],
+    "hand_w": [
+     0.2,
+     0.4
+    ],
+    "thigh_w": [
+     0.6,
+     1.3
+    ],
+    "ankle_w": [
+     0.4,
+     0.9
+    ],
+    "foot_len": [
+     0.9,
+     1.25
+    ],
+    "foot_w": [
+     0.35,
+     0.6
+    ]
+   },
+   "rules": {
+    "neck_max_of_jaw": 0.8,
+    "neck_min_of_head": 0.3,
+    "neck_max_of_shoulder": 0.3,
+    "head_min_of_shoulder": 0.28,
+    "head_max_of_shoulder": 0.55,
+    "wrist_min_of_arm": 0.45,
+    "hand_max_of_wrist": 0.8,
+    "foot_min_of_head": 0.85,
+    "foot_max_of_head": 1.25,
+    "gap_max": 0.03
+   }
+  },
+  "slender": {
+   "heads": 8.0,
+   "note": "tall, narrow-shouldered, long legs (Kojiro, the elegant duellist)",
+   "units": {
+    "head_h": [
+     0.95,
+     1.3
+    ],
+    "head_w": [
+     0.7,
+     1.05
+    ],
+    "jaw_w": [
+     0.6,
+     0.95
+    ],
+    "neck_w": [
+     0.34,
+     0.55
+    ],
+    "neck_len": [
+     0.25,
+     0.6
+    ],
+    "shoulder_w": [
+     1.9,
+     2.6
+    ],
+    "chest_d": [
+     0.9,
+     1.7
+    ],
+    "waist_w": [
+     1.2,
+     1.9
+    ],
+    "upper_arm_w": [
+     0.35,
+     0.9
+    ],
+    "wrist_w": [
+     0.3,
+     0.55
+    ],
+    "hand_w": [
+     0.2,
+     0.4
+    ],
+    "thigh_w": [
+     0.5,
+     1.1
+    ],
+    "ankle_w": [
+     0.4,
+     0.9
+    ],
+    "foot_len": [
+     0.9,
+     1.25
+    ],
+    "foot_w": [
+     0.35,
+     0.6
+    ]
+   },
+   "rules": {
+    "neck_max_of_jaw": 0.8,
+    "neck_min_of_head": 0.3,
+    "neck_max_of_shoulder": 0.3,
+    "head_min_of_shoulder": 0.28,
+    "head_max_of_shoulder": 0.55,
+    "wrist_min_of_arm": 0.45,
+    "hand_max_of_wrist": 0.8,
+    "foot_min_of_head": 0.85,
+    "foot_max_of_head": 1.25,
+    "gap_max": 0.03
+   }
+  },
+  "heavy": {
+   "heads": 7.0,
+   "note": "broad, deep chest, short neck (Musashi, the brawler)",
+   "units": {
+    "head_h": [
+     0.95,
+     1.3
+    ],
+    "head_w": [
+     0.7,
+     1.05
+    ],
+    "jaw_w": [
+     0.6,
+     0.95
+    ],
+    "neck_w": [
+     0.42,
+     0.65
+    ],
+    "neck_len": [
+     0.2,
+     0.5
+    ],
+    "shoulder_w": [
+     2.5,
+     3.4
+    ],
+    "chest_d": [
+     1.2,
+     2.0
+    ],
+    "waist_w": [
+     1.7,
+     2.6
+    ],
+    "upper_arm_w": [
+     0.5,
+     1.1
+    ],
+    "wrist_w": [
+     0.3,
+     0.55
+    ],
+    "hand_w": [
+     0.2,
+     0.4
+    ],
+    "thigh_w": [
+     0.8,
+     1.5
+    ],
+    "ankle_w": [
+     0.4,
+     0.9
+    ],
+    "foot_len": [
+     0.9,
+     1.25
+    ],
+    "foot_w": [
+     0.35,
+     0.6
+    ]
+   },
+   "rules": {
+    "neck_max_of_jaw": 0.8,
+    "neck_min_of_head": 0.3,
+    "neck_max_of_shoulder": 0.3,
+    "head_min_of_shoulder": 0.28,
+    "head_max_of_shoulder": 0.55,
+    "wrist_min_of_arm": 0.45,
+    "hand_max_of_wrist": 0.8,
+    "foot_min_of_head": 0.85,
+    "foot_max_of_head": 1.25,
+    "gap_max": 0.03
+   }
+  },
+  "woman": {
+   "heads": 7.5,
+   "note": "narrow shoulders, slim neck, small hands and feet, hair allowed above the skull",
+   "units": {
+    "head_h": [
+     0.95,
+     1.45
+    ],
+    "head_w": [
+     0.7,
+     1.05
+    ],
+    "jaw_w": [
+     0.6,
+     0.95
+    ],
+    "neck_w": [
+     0.28,
+     0.46
+    ],
+    "neck_len": [
+     0.25,
+     0.6
+    ],
+    "shoulder_w": [
+     1.7,
+     2.5
+    ],
+    "chest_d": [
+     0.9,
+     1.7
+    ],
+    "waist_w": [
+     1.1,
+     1.8
+    ],
+    "upper_arm_w": [
+     0.28,
+     0.7
+    ],
+    "wrist_w": [
+     0.24,
+     0.45
+    ],
+    "hand_w": [
+     0.16,
+     0.34
+    ],
+    "thigh_w": [
+     0.6,
+     1.3
+    ],
+    "ankle_w": [
+     0.4,
+     0.9
+    ],
+    "foot_len": [
+     0.8,
+     1.1
+    ],
+    "foot_w": [
+     0.3,
+     0.5
+    ]
+   },
+   "rules": {
+    "neck_max_of_jaw": 0.8,
+    "neck_min_of_head": 0.3,
+    "neck_max_of_shoulder": 0.3,
+    "head_min_of_shoulder": 0.28,
+    "head_max_of_shoulder": 0.55,
+    "wrist_min_of_arm": 0.45,
+    "hand_max_of_wrist": 0.8,
+    "foot_min_of_head": 0.85,
+    "foot_max_of_head": 1.25,
+    "gap_max": 0.03
+   }
+  },
+  "elder": {
+   "heads": 7.0,
+   "note": "a little shorter, rounder head, thinner arms (the monk)",
+   "units": {
+    "head_h": [
+     0.95,
+     1.3
+    ],
+    "head_w": [
+     0.75,
+     1.3
+    ],
+    "jaw_w": [
+     0.6,
+     1.15
+    ],
+    "neck_w": [
+     0.34,
+     0.55
+    ],
+    "neck_len": [
+     0.25,
+     0.6
+    ],
+    "shoulder_w": [
+     1.9,
+     2.8
+    ],
+    "chest_d": [
+     0.9,
+     1.7
+    ],
+    "waist_w": [
+     1.4,
+     2.2
+    ],
+    "upper_arm_w": [
+     0.3,
+     0.8
+    ],
+    "wrist_w": [
+     0.3,
+     0.55
+    ],
+    "hand_w": [
+     0.2,
+     0.4
+    ],
+    "thigh_w": [
+     0.6,
+     1.3
+    ],
+    "ankle_w": [
+     0.4,
+     0.9
+    ],
+    "foot_len": [
+     0.9,
+     1.25
+    ],
+    "foot_w": [
+     0.35,
+     0.6
+    ]
+   },
+   "rules": {
+    "neck_max_of_jaw": 0.8,
+    "neck_min_of_head": 0.3,
+    "neck_max_of_shoulder": 0.3,
+    "head_min_of_shoulder": 0.28,
+    "head_max_of_shoulder": 0.55,
+    "wrist_min_of_arm": 0.45,
+    "hand_max_of_wrist": 0.8,
+    "foot_min_of_head": 0.85,
+    "foot_max_of_head": 1.25,
+    "gap_max": 0.03
+   }
+  },
+  "child": {
+   "heads": 5.5,
+   "note": "a large head, short neck, small hands and feet",
+   "units": {
+    "head_h": [
+     0.95,
+     1.3
+    ],
+    "head_w": [
+     0.75,
+     1.1
+    ],
+    "jaw_w": [
+     0.6,
+     0.95
+    ],
+    "neck_w": [
+     0.34,
+     0.55
+    ],
+    "neck_len": [
+     0.15,
+     0.5
+    ],
+    "shoulder_w": [
+     1.5,
+     2.2
+    ],
+    "chest_d": [
+     0.9,
+     1.7
+    ],
+    "waist_w": [
+     1.1,
+     1.9
+    ],
+    "upper_arm_w": [
+     0.35,
+     0.9
+    ],
+    "wrist_w": [
+     0.3,
+     0.55
+    ],
+    "hand_w": [
+     0.2,
+     0.4
+    ],
+    "thigh_w": [
+     0.6,
+     1.3
+    ],
+    "ankle_w": [
+     0.4,
+     0.9
+    ],
+    "foot_len": [
+     0.8,
+     1.15
+    ],
+    "foot_w": [
+     0.35,
+     0.6
+    ]
+   },
+   "rules": {
+    "neck_max_of_jaw": 0.8,
+    "neck_min_of_head": 0.3,
+    "neck_max_of_shoulder": 0.3,
+    "head_min_of_shoulder": 0.28,
+    "head_max_of_shoulder": 0.55,
+    "wrist_min_of_arm": 0.45,
+    "hand_max_of_wrist": 0.8,
+    "foot_min_of_head": 0.85,
+    "foot_max_of_head": 1.25,
+    "gap_max": 0.03
+   }
+  }
+ }
+}
