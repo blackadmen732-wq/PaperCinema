@@ -159,7 +159,8 @@ for a in TL['actors']:
         continue
     # a film may name a test recipe for one actor (film.cast.<id>.recipe), e.g. a generated head under review,
     # without touching the production character every other film uses
-    rid = FILM_CAST.get(a['id'], {}).get('recipe') or RECIPES.get(a.get('character'), arg('recipe', 'ronin-reference'))
+    _ovr = dict(kv.split('=') for kv in arg('cast-recipe', '').split(',') if '=' in kv)   # --cast-recipe hero=a,target=b: a comparison run
+    rid = _ovr.get(a['id']) or FILM_CAST.get(a['id'], {}).get('recipe') or RECIPES.get(a.get('character'), arg('recipe', 'ronin-reference'))
     path = os.path.join(REPO, 'library', 'character-recipes', rid + '.json')
     if not os.path.exists(path):
         path = os.path.join(REPO, 'library', 'character-recipes', 'ronin-reference.json')
@@ -297,7 +298,7 @@ for aid, rig in rigs.items():
 
 # every switch that changes the solved motion is part of the cache key, so a comparison run can never load
 # motion baked under other settings (and its own bake file, so the two never overwrite each other)
-_variant = ''.join(s_ for s_, on in (('-stiff', flag('stiff-cloth')), ('-nokeep', flag('no-keep-out'))) if on)
+_variant = ''.join(s_ for s_, on in (('-stiff', flag('stiff-cloth')), ('-nokeep', flag('no-keep-out'))) if on) + (('-' + arg('variant')) if arg('variant') else '')
 _stamp = PB.bake_stamp(REPO, FILM, extra=[os.path.abspath(arg('set'))] if arg('set') else []) + _variant
 BAKE_PATH = os.path.join(REPO, 'output', FILM + '.bake' + _variant + '.json')
 BAKE = PB.load(BAKE_PATH, _stamp)
