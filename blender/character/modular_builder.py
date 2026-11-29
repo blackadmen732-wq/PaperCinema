@@ -571,6 +571,77 @@ def skin_skirt(ob, rig, waist=0.93, hem=0.52, half=0.40, centre=1.0):
     return ob
 
 
+def skin_divided(ob, rig, split_x=0.0, apron=0.93, legs=0.52, knee=0.40, knee_band=0.10, smooth=0, front=0.0):
+    """A DIVIDED hakama (umanori: two wide trouser legs, 29 Nov, the chief: "a hakama is not one skirt").
+
+    The mesh is cut at the body's middle and the two halves are DISCONNECTED (the seam vertices are split), so no
+    vertex is shared between the legs. Each half is weighted to its OWN thigh only: the cross-weights of skin_skirt (a
+    vertex over the right thigh with a third of its weight on the left thigh) put cloth on the wrong leg in a deep step
+    (6.5 cm into the thigh on the fight bench). The top (`apron` down to `legs`) is the waist band and front apron,
+    rigid on the hips at the top and handing over to the own thigh down the skirt (smoothstep). `smooth` > 0 averages
+    the weights over the mesh edges; it made the stretch WORSE on this mesh (tried 1-3 passes), so it is off. (A shin share was tried and
+    tore the skirt: 355 edges past 2x in lunge-deep; `knee` below the hem switches it off.)"""
+    import bmesh
+    M = ob.matrix_world
+    Mi = M.inverted()
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    no_l = (Mi.to_3x3() @ Vector((1, 0, 0))).normalized()
+    geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-5, plane_co=Mi @ Vector((split_x, 0, 0)), plane_no=no_l)
+    on = [e for e in bm.edges if all(abs((M @ v.co).x - split_x) < 1e-4 for v in e.verts)]
+    bmesh.ops.split_edges(bm, edges=on)
+    bm.verts.index_update()
+    side = []
+    for v in bm.verts:
+        fs = list(v.link_faces)
+        cx = sum((M @ f.calc_center_median()).x for f in fs) / len(fs) if fs else (M @ v.co).x
+        side.append('l' if cx > split_x else 'r')
+    nbr = [[o.index for e in v.link_edges for o in (e.other_vert(v),)] for v in bm.verts]
+    bm.to_mesh(ob.data)
+    bm.free()
+    ob.data.update()
+
+    def sm(t):
+        t = min(1.0, max(0.0, t))
+        return t * t * (3.0 - 2.0 * t)
+    names = ('hips', 'lthigh', 'rthigh', 'lshin', 'rshin')
+    W = []
+    for v in ob.data.vertices:
+        z = (M @ v.co).z + (front if (M @ v.co).y < -0.05 else 0.0)    # the front apron rides up with the thigh's swing
+        L = sm((apron - z) / (apron - legs))
+        S = sm((knee - z) / knee_band) * L
+        sd = side[v.index]
+        w = dict.fromkeys(names, 0.0)
+        w['hips'] = 1.0 - L
+        w[sd + 'thigh'] = L - S
+        w[sd + 'shin'] = S
+        W.append(w)
+    # vertices that share a place (UV seams duplicate them) must keep one weight: smooth over places, not vertices
+    key = [(round(M.col[0][0] * 0 + (M @ v.co).x, 4), round((M @ v.co).y, 4), round((M @ v.co).z, 4), side[v.index])
+           for v in ob.data.vertices]
+    place = {}
+    for i, k_ in enumerate(key):
+        place.setdefault(k_, []).append(i)
+    pn = {k_: {key[j] for i in idx for j in nbr[i]} - {k_} for k_, idx in place.items()}
+    P = {k_: W[idx[0]] for k_, idx in place.items()}
+    for _ in range(smooth):
+        P = {k_: ({k: 0.5 * P[k_][k] + 0.5 * sum(P[o][k] for o in pn[k_]) / len(pn[k_]) for k in names} if pn[k_] else P[k_])
+             for k_ in P}
+    W = [P[key[i]] for i in range(len(W))]
+    gs = {b: ob.vertex_groups.new(name=b) for b in names}
+    for v, w in zip(ob.data.vertices, W):
+        tot = sum(w.values()) or 1.0
+        for k in names:
+            if w[k] > 1e-4:
+                gs[k].add([v.index], w[k] / tot, 'REPLACE')
+    mod = ob.modifiers.new('skin', 'ARMATURE')
+    mod.object = rig
+    ob['pc_bind'] = 'skirt:hips,lthigh,rthigh'
+    ob['pc_divided'] = True
+    return ob
+
+
 def bind_foot_toe(ob, rig, foot, toe, band=0.03):
     """A FOOT split at the ball (28 Nov): what is ahead of the toe joint rides the toe bone, the heel the foot bone,
     blended over `band` metres across the ball so the fold never tears. A sandal was one rigid piece on the foot
@@ -711,6 +782,9 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
             ob.parent = rig.rig
         elif kind == 'skirt' and len(ob.data.vertices) and len(bones) >= 3:
             skin_robe(ob, rig.rig, bones)                  # a LONG robe (monk, kimono): bones = [hips, lthigh, rthigh]
+            ob.parent = rig.rig
+        elif kind == 'skin' and set(bones) == {'hips', 'lthigh', 'rthigh'} and len(ob.data.vertices) and recipe.get('hakama_divided'):
+            skin_divided(ob, rig.rig)                     # a divided hakama (recipe "hakama_divided": true)
             ob.parent = rig.rig
         elif kind == 'skin' and set(bones) == {'hips', 'lthigh', 'rthigh'} and len(ob.data.vertices):
             skin_skirt(ob, rig.rig)                       # the hakama top: a skirt over two legs (28 Nov)
