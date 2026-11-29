@@ -1513,295 +1513,286 @@
  ],
  "hand-on-hilt": [
   {
-   "dt": 0,
+   "dt": 0.0,
    "pose": "g-rest"
   },
   {
-   "dt": 0.22,
-   "pose": "g-hilt-antic",
-   "ease": "antic"
+   "dt": 0.334,
+   "pose": "g-hilt-antic"
   },
   {
-   "dt": 0.52,
+   "dt": 0.634,
    "pose": "g-hilt-over",
    "ease": "out"
   },
   {
-   "dt": 0.68,
+   "dt": 0.827,
    "pose": "g-hilt"
   },
   {
-   "dt": 1.1,
+   "dt": 1.247,
    "pose": "g-hilt"
   },
   {
-   "dt": 1.55,
+   "dt": 2.003,
    "pose": "g-rest"
   }
  ],
  "ready-to-draw": [
   {
-   "dt": 0,
+   "dt": 0.0,
    "pose": "g-rest"
   },
   {
-   "dt": 0.3,
+   "dt": 1.285,
    "pose": "g-hilt"
   },
   {
-   "dt": 0.55,
-   "pose": "g-ready-antic",
-   "ease": "antic"
+   "dt": 1.535,
+   "pose": "g-ready-antic"
   },
   {
-   "dt": 0.8,
+   "dt": 1.785,
    "pose": "g-ready-over",
    "ease": "out"
   },
   {
-   "dt": 0.98,
+   "dt": 2.109,
    "pose": "g-ready"
   },
   {
-   "dt": 1.6,
+   "dt": 2.728,
    "pose": "g-ready"
   },
   {
-   "dt": 2.1,
+   "dt": 3.68,
    "pose": "g-rest"
   }
  ],
  "point": [
   {
-   "dt": 0,
+   "dt": 0.0,
    "pose": "g-rest"
   },
   {
-   "dt": 0.2,
-   "pose": "g-point-antic",
-   "ease": "antic"
+   "dt": 0.782,
+   "pose": "g-point-antic"
   },
   {
-   "dt": 0.38,
+   "dt": 0.962,
    "pose": "g-point-look",
    "ease": "out"
   },
   {
-   "dt": 0.55,
+   "dt": 1.132,
    "pose": "g-point-over",
-   "ease": "snap"
+   "ease": "out"
   },
   {
-   "dt": 0.7,
+   "dt": 1.282,
    "pose": "g-point"
   },
   {
-   "dt": 1.3,
+   "dt": 1.882,
    "pose": "g-point"
   },
   {
-   "dt": 1.8,
+   "dt": 2.5,
    "pose": "g-rest"
   }
  ],
  "reach-and-take": [
   {
-   "dt": 0,
+   "dt": 0.0,
    "pose": "g-rest"
   },
   {
-   "dt": 0.22,
-   "pose": "g-reach-antic",
-   "ease": "antic"
+   "dt": 0.238,
+   "pose": "g-reach-antic"
   },
   {
-   "dt": 0.55,
+   "dt": 0.568,
    "pose": "g-reach-over",
    "ease": "out"
   },
   {
-   "dt": 0.7,
+   "dt": 0.718,
    "pose": "g-reach"
   },
   {
-   "dt": 0.85,
+   "dt": 1.103,
    "pose": "g-take-grip"
   },
   {
-   "dt": 0.97,
+   "dt": 1.223,
    "pose": "g-take-grip"
   },
   {
-   "dt": 1.22,
+   "dt": 1.759,
    "pose": "g-take-over",
    "ease": "out"
   },
   {
-   "dt": 1.4,
+   "dt": 1.939,
    "pose": "g-take"
   },
   {
-   "dt": 1.8,
+   "dt": 2.339,
    "pose": "g-take"
   },
   {
-   "dt": 2.3,
+   "dt": 2.875,
    "pose": "g-rest"
   }
  ],
  "give": [
   {
-   "dt": 0,
+   "dt": 0.0,
    "pose": "g-rest"
   },
   {
-   "dt": 0.28,
-   "pose": "g-give-antic",
-   "ease": "antic"
+   "dt": 2.042,
+   "pose": "g-give-antic"
   },
   {
-   "dt": 0.62,
+   "dt": 2.382,
    "pose": "g-give-over",
    "ease": "out"
   },
   {
-   "dt": 0.8,
+   "dt": 2.744,
    "pose": "g-give"
   },
   {
-   "dt": 1.4,
+   "dt": 3.345,
    "pose": "g-give"
   },
   {
-   "dt": 1.95,
+   "dt": 4.766,
    "pose": "g-rest"
   }
  ],
  "two-hand-hold": [
   {
-   "dt": 0,
+   "dt": 0.0,
    "pose": "g-rest"
   },
   {
-   "dt": 0.2,
-   "pose": "g-hold-antic",
-   "ease": "antic"
+   "dt": 0.881,
+   "pose": "g-hold-antic"
   },
   {
-   "dt": 0.45,
+   "dt": 1.131,
    "pose": "g-hold-over",
    "ease": "out"
   },
   {
-   "dt": 0.6,
+   "dt": 1.281,
    "pose": "g-hold"
   },
   {
-   "dt": 1.0,
+   "dt": 1.681,
    "pose": "g-hold-low"
   },
   {
-   "dt": 1.4,
+   "dt": 2.081,
    "pose": "g-hold"
   },
   {
-   "dt": 1.8,
+   "dt": 3.183,
    "pose": "g-rest"
   }
  ],
  "wave": [
   {
-   "dt": 0,
+   "dt": 0.0,
    "pose": "g-rest"
   },
   {
-   "dt": 0.2,
-   "pose": "g-wave-antic",
-   "ease": "antic"
+   "dt": 0.419,
+   "pose": "g-wave-antic"
   },
   {
-   "dt": 0.5,
+   "dt": 0.719,
    "pose": "g-wave-a",
    "ease": "out"
   },
   {
-   "dt": 0.68,
+   "dt": 0.899,
    "pose": "g-wave-b"
   },
   {
-   "dt": 0.86,
+   "dt": 1.079,
    "pose": "g-wave-a"
   },
   {
-   "dt": 1.04,
+   "dt": 1.259,
    "pose": "g-wave-b"
   },
   {
-   "dt": 1.22,
+   "dt": 1.439,
    "pose": "g-wave-a"
   },
   {
-   "dt": 1.4,
+   "dt": 1.774,
    "pose": "g-wave"
   },
   {
-   "dt": 1.55,
+   "dt": 1.924,
    "pose": "g-wave"
   },
   {
-   "dt": 2.05,
+   "dt": 2.591,
    "pose": "g-rest"
   }
  ],
  "beckon": [
   {
-   "dt": 0,
+   "dt": 0.0,
    "pose": "g-rest"
   },
   {
-   "dt": 0.22,
-   "pose": "g-beckon-antic",
-   "ease": "antic"
+   "dt": 0.8,
+   "pose": "g-beckon-antic"
   },
   {
-   "dt": 0.5,
+   "dt": 1.08,
    "pose": "g-beckon-out",
    "ease": "out"
   },
   {
-   "dt": 0.62,
+   "dt": 1.2,
    "pose": "g-beckon-in"
   },
   {
-   "dt": 0.76,
+   "dt": 1.34,
    "pose": "g-beckon-out"
   },
   {
-   "dt": 0.88,
+   "dt": 1.46,
    "pose": "g-beckon-in"
   },
   {
-   "dt": 1.05,
+   "dt": 1.883,
    "pose": "g-beckon-out"
   },
   {
-   "dt": 1.4,
+   "dt": 2.233,
    "pose": "g-beckon-out"
   },
   {
-   "dt": 1.9,
+   "dt": 2.891,
    "pose": "g-rest"
   }
  ],
  "hand-to-chest": [
   {
-   "dt": 0,
+   "dt": 0.0,
    "pose": "g-rest"
   },
   {
    "dt": 0.24,
-   "pose": "g-chest-antic",
-   "ease": "antic"
+   "pose": "g-chest-antic"
   },
   {
    "dt": 0.58,
@@ -1817,47 +1808,45 @@
    "pose": "g-chest"
   },
   {
-   "dt": 2.15,
+   "dt": 2.256,
    "pose": "g-rest"
   }
  ],
  "cover-face": [
   {
-   "dt": 0,
+   "dt": 0.0,
    "pose": "g-rest"
   },
   {
-   "dt": 0.14,
-   "pose": "g-cover-antic",
-   "ease": "antic"
+   "dt": 0.2,
+   "pose": "g-cover-antic"
   },
   {
-   "dt": 0.34,
+   "dt": 0.4,
    "pose": "g-cover-over",
-   "ease": "snap"
+   "ease": "out"
   },
   {
-   "dt": 0.48,
+   "dt": 0.826,
    "pose": "g-cover"
   },
   {
-   "dt": 1.3,
+   "dt": 1.646,
    "pose": "g-cover"
   },
   {
-   "dt": 1.9,
+   "dt": 3.736,
    "pose": "g-rest"
   }
  ],
  "fists-tense": [
   {
-   "dt": 0,
+   "dt": 0.0,
    "pose": "g-rest"
   },
   {
    "dt": 0.2,
-   "pose": "g-fists-antic",
-   "ease": "antic"
+   "pose": "g-fists-antic"
   },
   {
    "dt": 0.42,
@@ -1881,27 +1870,26 @@
    "pose": "g-fists-shake"
   },
   {
-   "dt": 1.04,
+   "dt": 1.089,
    "pose": "g-fists"
   },
   {
-   "dt": 1.6,
+   "dt": 1.649,
    "pose": "g-fists"
   },
   {
-   "dt": 2.1,
+   "dt": 2.459,
    "pose": "g-rest"
   }
  ],
  "shrug": [
   {
-   "dt": 0,
+   "dt": 0.0,
    "pose": "g-rest"
   },
   {
    "dt": 0.2,
-   "pose": "g-shrug-antic",
-   "ease": "antic"
+   "pose": "g-shrug-antic"
   },
   {
    "dt": 0.42,
@@ -1909,32 +1897,31 @@
    "ease": "out"
   },
   {
-   "dt": 0.56,
+   "dt": 0.866,
    "pose": "g-shrug"
   },
   {
-   "dt": 1.0,
+   "dt": 1.306,
    "pose": "g-shrug"
   },
   {
-   "dt": 1.22,
+   "dt": 2.645,
    "pose": "g-shrug-drop",
    "ease": "in"
   },
   {
-   "dt": 1.45,
+   "dt": 2.875,
    "pose": "g-rest"
   }
  ],
  "nod": [
   {
-   "dt": 0,
+   "dt": 0.0,
    "pose": "g-rest"
   },
   {
    "dt": 0.16,
-   "pose": "g-nod-antic",
-   "ease": "antic"
+   "pose": "g-nod-antic"
   },
   {
    "dt": 0.34,
@@ -1965,13 +1952,12 @@
  ],
  "head-shake": [
   {
-   "dt": 0,
+   "dt": 0.0,
    "pose": "g-rest"
   },
   {
    "dt": 0.14,
-   "pose": "g-shake-antic",
-   "ease": "antic"
+   "pose": "g-shake-antic"
   },
   {
    "dt": 0.34,
@@ -2001,58 +1987,57 @@
  ],
  "look-around": [
   {
-   "dt": 0,
+   "dt": 0.0,
    "pose": "g-rest"
   },
   {
-   "dt": 0.18,
-   "pose": "g-look-r1",
-   "ease": "antic"
+   "dt": 0.256,
+   "pose": "g-look-r1"
   },
   {
-   "dt": 0.4,
+   "dt": 0.476,
    "pose": "g-look-r2",
    "ease": "out"
   },
   {
-   "dt": 0.62,
+   "dt": 0.696,
    "pose": "g-look-r3",
    "ease": "out"
   },
   {
-   "dt": 1.15,
+   "dt": 1.226,
    "pose": "g-look-r3"
   },
   {
-   "dt": 1.3,
+   "dt": 1.565,
    "pose": "g-look-l1"
   },
   {
-   "dt": 1.55,
+   "dt": 1.816,
    "pose": "g-look-l2",
    "ease": "out"
   },
   {
-   "dt": 1.78,
+   "dt": 2.046,
    "pose": "g-look-l3",
    "ease": "out"
   },
   {
-   "dt": 2.3,
+   "dt": 2.566,
    "pose": "g-look-l3"
   },
   {
-   "dt": 2.6,
+   "dt": 2.866,
    "pose": "g-look-c"
   },
   {
-   "dt": 2.95,
+   "dt": 3.216,
    "pose": "g-rest"
   }
  ],
  "idle-calm": [
   {
-   "dt": 0,
+   "dt": 0.0,
    "pose": "g-rest"
   },
   {
@@ -2079,216 +2064,214 @@
  ],
  "idle-tense": [
   {
-   "dt": 0,
+   "dt": 0.0,
    "pose": "g-rest"
   },
   {
-   "dt": 0.3,
+   "dt": 0.773,
    "pose": "g-tense",
    "ease": "out"
   },
   {
-   "dt": 0.65,
+   "dt": 1.123,
    "pose": "g-tense-in"
   },
   {
-   "dt": 0.95,
+   "dt": 1.423,
    "pose": "g-tense-out"
   },
   {
-   "dt": 1.25,
+   "dt": 1.723,
    "pose": "g-tense-in"
   },
   {
-   "dt": 1.55,
+   "dt": 2.023,
    "pose": "g-tense-glance"
   },
   {
-   "dt": 1.95,
+   "dt": 2.423,
    "pose": "g-tense-out"
   },
   {
-   "dt": 2.25,
+   "dt": 2.723,
    "pose": "g-tense"
   },
   {
-   "dt": 2.75,
+   "dt": 3.223,
    "pose": "g-rest"
   }
  ],
  "idle-tired": [
   {
-   "dt": 0,
+   "dt": 0.0,
    "pose": "g-rest"
   },
   {
-   "dt": 0.55,
+   "dt": 0.942,
    "pose": "g-tired",
    "ease": "out"
   },
   {
-   "dt": 1.2,
+   "dt": 1.592,
    "pose": "g-tired-in"
   },
   {
-   "dt": 1.85,
+   "dt": 2.242,
    "pose": "g-tired-sigh"
   },
   {
-   "dt": 2.15,
+   "dt": 2.542,
    "pose": "g-tired-blink"
   },
   {
-   "dt": 2.4,
+   "dt": 2.792,
    "pose": "g-tired"
   },
   {
-   "dt": 3.0,
+   "dt": 3.392,
    "pose": "g-tired"
   },
   {
-   "dt": 3.6,
+   "dt": 3.992,
    "pose": "g-rest"
   }
  ],
  "idle-angry": [
   {
-   "dt": 0,
+   "dt": 0.0,
    "pose": "g-rest"
   },
   {
-   "dt": 0.3,
+   "dt": 1.796,
    "pose": "g-angry",
    "ease": "out"
   },
   {
-   "dt": 0.75,
+   "dt": 2.246,
    "pose": "g-angry-in"
   },
   {
-   "dt": 1.1,
+   "dt": 2.596,
    "pose": "g-angry-out"
   },
   {
-   "dt": 1.22,
+   "dt": 2.716,
    "pose": "g-angry-shake"
   },
   {
-   "dt": 1.34,
+   "dt": 2.836,
    "pose": "g-angry-out"
   },
   {
-   "dt": 1.46,
+   "dt": 2.956,
    "pose": "g-angry-shake"
   },
   {
-   "dt": 1.58,
+   "dt": 3.11,
    "pose": "g-angry"
   },
   {
-   "dt": 2.1,
+   "dt": 3.63,
    "pose": "g-angry"
   },
   {
-   "dt": 2.6,
+   "dt": 4.687,
    "pose": "g-rest"
   }
  ],
  "flinch": [
   {
-   "dt": 0,
+   "dt": 0.0,
    "pose": "g-rest"
   },
   {
-   "dt": 0.07,
-   "pose": "g-flinch-antic",
-   "ease": "antic"
+   "dt": 0.088,
+   "pose": "g-flinch-antic"
   },
   {
-   "dt": 0.2,
+   "dt": 0.218,
    "pose": "g-flinch-over",
-   "ease": "snap"
+   "ease": "out"
   },
   {
-   "dt": 0.3,
+   "dt": 0.61,
    "pose": "g-flinch"
   },
   {
-   "dt": 0.55,
+   "dt": 0.861,
    "pose": "g-flinch"
   },
   {
-   "dt": 0.9,
+   "dt": 1.553,
    "pose": "g-flinch-ease",
    "ease": "in"
   },
   {
-   "dt": 1.3,
+   "dt": 2.399,
    "pose": "g-rest"
   }
  ],
  "surprise": [
   {
-   "dt": 0,
+   "dt": 0.0,
    "pose": "g-rest"
   },
   {
    "dt": 0.12,
-   "pose": "g-surprise-antic",
-   "ease": "antic"
+   "pose": "g-surprise-antic"
   },
   {
    "dt": 0.28,
    "pose": "g-surprise-over",
-   "ease": "snap"
+   "ease": "out"
   },
   {
-   "dt": 0.42,
+   "dt": 0.686,
    "pose": "g-surprise"
   },
   {
-   "dt": 1.0,
+   "dt": 1.266,
    "pose": "g-surprise"
   },
   {
-   "dt": 1.4,
+   "dt": 1.744,
    "pose": "g-surprise-ease",
    "ease": "in"
   },
   {
-   "dt": 1.9,
+   "dt": 2.461,
    "pose": "g-rest"
   }
  ],
  "hit-reaction": [
   {
-   "dt": 0,
+   "dt": 0.0,
    "pose": "g-rest"
   },
   {
-   "dt": 0.06,
+   "dt": 0.3,
    "pose": "g-hit-antic"
   },
   {
-   "dt": 0.17,
+   "dt": 0.41,
    "pose": "g-hit-over",
-   "ease": "snap"
+   "ease": "out"
   },
   {
-   "dt": 0.3,
+   "dt": 0.54,
    "pose": "g-hit"
   },
   {
-   "dt": 0.55,
+   "dt": 2.252,
    "pose": "g-hit-fold",
    "ease": "out"
   },
   {
-   "dt": 0.9,
+   "dt": 2.602,
    "pose": "g-hit-fold"
   },
   {
-   "dt": 1.45,
+   "dt": 3.152,
    "pose": "g-rest"
   }
  ]

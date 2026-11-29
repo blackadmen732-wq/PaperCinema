@@ -44,7 +44,7 @@ film = {
              'target': {'character': 'kojiro', 'face': 'eyes', 'recipe': 'kojiro-ai2', 'hidden': True}},
     'index': index,
     'performances': {
-        'hero': {'keys': keys},
+        'hero': {'keys': keys, 'life': [[0, 0.35]]},
         'target': {'keys': [{'t': 0.0, 'pose': 'neutral', 'x': 30.0, 'z': 30.0, 'ry': 0.0}]},
     },
     'paperSurface': {'angle': 36.0, 'ink': 0.85, 'width': 0.003, 'light': 0.55, 'mottle': 0.12, 'mottle_scale': 7.0, 'ao': 0.35},
