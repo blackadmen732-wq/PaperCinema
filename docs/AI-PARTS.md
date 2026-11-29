@@ -123,3 +123,11 @@ Most characters stay faceless; a face is ASSIGNED. A recipe says `"face": "face-
   `face_swap.py` (swap landmarks in mm), `head_views.py` (front/three-quarter/side/back, `--sweep` for yaw +-60, nods), `lineup.py --faces`.
 - Known limits: eyes/lids/lips are mostly printed (the relief is shallow), the doll hood reads as a helmet (no cowl drape), the
   profile of a plate is thin.
+
+### Expression masks (29 Nov, Mark: "for special expressions, masks")
+`"expressions": ["calm","fierce","focused","pain","shock","atrest"]` in a recipe builds one plate per expression on the SAME
+mount (`library/face-expressions.json`: eyes open/shut/wide, brow tilt and raise, mouth curve/open, a little relief; drawn at build
+time from the face's own paint, nothing stored). A key's `"face": "fierce"` is a channel of the engine pose (`engine/figure.js`
+BASE_POSE `face`, carried forward, never interpolated, `validate.mjs` checks the name); the timeline already passes strings.
+Blender: `face_plate.set_face(ch, name, frame)` shows exactly one plate and keys the swap as a STEP; `visible_masks` proves it.
+Test: `node tools/face_test_frames.mjs` then `blender/character/face_bake_test.py` (3 s, head turned away, swaps at frames 24 and 36).

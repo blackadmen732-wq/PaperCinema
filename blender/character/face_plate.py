@@ -328,7 +328,7 @@ def _insert_on_outline(poly, pt, tol=0.02):
     return poly[:i + 1] + [tuple(pt)] + poly[i + 1:]
 
 
-def plate_bmesh(face_id, head, fit=None):
+def plate_bmesh(face_id, head, fit=None, extra_relief=None):
     """The plate laid on `head` (measure_head), as a bmesh in rest space with UVs. Returns (bmesh, info).
 
     MOUNT (not a bounding box): the face's own mount (face_mount.mount_of: brow centre, two temples, chin, in its mesh
@@ -338,7 +338,7 @@ def plate_bmesh(face_id, head, fit=None):
     where the stretch puts it and the report says so."""
     e = faces()[face_id]
     fit = dict(e.get('fit') or {}, **(fit or {}))
-    rel = dict(RELIEF, **(e.get('relief') or {}))
+    rel = dict(RELIEF, **(e.get('relief') or {}), **(extra_relief or {}))
     aspect = e['aspect']
     mount = face_mount.mount_of(e)
     xb, yb = mount['brow']
@@ -460,7 +460,7 @@ def plate_bmesh(face_id, head, fit=None):
 
 
 # =========================================================================== material + part
-def paint_material(m, face_id, ctx_glow=None):
+def paint_material(m, face_id, color_img=None):
     """washi + the board as paint: base colour x (board / paper mean) keeps the washi's fibre and facet tone, the board's
     own drawing (lids, lips, soft folds) shows on top; ink.png (its dark lines) is printed; glow.png lights the eyes."""
     e = faces()[face_id]
@@ -471,7 +471,7 @@ def paint_material(m, face_id, ctx_glow=None):
     uv = N.new('ShaderNodeUVMap')
     uv.uv_map = 'UVMap'
     t = N.new('ShaderNodeTexImage')
-    t.image = bpy.data.images.load(os.path.join(d, 'color.png'), check_existing=True)
+    t.image = color_img or bpy.data.images.load(os.path.join(d, 'color.png'), check_existing=True)
     t.interpolation = 'Linear'
     L.new(uv.outputs['UV'], t.inputs['Vector'])
     div = N.new('ShaderNodeVectorMath')
@@ -502,25 +502,32 @@ def build_part(ctx, P, rnd):
         raise ValueError('face %r: this recipe has no head part (slot face) to fit it to' % face_id)
     if head.get('socket') and P.get('covered') is not None:
         head['hair_front'] = bool(P['covered'])          # headwear covers the plate's top edge: tuck it
-    bm, info = plate_bmesh(face_id, head, P.get('fit'))
-    blank_head_paint(ctx)
-    if not head.get('socket'):
+    expr = P.get('expr')
+    imgs = paint_expression(face_id, expr) if expr and expr != 'calm' else None
+    bm, info = plate_bmesh(face_id, head, P.get('fit'), extra_relief=imgs[2] if imgs else None)
+    if not getattr(ctx, '_face_prepared', False):
+        ctx._face_prepared = True
+        blank_head_paint(ctx)
+    if not head.get('socket') and not getattr(ctx, '_face_recessed', False):
+        ctx._face_recessed = True
         recess_head(ctx, faces()[face_id], info)       # a generated head is recessed and darkened behind the plate; a doll head's socket already is
     e = faces()[face_id]
-    key = 'PC_face_%s%s' % (face_id, ctx.suffix)
+    key = 'PC_face_%s%s%s' % (face_id, ('_' + expr) if expr else '', ctx.suffix)
     base = ctx.mat(P.get('sheet', 'washi_natural'), glow=ctx.lit(0.3))
     m = bpy.data.materials.get(key)
     if m is None:
         m = base.copy()
         m.name = key
-        paint_material(m, face_id)
+        paint_material(m, face_id, imgs[0] if imgs else None)
         d = os.path.join(REPO, 'assets', 'models', 'faces', face_id)
         ink = os.path.join(d, 'ink.png')
         glow = os.path.join(d, 'glow.png')
-        pm.add_paint(m, ink=(bpy.data.images.load(ink, check_existing=True), tuple(P.get('ink_rgb', (0.02, 0.016, 0.014)))) if os.path.exists(ink) else None,
+        ink_img = imgs[1] if imgs else (bpy.data.images.load(ink, check_existing=True) if os.path.exists(ink) else None)
+        pm.add_paint(m, ink=(ink_img, tuple(P.get('ink_rgb', (0.02, 0.016, 0.014)))) if ink_img else None,
                      glow=(bpy.data.images.load(glow, check_existing=True), ctx.glow[0], float(P.get('glow_strength', 6.0))) if os.path.exists(glow) else None)
-    ob = ctx.add('faceplate_' + face_id, bm, [m], thickness=0.0, rim_mat=False)   # one sheet: a solidify spiked at the sharp folds
+    ob = ctx.add('faceplate_' + face_id + ('_' + expr if expr else ''), bm, [m], thickness=0.0, rim_mat=False)   # one sheet: a solidify spiked at the sharp folds
     ob['pc_face'] = face_id
+    ob['pc_expr'] = expr or 'calm'
     ob['pc_open'] = 1
     ob['pc_face_info'] = json.dumps({k: (round(v, 4) if isinstance(v, float) else v) for k, v in info.items()})
     return ob
@@ -580,3 +587,149 @@ def recess_head(ctx, e, info, depth=0.007, shade=0.86):
             yn = yb + (brow_z - v.co.z) / sz
             if _inside(poly, xn, yn) and v.co.y < 0.0:
                 v.co.y += depth
+
+
+# =========================================================================== expression masks
+EXPR_FILE = os.path.join(REPO, 'library', 'face-expressions.json')
+
+
+def expressions():
+    d = json.load(open(EXPR_FILE))
+    return {k: v for k, v in d.items() if not k.startswith('_')}
+
+
+def _disc_mask(shape, cx, cy, rx, ry):
+    import numpy as np
+    h, w = shape
+    y0, y1 = max(0, int(cy - ry) - 2), min(h, int(cy + ry) + 3)
+    x0, x1 = max(0, int(cx - rx) - 2), min(w, int(cx + rx) + 3)
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    m = np.zeros(shape, bool)
+    m[y0:y1, x0:x1] = ((xx - cx) / max(rx, 0.5)) ** 2 + ((yy - cy) / max(ry, 0.5)) ** 2 <= 1.0
+    return m
+
+
+def _curve_mask(shape, pts, width_px):
+    import numpy as np
+    m = np.zeros(shape, bool)
+    for (x, y) in pts:
+        m |= _disc_mask(shape, x, y, width_px, width_px)
+    return m
+
+
+def paint_expression(face_id, expr):
+    """The expression's drawing on the face: returns (color, ink) as bpy images, drawn from the board's own color.png and
+    ink.png at build time (nothing is stored). Eyes are covered with the paper beside them and redrawn, brows and the mouth
+    are strokes, an open mouth a dark opening. All in plate units, so one definition fits every face."""
+    import numpy as np
+    e = faces()[face_id]
+    spec = expressions()[expr]
+    d = os.path.join(REPO, 'assets', 'models', 'faces', face_id)
+    ci = bpy.data.images.load(os.path.join(d, 'color.png'), check_existing=True)
+    ii = bpy.data.images.load(os.path.join(d, 'ink.png'), check_existing=True)
+    w, h = ci.size
+    col = np.array(ci.pixels[:], dtype=np.float32).reshape(h, w, 4)[::-1].copy()       # top-down rows
+    ink = np.array(ii.pixels[:], dtype=np.float32).reshape(h, w, 4)[::-1, :, 0].copy()
+    s = e.get('tex_square', 1.0)
+    lm = landmarks(e)
+    ey, my = lm.get('eye', 0.4), lm.get('mouth', 0.75)
+    asp = e['aspect']
+    ux, uy = w * 0.5 / s, h * asp / s                      # pixels per plate unit, x and y
+
+    def P(xn, yn):
+        return w * (0.5 + xn * 0.5 / s), h * (0.5 + (yn - 0.5) * asp / s)
+
+    paper = np.array([*e['paper'], 1.0], dtype=np.float32)
+    dark = np.array([0.05, 0.04, 0.035, 1.0], dtype=np.float32)
+
+    def paint(mask, rgba, inkv):
+        col[mask] = rgba
+        ink[mask] = inkv
+    wr = max(2.0, 0.006 * ux)
+    ey_ = spec.get('eyes')
+    if ey_ is not None:
+        op = float(ey_.get('open', 1.0))
+        for sgn in (-1, 1):
+            cx, cy = P(sgn * 0.40, ey)
+            rx, ry = 0.20 * ux, 0.040 * uy
+            patch = _disc_mask(col.shape[:2], cx, cy - 0.01 * uy, rx * 1.15, ry * 1.9)
+            sample = col[int(cy + 0.09 * uy), int(cx)]                                    # the paper just under the eye
+            if op < 1.0:
+                paint(patch, sample, 0.0)
+                lid_y = cy - ry * 0.95 + op * ry * 1.9
+                pts = [(cx + t * rx * 1.05, lid_y + (1 - t * t) * (0.012 * uy) * (1 if op > 0 else -1) + (t * t) * 0.004 * uy) for t in np.linspace(-1, 1, 40)]
+                paint(_curve_mask(col.shape[:2], pts, wr * 1.1), dark, 1.0)
+                if ey_.get('wrinkle'):
+                    for k in (-1, 1):
+                        pts2 = [(cx + sgn * (rx * 1.0 + t * 0.07 * ux), cy + k * (0.03 + t * 0.035) * uy) for t in np.linspace(0, 1, 14)]
+                        paint(_curve_mask(col.shape[:2], pts2, wr * 0.7), dark, 0.8)
+            else:                                                                           # wide: white, iris, outline
+                paint(patch, sample, 0.0)
+                big = _disc_mask(col.shape[:2], cx, cy, rx * 0.95, ry * op * 1.35)
+                paint(big, np.array([0.93, 0.92, 0.88, 1.0], np.float32), 0.0)
+                paint(_disc_mask(col.shape[:2], cx, cy, rx * 0.42, ry * op * 1.25), dark, 1.0)
+                ring = big & ~_disc_mask(col.shape[:2], cx, cy, rx * 0.88, ry * op * 1.25)
+                paint(ring, dark, 1.0)
+    br = spec.get('brows')
+    if br is not None:
+        tilt, raise_, bw = float(br.get('tilt', 0.0)), float(br.get('raise', 0.0)), float(br.get('width', 0.012))
+        for sgn in (-1, 1):
+            yo = ey - 0.075 - raise_
+            pts = []
+            for t in np.linspace(0, 1, 36):
+                x = sgn * (0.64 - 0.52 * t)
+                y = yo + tilt * t - 0.010 * math.sin(math.pi * t)
+                pts.append(P(x, y))
+            paint(_curve_mask(col.shape[:2], pts, max(2.0, bw * uy)), dark, 1.0)
+    mo = spec.get('mouth')
+    if mo is not None:
+        wd, cv, op = float(mo.get('width', 0.2)), float(mo.get('curve', 0.0)), float(mo.get('open', 0.0))
+        cx, cy = P(0.0, my)
+        if op > 0:
+            paint(_disc_mask(col.shape[:2], cx, cy + 0.01 * uy, wd * ux * 0.8, op * uy), dark, 1.0)
+        else:
+            # cover the board's lips line with the line we want
+            pts = []
+            for t in np.linspace(-1, 1, 40):
+                pts.append(P(t * wd, my + cv * (t * t - 0.3)))
+            paint(_curve_mask(col.shape[:2], pts, max(2.0, 0.007 * uy)), dark, 1.0)
+    key = f'PC_face_{face_id}_{expr}'
+    out = []
+    for nm, arr in ((key + '_color', np.dstack([col[..., :3], np.ones((h, w), np.float32)])), (key + '_ink', np.dstack([ink, ink, ink, np.ones((h, w), np.float32)]))):
+        im = bpy.data.images.get(nm) or bpy.data.images.new(nm, w, h)
+        im.pixels = arr[::-1].reshape(-1).tolist()
+        im.pack()
+        out.append(im)
+    return out[0], out[1], spec.get('relief') or {}
+
+
+def faceplates(ch):
+    """The expression plates of a built character: {expression: object}."""
+    return {o.get('pc_expr', 'calm'): o for o in ch['objects'] if o.get('pc_face')}
+
+
+def set_face(ch, name, frame=None):
+    """ONE mask visible: show the plate named `name`, hide the rest. With `frame`, key it as a STEP (constant
+    interpolation: a swap, never a crossfade) so a bake replays it on any frame in any order."""
+    plates = faceplates(ch)
+    if name not in plates:
+        raise KeyError('face %r: this character has masks %s' % (name, sorted(plates)))
+    for k, o in plates.items():
+        hide = k != name
+        o.hide_render = hide
+        o.hide_viewport = hide
+        if frame is not None:
+            for prop in ('hide_render', 'hide_viewport'):
+                o.keyframe_insert(prop, frame=frame)
+                fc = o.animation_data.action.fcurves.find(prop)
+                if fc:
+                    for kp in fc.keyframe_points:
+                        kp.interpolation = 'CONSTANT'
+    return name
+
+
+def visible_masks(ch, frame):
+    """The names of the plates visible on `frame` (evaluated, so it proves the keys): must be exactly one."""
+    bpy.context.scene.frame_set(frame)
+    dg = bpy.context.evaluated_depsgraph_get()
+    return [k for k, o in faceplates(ch).items() if not o.evaluated_get(dg).hide_render]
