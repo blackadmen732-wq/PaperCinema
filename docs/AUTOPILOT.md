@@ -69,13 +69,16 @@ a full village... make it fight good, a system for groundbreaking sound and cool
 |---|---|---|---|
 | W1 | Anime fighting styles: research -> moves, phrases, the fight camera, an anime duel rendered (docs/ANIME-FIGHTS.md) | fights | running (anime-fight) |
 | W2 | Group fights: the fight layer for 3+ fighters (two-on-one, one against many), formations, who attacks when | fights | open |
-| W3 | Fight QA: check_all runs `node tools/fight.mjs --check` and, after the timeline, `--verify` on every film with fights; a fight's camera audited | QA | given to the QA worker |
+| W3 | Fight QA + rig QA: check_all runs `node tools/fight.mjs --check` / `--verify` on every film with fights; a REPLAY test (bake, scrub out of order, compare with direct posing: an outside review, 29 Nov, claimed skinned paper drifts on playback; this branch keys the deform bones since 3aec003, the test must prove it); a per-joint SEAM check (left and right apart, coverage all round the seam, intersections outside the allowed overlap, on baked playback at the fastest frames) | QA | running (QA worker, agent/qa-2) |
 | W4 | Board parts on full characters: Ronin, Samurai, Monk, Noblewoman, Assassin, Warrior dressed from the board parts (3D, folded, faces); line-up + pose sweep | characters | after the board-part workers deliver |
-| W5 | Fabric: the layered sleeves on every recipe; the paper cloth on the free parts (headband and obi tails, sleeve ends) | fabric | open |
+| W5 | Fabric: sleeves and hakama on the fastest moves (penetration per panel, the face kept clear in raised-arm shots, pinned sewn edge, hem lag, pose-driven corrections), then the layered sleeves on every recipe and the paper cloth on the free parts | fabric | running (fabric worker) |
+| W12 | Hands: a volumetric faceted paper hand, jointed fingers and thumb, grip states as data (rhand/lhand), a wrist mount and cuff, a palm grip socket for the sword; proof: one Ronin arm open -> grip -> twist -> overhead -> cut -> release, baked | hands | running (hands worker) |
+| W13 | Music-driven part swaps (the rigging guide p.8): a cue sheet on the soundtrack's frames, a mask swap on a beat as one step event | scenes | open (P2) |
 | W6 | Acting: gestures (running) -> listening, speaking and reacting in dialogue, as data | acting | running (gestures) |
 | W7 | Sets for fights: bamboo forest, mountain pass, castle courtyard at night, a village street in rain; 3 cameras each | world | running (sets, world) |
 | W8 | Scene types as data: a duel at dawn, an ambush in rain, a chase through the village, a standoff on a bridge (fight layer + sets + camera director) | scenes | after W1, W7 |
 | W9 | Showcase renders of each merged feature (render helpers on demand) | renders | on demand |
+| W11 | Whole-rig import for existing rigged characters (an outside review, 29 Nov): a GLB with its nodes, skins, morph targets and clips kept (RobotExpressive, CC0, as the first test: rigid shells parented to joints + skinned hands + face morphs), a Paper Cinema actor root above it, our pose channels mapped to its joints only when driven; paperized like the library models. tools/ai_part.py asset_bmesh stays for single rigid parts | characters | open |
 | W10 | Episode 2 | film | paused (Mark: the video can wait) |
 
 ## Parallel cloud agents (Mark, 28 Nov 12:00 UTC: "more cloud agents ... multiple work at the same time"; use the 5-hour window to the end)
@@ -102,6 +105,8 @@ design; workers get precise steps and report back. Create new workers with extra
 | faces (Sonnet) | session_013EhkTS3GsqN2WwSxLcVX5k | agent/faces | the board's 12 faces as plates on the existing heads, a recipe "face" slot | running: faces.json, face_plate pushed |
 | library fill (Haiku) | session_013EhkTSpUDY5k4s8k9u5Y6g | agent/library-fill | tools/library_fill.py: the 56 Poly Haven models to paper in Supabase | running: 15 published, 1 failed |
 | anime fight (Sonnet) | session_013EhkTSgxHQf21uiX4vfSXv | agent/anime-fight | W1: anime fighting styles, the fight camera test, an anime duel | running |
+| hands (Sonnet) | session_013EhkTQWzhex5eQgCdXTJxu | agent/hands | W12 | running |
+| fabric (Sonnet) | session_013EhkTQU26hNJXRYpiBc9BX | agent/fabric | W5 | running |
 | render helpers FB1, FB2 (Haiku) | session_013EhkTQk4zfnnQPzWU5Yx6e, session_013EhkTRXefAmwnxQy7dW7aD | agent/render-fb1, -fb2 | the fight bench frames 248-494, 495-741 (encrypted packs) | running |
 | QA harness (Sonnet) | session_013EhkTRzgrvAxGdYBwbiNgE | agent/render-h1 | tools/check_all.py + tests/baseline.json (merged e8f70d4: 25 films PASS in 58 s); next W3 | running W3 |
 | sets (Sonnet) | session_013EhkTQPcCZezXk8U4TbUy9 | agent/sets | dress temple-hill, reframe the palace courtyard, ink width, a mountain-pass set | running |
@@ -133,6 +138,8 @@ transfer/* branches once merged.
 - **Mark's boards as files** (item 18).
 
 ## Log
+- 29 Nov 04:06 UTC: Mark: the HEAD becomes a doll head ("make the face with the right proportions, the other side hollow like a doll, the accessories cover the rest; switch masks like a face"). Agreed (puppet practice: bunraku and Noh heads, LAIKA replacement faces) with one change: not literally empty: one standard folded-paper back shell with a recessed face socket and a neck sleeve, hidden by hair/hood/helmet (the bald monk shows it). Head = shell + face mask + headwear, each swappable by data. Given to the faces worker; the generated heads stay for the old recipes. Mark also: the hands from Tripo, generated from his board's hands, cut into finger segments for the grip (hands worker, 60 credits reserved).
+- 29 Nov 03:58 UTC: Mark forwarded three outside reviews and a 12-page rigging guide (read from the repo's stale DEFAULT branch, 4a8c4cb). Checked here: the headline bug (the bake keys the joint empties but not the deform bones, sleeves 1.019 m off on replay) was found and fixed on this branch on 26 Nov (3aec003: Rig.key_bones; production_bake.py calls sync_bones + key_bones every frame); the QA worker now PROVES it (0.1 mm, backward jumps, a separate render process). Confirmed real on this branch: the hand is one rigid folded sheet (hand_folded), the seam check uses one closest point. Assigned: faces (strip, authored mount, oval->square swap), board parts (ankle stack), fabric (new: sleeves/hakama on fast moves, face clear), hands (new: jointed paper hand, grip, cuff, sword socket), QA (replay + per-side seams). Asked Mark to set the default branch to claude/first-episode (only he can).
 - 29 Nov 03:30 UTC: Mark (02:00): no more box figure, the boards were ignored ("you didn't do the work"), use cheap workers and stay the chief.
   The boards were recovered from the transcript and handed to 3 new workers + a library worker (Haiku); the stopped workers were
   restarted (every session stopped at ~02:25 at the usage window and came back ~03:12). Merged the QA harness (e8f70d4:
