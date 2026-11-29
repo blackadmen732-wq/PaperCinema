@@ -211,6 +211,7 @@ def prep(name, src, outdir, debug):
     msk = np.zeros((side, side))
     msk[oy:oy + h, ox:ox + w] = inner[y0:y1, x0:x1]
     ink *= erode(msk > 0.5, 3)
+    ink = np.maximum(ink, 0.75 * (erode(msk > 0.5, 2) & ~erode(msk > 0.5, 6)))   # a drawn edge line round the plate: reads against the shell
     inkim = Image.fromarray((ink * 255).astype(np.uint8)).resize((TEX, TEX), Image.LANCZOS)
     os.makedirs(outdir, exist_ok=True)
     col.save(os.path.join(outdir, 'color.png'), optimize=True)

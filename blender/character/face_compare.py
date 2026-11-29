@@ -51,6 +51,13 @@ def main():
             rec['face'] = fid
             ch = MB.build(rec, pose='neutral', pose_overrides=rec.get('pose_overrides'))
             MB.studio(scene, light)
+            if arg('side'):                   # a low key from the side: the rig review asked for side light so shell, plate and ears separate
+                L = bpy.data.lights.new('side', 'AREA')
+                L.energy, L.size, L.color = float(arg('side')), 1.2, (1.0, 0.93, 0.82)
+                o_ = bpy.data.objects.new('side', L)
+                o_.location = (1.6, -0.6, 1.75)
+                o_.rotation_euler = (Vector((0.0, -0.05, 1.6)) - Vector(o_.location)).to_track_quat('-Z', 'Y').to_euler()
+                scene.collection.objects.link(o_)
             MB.render_settings(scene, f'{res}x{res}', int(arg('samples', 20)))
             pl = plate_of(ch)
             info = json.loads(pl['pc_face_info'])

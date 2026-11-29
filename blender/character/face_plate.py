@@ -276,12 +276,14 @@ def plate_bmesh(face_id, head, fit=None):
     vin = [Vector((x * 0.5, y * aspect * 0.5)) for x, y in verts]       # x: -.5..5, y scaled so the metric is square
     res = delaunay_2d_cdt([Vector((v.x, v.y)) for v in vin], edges, [f_out] + f_holes, 1, 1e-5)
     vo, _eo, fo = res[0], res[1], res[2]
+    edge_idx = set(f_out) | {i for r_ in f_holes for i in r_}
+    on_edge = [any(k in edge_idx for k in res[3][i]) for i in range(len(vo))]      # the plate's cut edge (and its cut-outs)
     # ---- lay it on the head
     bm = bmesh.new()
     uvl = bm.loops.layers.uv.new('UVMap')
     s = e.get('tex_square', 1.0)
     out = []
-    for v in vo:
+    for vi_, v in enumerate(vo):
         xn = v.x * 2.0
         yn = v.y * 2.0 / aspect
         X = cx + xn * W / 2.0
@@ -290,6 +292,8 @@ def plate_bmesh(face_id, head, fit=None):
         if fy is None:
             fy = 0.0
         Y = fy - lift - height(e, rel, xn, yn) * W
+        if on_edge[vi_]:
+            Y -= float(fit.get('rim', 0.016)) * W                  # a turned-up paper rim: the edge catches light and casts a line
         out.append(bm.verts.new((X, Y, Zp)))
         out[-1].co.y = Y
     bm.verts.ensure_lookup_table()
@@ -313,7 +317,7 @@ def plate_bmesh(face_id, head, fit=None):
     for f in bm.faces:
         if f.normal.y > 0:              # the plate faces the viewer (-Y)
             f.normal_flip()
-    info = dict(face=face_id, skin_width=head['width'], skin_top=head['top'], width=W, height=H, cx=cx, chin=chin, eye_z=eye_z,
+    info = dict(face=face_id, outline_n=[list(p) for p in poly], aspect=aspect, W_=W, H_=H, chin_=chin, skin_width=head['width'], skin_top=head['top'], width=W, height=H, cx=cx, chin=chin, eye_z=eye_z,
                 tris=len(bm.faces), verts=len(bm.verts))
     return bm, info
 
@@ -361,6 +365,7 @@ def build_part(ctx, P, rnd):
         raise ValueError('face %r: this recipe has no head part (slot face) to fit it to' % face_id)
     bm, info = plate_bmesh(face_id, head, P.get('fit'))
     blank_head_paint(ctx)
+    recess_head(ctx, faces()[face_id], info)
     e = faces()[face_id]
     key = 'PC_face_%s%s' % (face_id, ctx.suffix)
     base = ctx.mat(P.get('sheet', 'washi_natural'), glow=ctx.lit(0.3))
@@ -394,3 +399,44 @@ def blank_head_paint(ctx):
                 for n in m.node_tree.nodes:
                     if n.type == 'TEX_IMAGE' and n.image and n.image.name.lower().startswith(('ink', 'glow')):
                         n.image = black
+
+
+def recess_head(ctx, e, info, depth=0.007, shade=0.86):
+    """Behind the plate the head's own skin steps back `depth` (inside the plate's outline, a little beyond) and takes a
+    slightly darker inner paper tone, so the plate's rim reads against a shell that is a separate layer (rig review 29 Nov:
+    jaw edge lost, monk shell one pale surface)."""
+    from part_registry import PARTS
+    poly = [tuple(p) for p in e['outline']]
+    W, H, cx, chin, asp = info['width'], info['height'], info['cx'], info['chin'], e['aspect']
+    pad = 0.012
+    for o in ctx.objects:
+        if PARTS.get(o.get('pc_recipe', ''), {}).get('slot') != 'face':
+            continue
+        me = o.data
+        skin = {i for i, m in enumerate(me.materials) if m and any(k in m.name.lower() for k in SKIN_WORDS)
+                and 'sumi' not in m.name.lower()}
+        tinted = {}
+        for i in skin:                                         # a darker copy of each skin sheet, for this head only
+            m = me.materials[i].copy()
+            m.name = me.materials[i].name + '_inner'
+            p = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+            if p is not None and not p.inputs['Base Color'].links:
+                c = p.inputs['Base Color'].default_value
+                p.inputs['Base Color'].default_value = (c[0] * shade, c[1] * shade * 0.97, c[2] * shade * 0.93, 1.0)
+            elif p is not None:
+                mix = m.node_tree.nodes.new('ShaderNodeMix')
+                mix.data_type = 'RGBA'
+                mix.blend_type = 'MULTIPLY'
+                mix.inputs[0].default_value = 1.0
+                mix.inputs[7].default_value = (shade, shade * 0.97, shade * 0.93, 1.0)
+                src = p.inputs['Base Color'].links[0].from_socket
+                m.node_tree.links.new(src, mix.inputs[6])
+                m.node_tree.links.new(mix.outputs[2], p.inputs['Base Color'])
+            tinted[i] = m
+            me.materials[i] = m
+        for v in me.vertices:
+            xn = (v.co.x - cx) / (W / 2.0)
+            yn = 1.0 - (v.co.z - chin) / H
+            inside = _inside(poly, xn * (1 - pad / (W / 2)), yn * (1 - 0)) or _inside(poly, xn, yn)
+            if inside and v.co.y < 0.0 and abs(xn) < 1.08 and -0.04 < yn < 1.04:
+                v.co.y += depth
