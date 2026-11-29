@@ -76,16 +76,15 @@ def world_mesh(dg, ob):
     return w, tris
 
 
-def cap_depths(V, segs):
-    """V (n,3) -> {group: deepest depth m over every vertex (<= 0 = clear)}, per capsule too."""
-    out = {}
+def depth_matrix(V, segs):
+    """V (n,3) -> (names, D (n, ncap)): how far each vertex is inside each capsule (m; <= 0 = outside)."""
+    cols = []
     for name, a, b, r in segs:
         a, b = np.array(a), np.array(b)
         ab = b - a
         t = np.clip(((V - a) @ ab) / max(ab @ ab, 1e-12), 0.0, 1.0)
-        d = r - np.linalg.norm(V - (a + t[:, None] * ab), axis=1)
-        out[name] = float(d.max())
-    return out
+        cols.append(r - np.linalg.norm(V - (a + t[:, None] * ab), axis=1))
+    return [x[0] for x in segs], np.stack(cols, axis=1)
 
 
 class Measure:
@@ -98,6 +97,51 @@ class Measure:
         self.head = {a: next((o for o in c['objects'] if o.type == 'MESH' and 'head' in o.name.lower() and o.get('pc_socket') == 'face'), None)
                      for a, c in chars.items()}
         self.face = {a: self._face_tris(self.head[a]) for a in chars if self.head[a] is not None}
+        self.rest = {}
+        self._rest_baseline()
+
+    def _segs(self, aid):
+        caps = self.caps[aid].update()
+        J = self.rigs[aid].J
+        segs = list(caps.segs)
+        for sd, nm in (('r', 'R'), ('l', 'L')):
+            segs.append(('foot.' + nm, J[sd + 'foot'].matrix_world.translation.copy(), J[sd + 'toe'].matrix_world.translation.copy(), FOOT_R))
+        return [(n, np.array(a), np.array(b), r) for n, a, b, r in segs]
+
+    def _panel_sets(self, aid, dg):
+        """[(panel, vertices (n,3) world, tris, mask)] - the hakama split into its left and right halves."""
+        out = []
+        for panel, objs in self.gar[aid].items():
+            if not objs:
+                continue
+            parts = [world_mesh(dg, ob) for ob in objs]
+            V = np.vstack([p[0] for p in parts])
+            if panel == 'hakama':
+                Mi = np.array(self.rigs[aid].J['root'].matrix_world.inverted())
+                loc = V @ Mi[:3, :3].T + Mi[:3, 3]
+                for pn, mask in (('hakama.L', loc[:, 0] > 0), ('hakama.R', loc[:, 0] <= 0)):
+                    out.append((pn, V, parts, mask))
+            else:
+                out.append((panel, V, parts, np.ones(len(V), bool)))
+        return out
+
+    def _rest_baseline(self):
+        """The paper at REST (the standing pose) already overlaps the capsules by design: the sleeve is sewn into the
+        shoulder, the hakama waist wraps the hips. What counts is how much deeper than at rest a vertex goes."""
+        for aid, rig in self.rigs.items():
+            rig.pose('standing')
+            for e in rig.J.values():
+                if 'pc_plate' in e:
+                    e.rotation_euler = tuple(e['pc_rest_rot'])
+            bpy.context.view_layer.update()
+            rig.sync_bones()
+            bpy.context.view_layer.update()
+            dg = bpy.context.evaluated_depsgraph_get()
+            segs = self._segs(aid)
+            self.rest[aid] = {}
+            for pn, V, parts, mask in self._panel_sets(aid, dg):
+                names, D = depth_matrix(V, segs)
+                self.rest[aid][pn] = np.maximum(D, 0.0)
 
     # -- the face: the front-facing triangles of the head mesh, in the head's own (rest) frame
     def _face_tris(self, ob):
@@ -152,57 +196,34 @@ class Measure:
         for aid in self.rigs:
             if (self.bake['actors'].get(aid) or {}).get('J', [None] * (i + 1))[i] is None:
                 continue
-            caps = self.caps[aid].update()
-            segs = list(caps.segs)
-            J = self.rigs[aid].J
-            for sd, nm in (('r', 'R'), ('l', 'L')):
-                segs.append(('foot.' + nm, np.array(J[sd + 'foot'].matrix_world.translation), np.array(J[sd + 'toe'].matrix_world.translation), FOOT_R))
-            segs = [(n, np.array(a), np.array(b), r) for n, a, b, r in segs]
+            segs = self._segs(aid)
             out = {}
             sleeve_bvh = {}
-            for panel, objs in self.gar[aid].items():
-                if not objs:
-                    continue
-                parts = []
-                for ob in objs:
-                    w, tris = world_mesh(dg, ob)
-                    parts.append((w, tris))
-                V = np.vstack([p[0] for p in parts])
-                if panel == 'hakama':
-                    # left and right apart: a vertex belongs to the side of the body it hangs on (the root's own x axis)
-                    M = np.array(self.rigs[aid].J['root'].matrix_world.inverted())
-                    local = V @ M[:3, :3].T + M[:3, 3]
-                    sets = {'hakama.L': local[:, 0] > 0, 'hakama.R': local[:, 0] <= 0}
-                else:
-                    sets = {panel: np.ones(len(V), bool)}
-                for pn, mask in sets.items():
-                    if not mask.any():
+            for pn, V, parts, mask in self._panel_sets(aid, dg):
+                names, D = depth_matrix(V, segs)
+                E = D - self.rest[aid][pn]              # deeper than the paper's own rest overlap
+                own = pn[-1]
+                best = {p: -1.0 for p in PARTS}
+                ownd = -1.0
+                for k, cn in enumerate(names):
+                    g = group_of(cn)
+                    d = float(E[mask, k].max())
+                    if pn.startswith('sleeve') and cn.endswith('.' + own) and g in ('upperarm', 'forearm'):
+                        ownd = max(ownd, d)         # the arm the sleeve is on: fabric inside ITS OWN arm = the arm through the fabric
                         continue
-                    dmap = cap_depths(V[mask], segs)
-                    own = pn[-1]
-                    best = {p: -1.0 for p in PARTS}
-                    for cn, d in dmap.items():
-                        g = group_of(cn)
-                        if pn.startswith('sleeve') and cn.endswith('.' + own) and g in ('upperarm', 'forearm'):
-                            continue            # the arm the sleeve is on is INSIDE the sleeve: not a collision
-                        if pn.startswith('hakama') and g in ('head', 'chest', 'upperarm', 'forearm'):
-                            continue            # the hakama is cut around the belly; arms are not its business
-                        if d > best[g]:
-                            best[g] = d
-                    # the sleeve's own arm: fabric INSIDE its own arm = the arm through the fabric
-                    if pn.startswith('sleeve'):
-                        ownd = max([d for cn, d in dmap.items() if cn.endswith('.' + own) and group_of(cn) in ('upperarm', 'forearm')] or [-1.0])
-                        best['own-arm'] = ownd
-                    out[pn] = {k: round(v, 4) for k, v in best.items()}
-                if panel.startswith('sleeve'):
-                    vs = []
-                    pl = []
-                    off = 0
+                    if pn.startswith('hakama') and g in ('head', 'chest', 'upperarm', 'forearm'):
+                        continue                    # the hakama is cut around the belly; arms are not its business
+                    best[g] = max(best[g], d)
+                if pn.startswith('sleeve'):
+                    best['own-arm'] = ownd
+                out[pn] = {k: round(v, 4) for k, v in best.items()}
+                if pn.startswith('sleeve'):
+                    vs, pl, off = [], [], 0
                     for w, tris in parts:
                         vs += [Vector(x) for x in w]
                         pl += [tuple(off + k for k in t) for t in tris]
                         off += len(w)
-                    sleeve_bvh[panel] = BVHTree.FromPolygons(vs, pl)
+                    sleeve_bvh[pn] = BVHTree.FromPolygons(vs, pl)
             face = {'sleeve.R': 0.0, 'sleeve.L': 0.0, 'any': 0.0}
             if cam is not None and aid in self.face and self.face[aid]:
                 face = self._face_cover(aid, dg, cam, sleeve_bvh)
@@ -275,6 +296,9 @@ def run(ctx):
         thr = sorted(sp)[int(len(sp) * 0.80)]
         fast |= {i for i, v in enumerate(sp) if v >= thr and v > 0.0}
     samples = []
+    if ctx.get('reuse'):                               # --measure-from <json>: render the stills of a measure already made
+        samples = json.load(open(ctx['reuse']))['samples']
+        n = 0
     for i in range(n):
         subs = (0.0, 0.25, 0.5, 0.75) if i in fast and i + 1 < n and not TL['frames'][i + 1].get('cut') else (0.0,)
         for s in subs:
@@ -286,7 +310,8 @@ def run(ctx):
     out = ctx['out']
     os.makedirs(out, exist_ok=True)
     path = os.path.join(out, '%s-%s.json' % (ctx['film'], ctx['tag']))
-    json.dump({'film': ctx['film'], 'tag': ctx['tag'], 'fps': ctx['FPS'], 'fast_frames': len(fast), 'samples': samples}, open(path, 'w'))
+    if not ctx.get('reuse'):
+      json.dump({'film': ctx['film'], 'tag': ctx['tag'], 'fps': ctx['FPS'], 'fast_frames': len(fast), 'samples': samples}, open(path, 'w'))
     print('[measure] %d samples -> %s' % (len(samples), path))
     for line in table(samples):
         print(line)
@@ -306,14 +331,24 @@ def badness(o, pen_tol=0.01, face_tol=0.15):
 
 
 def pick_worst(samples, k, gap=8):
-    ranked = sorted(samples, key=lambda o: -badness(o)[0])
+    """The k worst: k - 3 by depth into the body, 3 by share of the face hidden (so a covered face is never outranked)."""
     pick = []
-    for o in ranked:
-        if all(not (p['actor'] == o['actor'] and abs(p['frame'] - o['frame']) < gap) for p in pick):
-            pick.append(o)
-        if len(pick) >= k:
-            break
-    return pick
+
+    def take(key, n):
+        for o in sorted(samples, key=lambda o: -key(o)):
+            if len([p for p in pick if p['_by'] == key.__name__]) >= n:
+                break
+            if all(not (p['actor'] == o['actor'] and abs(p['frame'] - o['frame']) < gap) for p in pick):
+                pick.append(dict(o, _by=key.__name__))
+
+    def depth(o):
+        return badness(o)[1]
+
+    def face(o):
+        return o['face']['any']
+    take(face, 3)
+    take(depth, k - 3)
+    return sorted(pick, key=lambda o: -badness(o)[0])
 
 
 def table(samples):
@@ -387,7 +422,8 @@ def render_stills(M, ctx, worst):
     colour_objects(M)
     sc.render.engine = 'BLENDER_WORKBENCH'
     sh = sc.display.shading
-    sh.light, sh.color_type, sh.show_object_outline = 'FLAT', 'OBJECT', False
+    sh.light, sh.color_type, sh.show_object_outline = 'STUDIO', 'OBJECT', True
+    sh.show_cavity = False
     sc.render.use_motion_blur = False
     sc.display.render_aa = '8'
     sc.render.film_transparent = False
