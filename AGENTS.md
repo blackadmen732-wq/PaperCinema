@@ -4,6 +4,9 @@
 default) in the **Lantern Origami** style: folded washi-paper characters lit from inside, real-metal or demonic
 swords, paint instead of blood. **Everything in a film is data**; the engine renders it.
 
+**Taking work? Read `docs/JOBS.md`**: every open job as a full brief (what, done-when, checks, owner), in the priority
+order of the critical path to a good video. Any AI agent (Claude, Codex, Gemini) or person can take the first open one.
+
 ## 1. Orient yourself (in this order)
 1. **This file**: the rules and commands.
 2. **`SYSTEMS.md`**: every system (KUROKO, SHIMI, the skeleton, moves, sound…) with its files, guide, command and
