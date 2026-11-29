@@ -53,8 +53,8 @@ film = {
     'effects': {'dof': 4.0, 'motionBlur': 0.5, 'vignette': 0.3, 'postFx': True},
     'fade': {'in': 0, 'out': 0.0},
     'camera': [
-        {'t': 0.0, 'rig': 'compose', 'subjects': ['hero'], 'basis': 'facing', 'az0': 0, 'az1': 0, 'elev': 2, 'size': 1.0,
-         'screen': [0.5, 0.5], 'fov': 30, 'feel': 'dolly', 'note': 'FRONT: the upper body, the arms and the head'},
+        {'t': 0.0, 'rig': 'compose', 'subjects': ['hero'], 'basis': 'facing', 'az0': 0, 'az1': 0, 'elev': 2, 'size': 1.1,
+         'screen': [0.5, 0.56], 'fov': 30, 'feel': 'dolly', 'note': 'FRONT: the upper body, the arms and the head'},
     ],
     'sounds': [], 'titles': [],
 }
