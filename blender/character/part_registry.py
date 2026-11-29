@@ -1034,7 +1034,7 @@ def forearm_folded(ctx, P, rnd):
     bm = bmesh.new()
     skin_rings(bm, [poly_ring(5, r * 1.00, S.z + 0.100, cx=S.x, phase=0.6),
                     poly_ring(5, r, S.z - 0.14, cx=S.x, phase=0.6),
-                    poly_ring(5, r * 0.88, S.z - 0.285, cx=S.x, phase=0.6)])
+                    poly_ring(5, r * 0.88, S.z - 0.262, cx=S.x, phase=0.6)])
     return ctx.add(f'forearm_{"L" if sg > 0 else "R"}', bm,
                    [ctx.mat('washi_natural'), ctx.mat('washi_shade')], thickness=0.005)
 
@@ -1117,6 +1117,7 @@ def hand_paper(ctx, P, rnd):
     cuff = ctx.add(f'wrist_cuff_{sd.upper()}', cbm, [ctx.mat(cfg['material']), ctx.mat('washi_shade')],
                    thickness=cfg['wall'])
     cuff['pc_joint'] = sd + 'T'
+    cuff['pc_cuff_w'] = json.dumps(cfg['weights'])           # per vertex: 0 rides the forearm (T), 1 rides the hand (H)
     return last
 
 

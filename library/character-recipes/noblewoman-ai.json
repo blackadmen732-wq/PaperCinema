@@ -41,5 +41,13 @@
       "part": "noblewoman_foot_R"
     }
   ],
-  "canon": "woman"
+  "canon": "woman",
+  "swap": [
+    {
+      "part": "hand_paper",
+      "params": {
+        "variant": "feminine"
+      }
+    }
+  ]
 }

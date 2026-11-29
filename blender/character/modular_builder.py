@@ -694,6 +694,8 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
                     ob.data.transform(Matrix.Translation(ctx.socket) @ Matrix.Scale(scale, 4)
                                       @ Matrix.Translation(-ctx.socket))
                 kind = 'rigid' if spec['rigid'] else (spec.get('skin') or 'skin')
+                if ob.get('pc_cuff_w'):
+                    kind = 'cuff'                      # the two-ring cuff: skinned across the forearm and the hand
                 if ob.get('pc_bone'):                  # one object of a part riding another bone (a boot shaft on the shin)
                     bind[ob.name] = ('rigid', ob['pc_bone'], [ob['pc_bone']])
                 else:                                  # pc_joint: a piece on its own joint (a finger segment of the paper hand)
@@ -706,6 +708,17 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
     hidden = hide_internal_faces(built, {k: (v[0], v[1]) for k, v in bind.items()})
     for ob in built:
         kind, bone, bones = bind[ob.name]
+        if kind == 'cuff':
+            sd = bone[0]
+            gT, gH = ob.vertex_groups.new(name=sd + 'T'), ob.vertex_groups.new(name=sd + 'H')
+            for v, w in zip(ob.data.vertices, json.loads(ob['pc_cuff_w'])):
+                gT.add([v.index], 1.0 - w, 'REPLACE')
+                gH.add([v.index], w, 'REPLACE')
+            mod = ob.modifiers.new('skin', 'ARMATURE')
+            mod.object = rig.rig
+            ob['pc_bind'] = f'cuff:{sd}T,{sd}H'
+            ob.parent = rig.rig
+            continue
         if kind == 'hang' and len(ob.data.vertices) and len(bones) >= 2:
             skin_hang(ob, rig.rig, bones[0], bones[1])   # bones = [sewn, cloth]
             ob.parent = rig.rig
