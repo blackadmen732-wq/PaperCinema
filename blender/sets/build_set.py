@@ -69,6 +69,21 @@ PRESETS = {
     'overcast': dict(sky={'type': 'color', 'color': [0.55, 0.6, 0.65], 'strength': 0.8}, sun={'elev': 60, 'az': 0, 'color': [0.9, 0.93, 1.0], 'energy': 0.3, 'angle': 20},
                      exposure=-0.5, look='AgX - Base Contrast', bloom=0.2, vignette=0.3),
 }
+
+def load_presets():
+    """library/sets/presets.json: named world presets (sun, sky, exposure, mist, look). They extend / override the
+    PRESETS above; a set says "lighting": {"preset": "dusk", ...own overrides...}. docs/SETS.md section 5."""
+    try:
+        return json.load(open(os.path.join(REPO, 'library', 'sets', 'presets.json'))).get('presets', {})
+    except (OSError, ValueError):
+        return {}
+
+
+def lookup_preset(name):
+    P = load_presets()
+    return P.get(name) or PRESETS.get(name) or PRESETS['night']
+
+
 FIGHTER = {'key': {'offset': [-1.8, 2.4, 2.8], 'energy': 0.0, 'color': [1.0, 0.82, 0.62], 'size': 1.6},
            'fill': {'offset': [2.4, 1.6, 1.4], 'energy': 0.0, 'color': [0.7, 0.78, 1.0], 'size': 2.0},
            'rim': {'offset': [1.2, -2.6, 2.6], 'energy': 0.0, 'color': [0.62, 0.74, 1.0], 'size': 0.8}}
@@ -542,8 +557,9 @@ def main():
     setup_render(scene, R, res, samples)
 
     Lg = S.get('lighting', {})
-    Lg = merge(PRESETS.get(Lg.get('preset', 'night'), PRESETS['night']), Lg)
-    phc = ph_config(S, S.get('lighting', {}).get('preset', 'night'))
+    pname = Lg.get('preset', 'night')
+    Lg = merge(lookup_preset(pname), Lg)
+    phc = ph_config(S, Lg.get('hdri_role', pname))
     pm.ph_enable(bool(phc), scale=phc['detail'] if phc else 1.0)        # loads library/polyhaven.json
     sun = build_sky(scene, Lg['sky'], Lg['sun'])
     if phc:
@@ -568,6 +584,10 @@ def main():
     if _dupes:            # a second piece of the same name replaces the first one's material (pm.new_material): refuse
         raise SystemExit(f'set {S.get("name")}: piece names used twice (set pieces + lighting.pieces): {_dupes}')
     for spec in S.get('pieces', []) + Lg.get('pieces', []):
+        if spec.get('when_preset') and pname not in spec['when_preset']:      # a piece only some presets want (the moon)
+            continue
+        if spec['kit'] == 'fog' and spec.get('follow_mist') and Lg.get('mist'):   # fog that follows the preset's mist
+            spec = dict(spec, params=dict(spec.get('params', {}), **{k: v for k, v in Lg['mist'].items() if k in ('density', 'color', 'height', 'anisotropy')}))
         if flag('no-fog') and spec['kit'] in ('fog',):
             continue
         tp = time.time()

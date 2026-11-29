@@ -1,0 +1,42 @@
+{
+  "_doc": "World light and mood presets (docs/SETS.md section 5). A set says \"lighting\": {\"preset\": \"dusk\", ...own overrides...}. Fields: sun {elev, az (0=+Y, + toward +X), color, energy, angle}, sky {type night|nishita|color, ...}, exposure, look, bloom, vignette, mist {density, color, height} (read by fog pieces with \"follow_mist\": true), hdri_role (Poly Haven ambient role). dawn, dusk, overcast keep the values the existing sets were tuned with.",
+  "presets": {
+    "dawn": {
+      "sky": {"type": "nishita", "strength": 1.0},
+      "sun": {"elev": 4.0, "az": -7, "color": [1.0, 0.62, 0.38], "energy": 3.2, "angle": 1.2},
+      "exposure": -2.3, "look": "AgX - Medium High Contrast", "bloom": 0.4, "vignette": 0.3,
+      "mist": {"density": 0.012, "color": [0.95, 0.72, 0.62], "height": 3.5}, "hdri_role": "dawn"
+    },
+    "noon": {
+      "sky": {"type": "nishita", "strength": 1.0},
+      "sun": {"elev": 64, "az": 170, "color": [1.0, 0.95, 0.88], "energy": 4.2, "angle": 0.8},
+      "exposure": -3.2, "look": "AgX - Medium High Contrast", "bloom": 0.25, "vignette": 0.25,
+      "mist": {"density": 0.0015, "color": [0.85, 0.9, 1.0], "height": 3.0}, "hdri_role": "day"
+    },
+    "dusk": {
+      "sky": {"type": "nishita", "strength": 0.6},
+      "sun": {"elev": 2.0, "az": -60, "color": [1.0, 0.48, 0.25], "energy": 2.2, "angle": 1.5},
+      "exposure": -1.2, "look": "AgX - Medium High Contrast", "bloom": 0.5, "vignette": 0.35,
+      "mist": {"density": 0.010, "color": [0.9, 0.55, 0.42], "height": 3.5}, "hdri_role": "dusk"
+    },
+    "night-moon": {
+      "sky": {"type": "night", "zenith": [0.014, 0.026, 0.07], "horizon": [0.06, 0.08, 0.15], "stars": 1.0, "strength": 3.0},
+      "sun": {"elev": 26, "az": 8, "color": [0.55, 0.66, 1.0], "energy": 1.8, "angle": 1.2},
+      "exposure": 1.0, "look": "AgX - Medium High Contrast", "bloom": 0.8, "vignette": 0.45,
+      "mist": {"density": 0.008, "color": [0.42, 0.5, 0.75], "height": 3.5}, "hdri_role": "night"
+    },
+    "overcast": {
+      "sky": {"type": "color", "color": [0.55, 0.6, 0.65], "strength": 0.8},
+      "sun": {"elev": 60, "az": 0, "color": [0.9, 0.93, 1.0], "energy": 0.3, "angle": 20},
+      "exposure": -0.5, "look": "AgX - Base Contrast", "bloom": 0.2, "vignette": 0.3,
+      "mist": {"density": 0.012, "color": [0.72, 0.75, 0.78], "height": 3.5}, "hdri_role": "overcast"
+    },
+    "rain-grey": {
+      "sky": {"type": "color", "color": [0.36, 0.39, 0.42], "strength": 0.7},
+      "sun": {"elev": 70, "az": 0, "color": [0.8, 0.86, 0.95], "energy": 0.15, "angle": 25},
+      "exposure": 0.2, "look": "AgX - Base Contrast", "bloom": 0.15, "vignette": 0.35,
+      "mist": {"density": 0.02, "color": [0.55, 0.6, 0.65], "height": 4.0}, "hdri_role": "overcast",
+      "weather": {"rain": {"count": 9000}, "wet": 0.8}
+    }
+  }
+}
