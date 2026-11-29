@@ -209,9 +209,18 @@
    "hdri_role": "overcast",
    "weather": {
     "rain": {
-     "count": 9000
+     "density": 0.5
     },
     "wet": 0.8
+   },
+   "wind": {
+    "to": [
+     0.6,
+     -0.8
+    ],
+    "strength": 3.0,
+    "gust": 0.5,
+    "seed": 4
    }
   },
   "dawn-sea": {

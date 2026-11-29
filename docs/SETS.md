@@ -228,6 +228,16 @@ Fighters always get the three-point rig from `lighting.fighter` (key, fill, rim 
 frame), plus their inner lantern (`lamp_scale`). The rim is what separates a paper figure from a dark set: keep it
 the brightest of the three at night. Compositor: bloom (glare) and a soft vignette.
 
+### 5a. World presets (`library/sets/presets.json`, 29 Nov)
+`"lighting": {"preset": "dusk", ...own overrides...}` now looks the name up in `library/sets/presets.json` first
+(then the five in `build_set.py`). Presets: `dawn`, `noon`, `dusk`, `night-moon`, `overcast`, `rain-grey` (+ `dawn-sea`
+and `dusk-2d5`, the old dawn/dusk values the beach, palace and 2.5D skyline were tuned with). Fields: sun, sky,
+exposure, look, bloom, vignette, `mist` {density, color, height} (read by `fog` pieces with `"follow_mist": true`),
+`hdri_role`, `weather` {`rain`: paper_rain params, `wet` 0..1: darker glossy ground materials}, `wind` (film block).
+A piece may say `"when_preset": [...]` (the moon only at night). `--preset NAME` swaps the preset on any set for one
+build: `... --set edo-village --preset dusk --with-character hero:chudan:recipe=musashi-ai,foe:hasso:recipe=kojiro-ai2`.
+`paper_rain` kit piece: cut-paper strips, `density` drops/m3, slant from the wind (docs/WIND.md).
+
 ## 5b. POLYHAVEN: real CC0 texture detail and HDRI ambient (`"polyhaven": true`)
 
 All five sets have `"polyhaven": true` (bamboo: `{"hdri": "forest"}`). It adds two things and keeps the paper look:
