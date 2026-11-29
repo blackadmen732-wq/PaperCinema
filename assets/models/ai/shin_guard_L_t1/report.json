@@ -1,0 +1,57 @@
+{
+ "id": "shin_guard_L_t1",
+ "raw": "output/tripo/board3d/shin-guard.pbr.glb",
+ "faces_raw": 987291,
+ "cut_inputs": [
+  "Metallic"
+ ],
+ "facing": {
+  "from": "manifest",
+  "deg": 0.0
+ },
+ "welded_verts": 17500,
+ "open_edges_after_weld": 2,
+ "islands": {
+  "found": 3,
+  "crumb_faces_removed": 37204
+ },
+ "cut_z_model": null,
+ "faces_cut": 950087,
+ "fit": {
+  "mode": "box",
+  "scale": 0.47277631217431937,
+  "size_m": [
+   0.2015,
+   0.1835,
+   0.36
+  ],
+  "eyes": null
+ },
+ "facets_turned_to_surface": 92,
+ "faces_part": 2499,
+ "bake_s": 3.7,
+ "bake_missed_pct": 22.63,
+ "bake_black_pct": 0.03,
+ "source_black_pct": 0.05,
+ "despeckled_faces": 56,
+ "classes_pct": {
+  "lacquer": 79.8,
+  "red": 20.2
+ },
+ "hair_faces_pct": 0.0,
+ "ink_pct": 70.64,
+ "glow_pct": 0.0,
+ "bbox": {
+  "min": [
+   -0.0006686531705781817,
+   -0.11665446311235428,
+   0.1298900842666626
+  ],
+  "max": [
+   0.2011529505252838,
+   0.06667939573526382,
+   0.48939159512519836
+  ]
+ },
+ "total_s": 22.7
+}

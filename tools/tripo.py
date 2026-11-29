@@ -11,6 +11,8 @@ TRIPO_API_KEY; the default placeholder is overwritten by the proxy.
     python3 tools/tripo.py model  --image <image> --out output/tripo/<name> [--version v3.5-20260815]
                                   [--faces 8000] [--hd] [--quad] [--parts]                    (3D model)
     python3 tools/tripo.py model  --prompt "..." --out ...                                     (text to 3D)
+    python3 tools/tripo.py multiview --views front.png left.png back.png right.png --out output/tripo/<name>
+                                  [--version v3.0-20250812]       (4 views -> 3D model, order front, left, back, right)
     python3 tools/tripo.py fetch  <task_id> --out output/tripo/<name>                          (re-download)
     python3 tools/tripo.py rig    <model task_id> --out output/tripo/<name> [--spec mixamo] [--version ...]
 
@@ -36,7 +38,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LEDGER = os.path.join(REPO, 'output', 'tripo', 'ledger.jsonl')
 # what a task costs when the balance cannot say (other tasks ran at the same time: 27 Nov, five images in parallel
 # each logged the whole 25-credit drop). Measured one at a time on this key.
-PRICES = {'text_to_image': 5, 'generate_image': 5, 'image_to_model': 30, 'animate_rig': 25}
+PRICES = {'text_to_image': 5, 'generate_image': 5, 'image_to_model': 30, 'multiview_to_model': 30, 'animate_rig': 25}
 
 
 def call(method, path, body=None, files=None, timeout=120):
@@ -183,12 +185,13 @@ def run(task, out, timeout):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['balance', 'upload', 'image', 'model', 'fetch', 'rig'])
+    ap.add_argument('cmd', choices=['balance', 'upload', 'image', 'model', 'multiview', 'fetch', 'rig'])
     ap.add_argument('arg', nargs='?')
     ap.add_argument('--prompt')
     ap.add_argument('--negative')
     ap.add_argument('--ref', action='append', help='reference image(s) for an image edit')
     ap.add_argument('--image', help='image to turn into a 3D model')
+    ap.add_argument('--views', nargs=4, metavar=('FRONT', 'LEFT', 'BACK', 'RIGHT'), help='multiview: four images, in this order')
     ap.add_argument('--out')
     ap.add_argument('--version', help='model_version (default: the server default)')
     ap.add_argument('--faces', type=int, help='face_limit')
@@ -224,6 +227,19 @@ def main():
         task = {'type': 'animate_rig', 'original_model_task_id': a.arg, 'out_format': 'glb', 'spec': a.spec}
         if a.version:
             task['model_version'] = a.version
+        run(task, a.out, a.timeout)
+    elif a.cmd == 'multiview':
+        # four views of one object, in the order Tripo requires: front, left, back, right (the object's own sides)
+        task = {'type': 'multiview_to_model', 'files': [file_ref(p) for p in a.views]}
+        for k, v in (('model_version', a.version), ('face_limit', a.faces), ('model_seed', a.seed)):
+            if v is not None:
+                task[k] = v
+        if a.no_texture:
+            task['texture'] = False
+        if a.hd:
+            task['texture_quality'] = 'detailed'
+        if a.quad:
+            task['quad'] = True
         run(task, a.out, a.timeout)
     elif a.cmd == 'model':
         task = {'type': 'image_to_model', 'file': file_ref(a.image)} if a.image else \

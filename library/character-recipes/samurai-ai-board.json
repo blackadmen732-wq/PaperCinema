@@ -1,0 +1,39 @@
+{
+  "id": "samurai-ai-board",
+  "name": "Armoured samurai with the look-board accessories (armour boots, shin guards, horned sode, red obi)",
+  "extends": "samurai-ai.json",
+  "note": "samurai-ai plus generated look-board parts (multiview): lacquer armour boots, shin guards over the legs, horned sode, red obi. The baggy generated trouser legs (0.33 m wide) are swapped for the slim dark generated trouser legs of musashi-ai so the shin guards are seen; the rest of samurai-ai is unchanged.",
+  "drop": [
+    "armored_leg_L",
+    "armored_leg_R"
+  ],
+  "add": [
+    {
+      "part": "musashi_leg_L"
+    },
+    {
+      "part": "musashi_leg_R"
+    },
+    {
+      "part": "armour_boot_L_t1"
+    },
+    {
+      "part": "armour_boot_R_t1"
+    },
+    {
+      "part": "shin_guard_L_t1"
+    },
+    {
+      "part": "shin_guard_R_t1"
+    },
+    {
+      "part": "horned_sode_L_t1"
+    },
+    {
+      "part": "horned_sode_R_t1"
+    },
+    {
+      "part": "red_obi_t1"
+    }
+  ]
+}
