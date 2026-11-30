@@ -690,6 +690,12 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
             for ob in made:
                 ob['pc_recipe'] = key
                 ob['pc_socket'] = sock
+                mnt = entry.get('mount') or spec.get('mount')
+                if mnt:                                # SNAP: the part's authored mount lands on the socket's landmarks
+                    import magnets as MG
+                    slm = entry.get('socket_landmarks') or S.get('landmarks')
+                    if slm or 'frame' in mnt:
+                        MG.place_by_mount(ob, mnt, slm or {})   # socket landmarks are rest-world, like SOCKETS pos
                 if scale != 1.0:                       # scale the MESH about the socket: object scale stays 1
                     ob.data.transform(Matrix.Translation(ctx.socket) @ Matrix.Scale(scale, 4)
                                       @ Matrix.Translation(-ctx.socket))

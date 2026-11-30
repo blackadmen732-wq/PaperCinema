@@ -55,7 +55,7 @@ def pose_at(f):
             u = u * u * (3 - 2 * u)
             a = dict(MB.BASE); a.update(P.get(n0, {}) if n0 != 'hang' else {})
             b = dict(MB.BASE); b.update(P.get(n1, {}) if n1 != 'hang' else {})
-            p = {k: a[k] + (b[k] - a[k]) * u for k in a}
+            p = {k: a[k] + (b[k] - a[k]) * u for k in MB.BASE if isinstance(a[k], (int, float)) and isinstance(b[k], (int, float))}
             tw = t0 + (t1 - t0) * u
             p['rfy'], p['lfy'] = tw, -tw
             return p
@@ -99,7 +99,7 @@ def build(magnets):
         co = evaluated(sl, bpy.context.evaluated_depsgraph_get())     # the SKINNED sleeve at the first pose
         t = (co - np.array(a)) @ np.array(ax) / L
         tmax = float(np.percentile(t, 99.5))
-        ring_t, fall_t = 0.06, 0.28
+        ring_t, fall_t = 0.06, float(arg('fall', '0.28'))
         ring = [i for i in range(len(co)) if t[i] >= tmax - ring_t]
         # order the ring round the forearm axis
         u0 = Vector((0, 0, 1)) - ax * ax.z

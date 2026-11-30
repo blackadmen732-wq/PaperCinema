@@ -56,6 +56,53 @@ def snap(part, joint, socket_local, mount_local=None):
     return part
 
 
+def mount_fit(mesh_lm, socket_lm):
+    """THE MOUNT FORMAT. A part's authored mount is a set of NAMED LANDMARKS in its own mesh space
+    (`"mount": {"landmarks": {"brow": [x,y,z], "chin": [..], ...}}`, or `{"frame": [16 floats, row major]}`); the rig's
+    socket carries the same names in the joint's local space. Returns the 4x4 that takes mesh space to joint-local space,
+    i.e. `socket_local @ inverse(mesh_mount_local)`: 1 landmark = a translation, 2 = + the axis between them (roll free,
+    kept from the mesh), 3 or more = the least-squares rigid fit (Kabsch, no scale). part_world = joint_world @ result."""
+    names = [k for k in mesh_lm if k in socket_lm]
+    if not names:
+        raise KeyError('mount: no landmark name shared by the part and the socket')
+    A = [Vector(mesh_lm[k]) for k in names]
+    B = [Vector(socket_lm[k]) for k in names]
+    ca, cb = sum(A, Vector()) / len(A), sum(B, Vector()) / len(B)
+    R = Matrix.Identity(3)
+    if len(names) == 2:
+        R = (A[1] - A[0]).rotation_difference(B[1] - B[0]).to_matrix()
+    elif len(names) >= 3:
+        H = Matrix(((0, 0, 0), (0, 0, 0), (0, 0, 0)))
+        for a, b in zip(A, B):
+            d_a, d_b = a - ca, b - cb
+            for i in range(3):
+                for j in range(3):
+                    H[i][j] += d_a[i] * d_b[j]
+        import numpy as np
+        U, _, Vt = np.linalg.svd(np.array([list(r) for r in H]))
+        D = np.diag([1, 1, np.sign(np.linalg.det(Vt.T @ U.T))])
+        R = Matrix((Vt.T @ D @ U.T).tolist())
+    M = R.to_4x4()
+    M.translation = cb - R @ ca
+    return M
+
+
+def place_by_mount(ob, mount, socket_lm, joint_rest=None):
+    """Bake the mount fit into `ob`'s mesh (the rest pose), for a part the builder has just made at its socket position.
+    `mount` is the part's `{"landmarks": ...}` or `{"frame": ...}`; `socket_lm` the socket's landmarks in the joint's frame
+    (`joint_rest` = the joint's rest world matrix, so the mesh ends up where `joint_world @ socket @ inv(mount)` puts it).
+    The part is then parented to its joint like any rigid part: from there SNAP holds at every frame."""
+    J = joint_rest or Matrix.Identity(4)
+    if 'frame' in mount:
+        mesh_to_joint = Matrix(mount['frame']).inverted()
+    else:
+        mesh_to_joint = mount_fit(mount['landmarks'], socket_lm)
+    ob.data.transform(J @ mesh_to_joint)
+    ob['pc_mount'] = json.dumps(mount)
+    add_magnet(ob, {'kind': 'snap', 'mount': mount})
+    return ob
+
+
 # --------------------------------------------------------------------------- the cuff band
 def make_cuff(name, ring_world, axis, height, coll, shrink=0.0):
     """A thin open band: the top ring is `ring_world` (an ordered loop of world points), the bottom ring is the same
