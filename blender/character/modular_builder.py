@@ -767,7 +767,10 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
                       proportion=recipe.get('proportion', 'standard'))
     bind, built, report = {}, [], []
     parts_ = list(recipe['parts'])
-    if recipe.get('face'):
+    if recipe.get('mask'):
+        # a WRAP MASK cut from a generated head (blender/character/face_mask.py): expressions are shape keys on it
+        parts_.append({'part': 'facemask', 'params': {'head': recipe['mask'], 'expressions': recipe.get('expressions')}})
+    elif recipe.get('face'):
         # a face is ASSIGNED, not part of the head: "face": "face-oval" lays a folded-paper plate on the head's front
         # (blender/character/face_plate.py, library/faces.json). Absent = faceless, as before.
         # "expressions": ["calm", "fierce", ...] builds one plate per expression on the SAME mount (library/face-expressions.json);
@@ -911,7 +914,7 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
         print('[builder] %s: paper surface on %d materials, %d folds sharper than %.0f deg' % (name, up, n_folds, ang))
     result = {'rig': rig, 'joints': rig.J, 'objects': built, 'collection': collection, 'recipe': recipe,
               'armature': rig.rig, 'bind': bind}
-    if recipe.get('expressions') and recipe.get('face'):
+    if recipe.get('expressions') and (recipe.get('face') or recipe.get('mask')):
         import face_plate
         face_plate.set_face(result, recipe['expressions'][0])        # exactly one mask visible, whatever the cue says later
     return result

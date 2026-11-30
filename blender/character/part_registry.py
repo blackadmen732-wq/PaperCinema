@@ -1442,6 +1442,9 @@ import face_plate as _face_plate                   # noqa: E402  (after PartCtx:
 import doll_head as _doll_head                  # noqa: E402
 part('doll_head', slot='head', socket='face', bone='head', size=(1.0, 1.0), material='washi_natural', tags=('doll',),
      variant='standard')(_doll_head.build_part)
+import face_mask as _face_mask                  # noqa: E402
+part('facemask', slot='faceplate', socket='face', bone='head', size=(1.0, 1.0), material='washi_natural', tags=('face',),
+     head='musashi_head_t1')(_face_mask.build_part)
 for _k, _slot, _doc in (('doll_hair', 'hair', 'doll-head hair'), ('doll_hood', 'hat', 'doll-head hood')):
     part(_k, slot=_slot, socket='face', bone='head', size=(1.0, 1.0), material='washi_sumi', tags=('doll',), style='hair')(_doll_head.build_wear)
 import base_body as _base_body                 # noqa: E402

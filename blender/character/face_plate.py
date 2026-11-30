@@ -791,16 +791,41 @@ def paint_expression(face_id, expr):
 
 
 def faceplates(ch):
-    """The expression plates of a built character: {expression: object}."""
-    return {o.get('pc_expr', 'calm'): o for o in ch['objects'] if o.get('pc_face')}
+    """The expression faces of a built character: {expression: object}. Plates: one object each. A wrap mask (face_mask.py):
+    ONE object whose shape keys are the expressions, so every key maps to it."""
+    out = {}
+    for o in ch['objects']:
+        if o.get('pc_face_keys'):
+            for k in json.loads(o['pc_face_keys']):
+                out[k] = o
+        elif o.get('pc_face'):
+            out[o.get('pc_expr', 'calm')] = o
+    return out
+
+
+def _mask_object(ch):
+    return next((o for o in ch['objects'] if o.get('pc_face_keys')), None)
 
 
 def set_face(ch, name, frame=None):
-    """ONE mask visible: show the plate named `name`, hide the rest. With `frame`, key it as a STEP (constant
-    interpolation: a swap, never a crossfade) so a bake replays it on any frame in any order."""
+    """ONE face on: the plate named `name` is shown and the rest hidden, or, on a wrap mask, the shape key `name` is 1.0 and
+    the rest 0. With `frame` the swap is KEYED as a STEP (constant interpolation: never a crossfade), so a bake replays it
+    on any frame in any order."""
     plates = faceplates(ch)
     if name not in plates:
         raise KeyError('face %r: this character has masks %s' % (name, sorted(plates)))
+    mo = _mask_object(ch)
+    if mo is not None:
+        for kb in mo.data.shape_keys.key_blocks[1:]:
+            kb.value = 1.0 if kb.name == name else 0.0
+            if frame is not None:
+                kb.keyframe_insert('value', frame=frame)
+        if frame is not None:
+            ad = mo.data.shape_keys.animation_data
+            for fc in ad.action.fcurves:
+                for kp in fc.keyframe_points:
+                    kp.interpolation = 'CONSTANT'
+        return name
     for k, o in plates.items():
         hide = k != name
         o.hide_render = hide
@@ -816,8 +841,14 @@ def set_face(ch, name, frame=None):
 
 
 def visible_masks(ch, frame):
-    """The names of the plates visible on `frame` (evaluated, so it proves the keys): must be exactly one."""
+    """The faces showing on `frame` (evaluated, so it proves the keys): exactly one. A mask: the keys at 1.0 (the rest key,
+    'calm', is the basis: shown when no other key is on)."""
     bpy.context.scene.frame_set(frame)
+    mo = _mask_object(ch)
+    if mo is not None:
+        kbs = mo.data.shape_keys.key_blocks
+        on = [kb.name for kb in kbs[1:] if kb.value > 0.5]
+        return on if on else [kbs[0].name]
     dg = bpy.context.evaluated_depsgraph_get()
     return [k for k, o in faceplates(ch).items() if not o.evaluated_get(dg).hide_render]
 

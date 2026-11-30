@@ -1,0 +1,2 @@
+{"id": "ronin-doll-wrap", "extends": "ronin-doll.json", "mask": "musashi_head_t1", "expressions": ["calm", "fierce", "focused", "pain", "shock", "atrest"],
+ "note": "Ronin on the doll head with a WRAP MASK cut from musashi_head_t1 (Mark 30 Nov); expressions are shape keys on it, the seam ring pinned."}

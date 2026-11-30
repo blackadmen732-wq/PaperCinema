@@ -1,0 +1,2 @@
+{"id": "monk-doll-wrap", "extends": "monk-doll.json", "mask": "musashi_head_t1", "expressions": ["calm", "fierce", "focused", "pain", "shock", "atrest"],
+ "note": "Monk on the doll head (bare shell) with a wrap mask cut from musashi_head_t1: the mask alone, no hair."}

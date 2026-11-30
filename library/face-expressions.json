@@ -1,9 +1,120 @@
 {
-  "_about": "Expression MASKS for a face plate (blender/character/face_plate.py paint_expression). Every expression is the SAME plate and mount; only the drawing and a little relief change, and the swap is one step on a cue (a key's \"face\": \"fierce\"). Coordinates are plate units: eye = the face's eye row; eyes: open 0 = shut, 1 = as the board, >1 wide; brows: tilt = the inner end lower (+) or higher (-), raise = the whole brow up (+); mouth: curve + = corners down, open = height of the dark opening, width in plate x. relief overrides face_plate.RELIEF.",
-  "calm":    {"label": "calm (the board's own face)"},
-  "atrest":  {"label": "at rest: eyes shut, mouth soft", "eyes": {"open": 0.0}, "mouth": {"curve": -0.004, "width": 0.18}, "relief": {"lid": 0.026}},
-  "focused": {"label": "focused: narrowed, level brows", "eyes": {"open": 0.55}, "brows": {"tilt": 0.012, "raise": -0.01, "width": 0.010}, "mouth": {"curve": 0.0, "width": 0.2}},
-  "fierce":  {"label": "fierce: slanted brows, narrowed eyes, tight mouth", "eyes": {"open": 0.45}, "brows": {"tilt": 0.050, "raise": -0.012, "width": 0.016}, "mouth": {"curve": 0.016, "width": 0.24}, "relief": {"brow": 0.065}},
-  "pain":    {"label": "pain: brows drawn up inside, eyes squeezed, mouth open", "eyes": {"open": 0.0, "wrinkle": 1}, "brows": {"tilt": -0.040, "raise": 0.0, "width": 0.012}, "mouth": {"curve": 0.020, "width": 0.20, "open": 0.030}},
-  "shock":   {"label": "shock: brows up, eyes wide, mouth open", "eyes": {"open": 1.45}, "brows": {"tilt": -0.008, "raise": 0.030, "width": 0.010}, "mouth": {"curve": 0.0, "width": 0.12, "open": 0.055}}
+ "_about": "Expression MASKS for a face plate (blender/character/face_plate.py paint_expression). Every expression is the SAME plate and mount; only the drawing and a little relief change, and the swap is one step on a cue (a key's \"face\": \"fierce\"). Coordinates are plate units: eye = the face's eye row; eyes: open 0 = shut, 1 = as the board, >1 wide; brows: tilt = the inner end lower (+) or higher (-), raise = the whole brow up (+); mouth: curve + = corners down, open = height of the dark opening, width in plate x. relief overrides face_plate.RELIEF.",
+ "calm": {
+  "label": "calm (the board's own face)",
+  "mask": {}
+ },
+ "atrest": {
+  "label": "at rest: eyes shut, mouth soft",
+  "eyes": {
+   "open": 0.0
+  },
+  "mouth": {
+   "curve": -0.004,
+   "width": 0.18
+  },
+  "relief": {
+   "lid": 0.026
+  },
+  "mask": {
+   "lid_open": 0.12,
+   "mouth_corner": -0.001
+  }
+ },
+ "focused": {
+  "label": "focused: narrowed, level brows",
+  "eyes": {
+   "open": 0.55
+  },
+  "brows": {
+   "tilt": 0.012,
+   "raise": -0.01,
+   "width": 0.01
+  },
+  "mouth": {
+   "curve": 0.0,
+   "width": 0.2
+  },
+  "mask": {
+   "lid_open": 0.72,
+   "brow_dy": -0.003,
+   "brow_in": 0.001
+  }
+ },
+ "fierce": {
+  "label": "fierce: slanted brows, narrowed eyes, tight mouth",
+  "eyes": {
+   "open": 0.45
+  },
+  "brows": {
+   "tilt": 0.05,
+   "raise": -0.012,
+   "width": 0.016
+  },
+  "mouth": {
+   "curve": 0.016,
+   "width": 0.24
+  },
+  "relief": {
+   "brow": 0.065
+  },
+  "mask": {
+   "lid_open": 0.55,
+   "brow_dy": -0.005,
+   "brow_tilt": -0.008,
+   "brow_in": 0.004,
+   "mouth_corner": 0.002,
+   "cheek_up": 0.002
+  }
+ },
+ "pain": {
+  "label": "pain: brows drawn up inside, eyes squeezed, mouth open",
+  "eyes": {
+   "open": 0.0,
+   "wrinkle": 1
+  },
+  "brows": {
+   "tilt": -0.04,
+   "raise": 0.0,
+   "width": 0.012
+  },
+  "mouth": {
+   "curve": 0.02,
+   "width": 0.2,
+   "open": 0.03
+  },
+  "mask": {
+   "lid_open": 0.18,
+   "brow_dy": 0.003,
+   "brow_tilt": 0.009,
+   "brow_in": 0.003,
+   "cheek_up": 0.005,
+   "mouth_open": 0.006,
+   "jaw_drop": 0.008,
+   "mouth_corner": 0.003
+  }
+ },
+ "shock": {
+  "label": "shock: brows up, eyes wide, mouth open",
+  "eyes": {
+   "open": 1.45
+  },
+  "brows": {
+   "tilt": -0.008,
+   "raise": 0.03,
+   "width": 0.01
+  },
+  "mouth": {
+   "curve": 0.0,
+   "width": 0.12,
+   "open": 0.055
+  },
+  "mask": {
+   "lid_open": 1.3,
+   "brow_dy": 0.008,
+   "brow_tilt": 0.002,
+   "mouth_open": 0.008,
+   "jaw_drop": 0.014
+  }
+ }
 }
