@@ -1344,6 +1344,37 @@ def tassels(ctx, P, rnd):
     return last
 
 
+# TASUKI (30 Nov, the chief: "samurai tied their sleeves back with a cord for fighting"): the cord rings round the upper
+# arms and the cross on the back. The sleeve itself is gathered up by blender/character/tasuki.py (recipe key "tasuki").
+@part('tasuki_ring', slot='accessory', socket=['shoulder.L', 'shoulder.R'], size=(0.9, 1.1), material='washi_natural',
+      drop=0.15, radius=0.070, width=0.016, sides=10, proportions=('slim', 'standard', 'broad'))
+def tasuki_ring(ctx, P, rnd):
+    """The cord that ties the sleeve back: a folded band round the upper arm, `drop` m below the shoulder."""
+    S = ctx.socket
+    z = S.z - P['drop']
+    n = int(P['sides'])
+    ring = [poly_ring(n, P['radius'], z + P['width'] / 2, cx=S.x, cy=S.y),
+            poly_ring(n, P['radius'], z - P['width'] / 2, cx=S.x, cy=S.y)]
+    bm = bmesh.new()
+    skin_rings(bm, ring)
+    return ctx.add('tasuki_ring', bm, [ctx.mat(P.get('material', 'washi_natural')), ctx.mat('seam_shadow')], thickness=0.006)
+
+
+@part('tasuki_cross', slot='accessory', socket='back', bone='torso', size=(0.9, 1.1), material='washi_natural',
+      width=0.014, proportions=('slim', 'standard', 'broad'))
+def tasuki_cross(ctx, P, rnd):
+    """The cord crossing the back: two straps from each shoulder to the opposite side of the waist."""
+    S = ctx.socket
+    last = None
+    for k, sgn in enumerate((1, -1)):
+        x0, z0, x1, z1 = -0.15 * sgn, 1.37, 0.11 * sgn, 1.10
+        L = math.hypot(x1 - x0, z1 - z0)
+        th = math.atan2(z0 - z1, abs(x1 - x0)) * (1 if x1 > x0 else -1)
+        last = ctx.add(f'tasuki_strap_{k}', box((x0 + x1) / 2, S.y + 0.012, (z0 + z1) / 2, L, 0.006, P['width'], rot=(0, th, 0)),
+                       [ctx.mat(P.get('material', 'washi_natural')), ctx.mat('seam_shadow')], thickness=0.0)
+    return last
+
+
 # =========================================================================== reporting
 # =========================================================================== generated parts (library/ai-parts.json)
 # A generated part is DATA: tools/ai_part.py has already cut, fitted, reduced and painted it into <prepared>/

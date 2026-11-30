@@ -875,6 +875,10 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
         bands, lrep = LG.add_layers(rig, built, bind, recipe['layers'])
         built += bands
         report += lrep
+    if recipe.get('tasuki') is not None:
+        # opt-in tied-back sleeves (blender/character/tasuki.py): the hanging sleeve gathered up to the shoulder, a cord
+        import tasuki as TS
+        report += TS.gather(rig, built, recipe['tasuki'], skin_object)
     rig.pose(pose, **(pose_overrides or {}))
     rig.J['root'].location = Vector(location) + rig.J['root'].location
     rig.J['root'].rotation_euler.rotate_axis('Z', yaw)

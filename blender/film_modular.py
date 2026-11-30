@@ -324,7 +324,7 @@ if flag('bake-only'):
 if flag('cloth-measure'):                       # blender/cloth_measure.py: sleeve and hakama panels vs the body, face cover
     import cloth_measure as CM
     CM.run(dict(rigs=rigs, chars=chars, bake=BAKE, TL=TL, cam=cam, cd=cd, sc=sc, FPS=FPS, film=FILM, tag=arg('cloth-measure'),
-                out=os.path.join(REPO, 'output', 'cloth'), stills=int(arg('measure-stills', 0)), reuse=arg('measure-from'), conv=(v3, qcam)))
+                out=os.path.join(REPO, 'output', 'cloth'), stills=int(arg('measure-stills', 0)), reuse=arg('measure-from'), at=arg('measure-at'), conv=(v3, qcam)))
     raise SystemExit(0)
 if flag('report'):
     for line in PB.report(BAKE, len(FRAMES), cuts=[i_ + 1 for i_, fr_ in enumerate(FRAMES) if fr_.get('cut')]):

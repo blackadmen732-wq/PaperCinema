@@ -253,6 +253,7 @@ def validate(recipe_path, poses=None, only=None):
                 continue
             d = min_distance(pts[b], surf[a])
             lim = GAP_LIMITS.get((a, b), GAP_LIMIT)
+            lim = float((recipe.get('gap_limits') or {}).get(f'{a}-{b}', lim))     # a recipe's own design decision (tasuki: bare forearm)
             check('joint_gap', f'{a}-{b} @ {pose}', d <= lim, f'{d * 100:.1f} cm gap (limit {lim * 100:.0f})')
         tris = [t for ob in ch['objects'] if ob.type == 'MESH' and not ob.get('pc_internal')
                 for t in world_points(ob, dg, tris=True)]

@@ -1,0 +1,18 @@
+{
+  "id": "musashi-ai-tasuki",
+  "name": "musashi-ai with tied-back sleeves (tasuki), opt-in test",
+  "extends": "musashi-ai.json",
+  "note": "Samurai tied their sleeves back with a cord for fighting (the chief, 30 Nov): the generated sleeve's hanging volume gathered up to the upper arm (blender/character/tasuki.py), a cord ring on each upper arm and a cord crossing the back. The production recipe is untouched. The sleeve ends at the cord, so the cream under-sleeve of the forearm shows below it: the validator's sleeve_upper-forearm gap limit is 25 cm for these recipes (gap_limits), a design decision, not a hole.",
+  "tasuki": {},
+  "add": [
+    {
+      "part": "tasuki_ring"
+    },
+    {
+      "part": "tasuki_cross"
+    }
+  ],
+  "gap_limits": {
+    "sleeve_upper-forearm": 0.25
+  }
+}

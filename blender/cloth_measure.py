@@ -376,7 +376,11 @@ def run(ctx):
     for line in table(samples):
         print(line)
     if ctx.get('stills'):
-        worst = pick_worst(samples, ctx['stills'])
+        if ctx.get('at'):                              # --measure-at 150,160,170: those frames, both actors, the film camera
+            want = {int(x) for x in str(ctx['at']).split(',')}
+            worst = [s for s in samples if s['frame'] in want and s['sub'] == 0.0]
+        else:
+            worst = pick_worst(samples, ctx['stills'])
         render_stills(M, ctx, worst)
     return samples
 
