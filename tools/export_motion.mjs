@@ -59,6 +59,7 @@ const data = await page.evaluate(({ SUB }) => {
     hakama: (f) => f.hakama,
   };
   const names = Object.keys(JOINTS);
+  const SOLVED = ['rsx', 'rsy', 'rsz', 'rex', 'rwx', 'rwy', 'rwz', 'lsx', 'lsy', 'lsz', 'lex', 'lwx', 'lwy', 'lwz', 'rhand', 'lhand'];
   const xf = (o) => {
     o.updateWorldMatrix(true, false);
     const e = o.matrixWorld.elements;
@@ -82,6 +83,9 @@ const data = await page.evaluate(({ SUB }) => {
       if (whole) {
         F.cast[id].joints = names.map((n) => xf(JOINTS[n](c.fig)));
         const p = c.motion(st.tb);
+        // the arms and hand states AS SOLVED (engine/motion.js poseAll sets c.solved in the stage() above: the two-hand
+        // grip turns the left arm after the keys, and Blender poses from channels)
+        if (c.solved) for (const k of SOLVED) if (k in c.solved) p[k] = c.solved[k];
         let w = 0;                                                    // two-hand grip weight (same soft window as the engine)
         for (const [a, b] of c.perf.twoHand ?? []) if (st.tb >= a - 0.15 && st.tb <= b + 0.15) w = Math.max(w, Math.min(1, (st.tb - (a - 0.15)) / 0.15, ((b + 0.15) - st.tb) / 0.15));
         F.cast[id].twoHand = r(Math.max(0, w));
@@ -92,8 +96,11 @@ const data = await page.evaluate(({ SUB }) => {
         // lock pinned each foot, as two positions and two contact flags. Anything whose name starts
         // with an underscore is that kind of scratch value and is not a channel, so it is left out
         // rather than fed to a rounder that expects a number.
+        // DISCRETE channels are not numbers: "face" is a mask name or null (the doll head's expression masks, a STEP
+        // channel since 29 Nov). They pass through as they are; every other channel must be a finite number.
+        const DISCRETE = new Set(['face']);
         F.cast[id].pose = Object.fromEntries(Object.entries(p).filter(([k]) => !k.startsWith('_')).map(([k, v]) => {
-          if (k === 'face' && (v === null || typeof v === 'string')) return [k, v];     // the expression mask: a NAME, stepped (library/face-expressions.json)
+          if (DISCRETE.has(k)) return [k, typeof v === 'string' ? v : null];
           if (typeof v !== 'number' || !Number.isFinite(v)) {
             throw new Error(`pose channel ${k} of ${id} at t=${t.toFixed(3)} is ${typeof v} ${JSON.stringify(v)}, not a finite number`);
           }

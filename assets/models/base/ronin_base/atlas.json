@@ -1,0 +1,33 @@
+{
+ "atlas": {
+  "torso": [
+   0.0,
+   0.4
+  ],
+  "armL": [
+   0.4,
+   0.5
+  ],
+  "armR": [
+   0.5,
+   0.6
+  ],
+  "legL": [
+   0.6,
+   0.8
+  ],
+  "legR": [
+   0.8,
+   1.0
+  ]
+ },
+ "around": 12,
+ "sheets": {
+  "robe": "washi_natural",
+  "trousers": "washi_natural",
+  "lining": "washi_bleached",
+  "sash": "washi_sumi"
+ },
+ "size": 1024,
+ "note": "regenerate: python3 tools/base_body_atlas.py"
+}

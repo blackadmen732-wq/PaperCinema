@@ -1,0 +1,65 @@
+{
+  "id": "crimson-lord",
+  "name": "Crimson lord (retexture and part swaps)",
+  "extends": "ronin-reference.json",
+  "note": "Kabuto with gold crest, crimson kimono and sleeves, oxblood hakama, gold sash, lamellar shoulder guards in crimson. Sword kept.",
+  "drop": [
+    "hat",
+    "hair"
+  ],
+  "swap": [
+    {
+      "part": "kabuto_t1"
+    },
+    {
+      "part": "kimono_layered",
+      "sheet": {
+        "washi_natural": "washi_crimson"
+      }
+    },
+    {
+      "part": "sleeve_upper_folded",
+      "sheet": {
+        "washi_natural": "washi_crimson"
+      }
+    },
+    {
+      "part": "tamoto_wide",
+      "sheet": {
+        "washi_bleached": "washi_crimson"
+      }
+    },
+    {
+      "part": "hakama_pleated",
+      "sheet": {
+        "washi_natural": "card_oxblood"
+      }
+    },
+    {
+      "part": "hakama_shin_pleated",
+      "sheet": {
+        "washi_natural": "card_oxblood"
+      }
+    },
+    {
+      "part": "hakama_apron",
+      "sheet": {
+        "washi_natural": "card_oxblood"
+      }
+    },
+    {
+      "part": "obi_knot",
+      "sheet": {
+        "washi_shade": "card_gold"
+      }
+    }
+  ],
+  "add": [
+    {
+      "part": "sode_lamellar",
+      "sheet": {
+        "card_charcoal": "washi_crimson"
+      }
+    }
+  ]
+}

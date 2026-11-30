@@ -181,6 +181,22 @@ def _scale(ob, mat_world_about, sx, sy, sz):
     ob.data.update()
 
 
+def _taper_scale(ob, axis, f, z_full, z_fit):
+    """Scale a mesh across (x, y about a vertical world axis) by a factor that runs from 1 at height z_full down to f at
+    z_fit and below: a forearm keeps its width at the elbow, where it meets the sleeve, and is slimmed at the wrist.
+    (A uniform x0.6 opened a 5.0 cm gap between the upper sleeve and the forearm at neutral: ronin-reference, and the
+    eight characters built on it, failed the validator's joint_gap, 30 Nov.)"""
+    Mw = ob.matrix_world
+    Mi = Mw.inverted()
+    span = max(1e-6, z_full - z_fit)
+    for v in ob.data.vertices:
+        w = Mw @ v.co
+        t = max(0.0, min(1.0, (z_full - w.z) / span))
+        k = 1.0 + (f - 1.0) * t
+        v.co = Mi @ Vector((axis.x + (w.x - axis.x) * k, axis.y + (w.y - axis.y) * k, w.z))
+    ob.data.update()
+
+
 def _factor(v, lo, hi):
     """How much to scale v to be inside [lo, hi] with a margin; 1.0 when it already is."""
     if v <= 0:
@@ -270,9 +286,14 @@ def _fit_once(objs, recipe, canon, U, R, H):
                 if not fv:
                     continue
                 axis = Vector((sum(v.x for v in fv) / len(fv), sum(v.y for v in fv) / len(fv), 0))
-                for o in [o for o in fas if side_of(o) == side] + [o for o in by('hand') if side_of(o) == side]:
+                # TAPERED: full width at the forearm's top (the elbow, under the upper sleeve), the fit from the wrist band
+                # (0.90 m at rest, where the canon measures the wrist) down; the hand takes the wrist's factor
+                z_top = max(v.z for v in fv)
+                for o in [o for o in fas if side_of(o) == side]:
+                    _taper_scale(o, axis, f, z_top, 0.90)
+                for o in [o for o in by('hand') if side_of(o) == side]:
                     _scale(o, axis, f, f, 1.0)
-            out.append(f'[fit] forearm and hand x{f:.3f} across (wrist {M["wrist_w"]/M["upper_arm_w"]:.2f} of the upper arm)')
+            out.append(f'[fit] forearm (tapered from the elbow) and hand x{f:.3f} across (wrist {M["wrist_w"]/M["upper_arm_w"]:.2f} of the upper arm)')
 
     # 4. the feet: uniform about the ankle socket
     feet = by('foot')

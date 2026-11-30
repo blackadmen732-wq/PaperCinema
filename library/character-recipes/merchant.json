@@ -1,0 +1,77 @@
+{
+  "id": "merchant",
+  "name": "Merchant (retexture of the ronin parts)",
+  "extends": "ronin-reference.json",
+  "note": "Striped indigo kimono (per-part pattern override), gold sash, umber trousers, topknot, no hat, no sword, tassels.",
+  "drop": [
+    "hat",
+    "katana_sheathed"
+  ],
+  "swap": [
+    {
+      "part": "topknot",
+      "sheet": "washi_sumi"
+    },
+    {
+      "part": "kimono_layered",
+      "sheet": {
+        "washi_natural": "card_indigo"
+      },
+      "color": {
+        "washi_natural": "#1d2c55"
+      },
+      "pattern": {
+        "color": "#8a7a55",
+        "bands": 34,
+        "width": 0.22,
+        "sheets": [
+          "washi_natural"
+        ]
+      }
+    },
+    {
+      "part": "sleeve_upper_folded",
+      "sheet": {
+        "washi_natural": "card_indigo"
+      },
+      "color": {
+        "washi_natural": "#1d2c55"
+      }
+    },
+    {
+      "part": "tamoto_wide",
+      "sheet": {
+        "washi_bleached": "card_umber"
+      }
+    },
+    {
+      "part": "obi_knot",
+      "sheet": {
+        "washi_shade": "card_gold"
+      }
+    },
+    {
+      "part": "hakama_pleated",
+      "sheet": {
+        "washi_natural": "card_umber"
+      }
+    },
+    {
+      "part": "hakama_shin_pleated",
+      "sheet": {
+        "washi_natural": "card_umber"
+      }
+    },
+    {
+      "part": "hakama_apron",
+      "sheet": {
+        "washi_natural": "card_umber"
+      }
+    }
+  ],
+  "add": [
+    {
+      "part": "tassels"
+    }
+  ]
+}

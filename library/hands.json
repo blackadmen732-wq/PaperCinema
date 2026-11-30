@@ -2,22 +2,22 @@
  "note": "ONE paper hand, varied by data. Local hand frame: l = toward the thumb, p = toward the palm side, d = distal (down the fingers); origin = the wrist joint (rig joint lH/rH). World = socket + (-side*p, -l, -d), side +1 left, -1 right. Rings are [d, half-width toward thumb, half-width toward little finger, half-thickness palm side, half-thickness back]. The first two rings are the WRIST MOUNT: identical for every variant so any hand (bare, glove, wrap, gauntlet) seats in the same cuff.",
  "mount": {
   "d": [
-   -0.042,
-   -0.026
+   -0.028,
+   -0.016
   ],
   "hw": 0.0245,
   "ht": 0.0165
  },
  "palm": [
   [
-   -0.042,
+   -0.028,
    0.0245,
    0.0245,
    0.0165,
    0.0165
   ],
   [
-   -0.026,
+   -0.016,
    0.025,
    0.025,
    0.0168,
@@ -145,23 +145,28 @@
   "material": "washi_crimson",
   "rings": [
    [
-    -0.05,
-    0.0575
+    -0.066,
+    0.07,
+    0.0
    ],
    [
-    -0.022,
-    0.0575
+    -0.04,
+    0.07,
+    0.0
    ],
    [
-    -0.008,
-    0.052
+    -0.026,
+    0.069,
+    0.0
    ],
    [
-    0.0,
-    0.05
+    -0.015,
+    0.068,
+    0.0
    ]
   ],
-  "wall": 0.004
+  "wall": 0.004,
+  "note": "the cuff rides the forearm (weight 0 everywhere; the weights stay in the data so a cuff may blend to the hand): a collar over the forearm end that the hand swings inside. Nested-sphere rule: every point of the hand near the pivot lies inside a 57 mm sphere, every point of the forearm shell and cuff outside it, so they cannot cross; the lip (d -0.012, r 0.062) is below the polar angle the palm reaches up to 66 deg of flex."
  },
  "grip_socket": {
   "note": "where the palm holds a handle, in the hand frame (l toward thumb, p palm side, d down the fingers): the handle line passes through `point`, running along `axis` (blade direction); psi = its angle from d toward l. Sword frame in the hand: x = axis, y = (cos psi, -sin psi) in (l, d), z = x cross y. The sword's own mount is tsuka.grip_x (guard-relative, default -0.075).",

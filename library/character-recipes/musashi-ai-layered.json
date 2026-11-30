@@ -1,0 +1,10 @@
+{
+  "id": "musashi-ai-layered",
+  "name": "Miyamoto Musashi - musashi-ai with layered paper sleeves (test)",
+  "extends": "musashi-ai.json",
+  "note": "musashi-ai exactly, plus 'layers': each generated sleeve's hanging part cut into 4 bands on a chain of plate joints (as kojiro-ai2-layered).",
+  "layers": {
+    "sleeve_R": 4,
+    "sleeve_L": 4
+  }
+}

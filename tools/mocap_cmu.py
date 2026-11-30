@@ -194,6 +194,25 @@ def landmarks(pos, rots):
     return P
 
 
+def smooth_decimate(Pf, step):
+    """The anti-alias low-pass (a Hann window ~2 output frames wide) before taking every `step`th frame.
+    Shared with tools/mocap_bvh.py."""
+    if step > 1 and len(Pf) > 2 * step + 1:
+        n = 2 * step + 1                                   # ~2 output frames wide
+        w = np.hanning(n + 2)[1:-1]
+        w /= w.sum()
+        pad = n // 2
+        # Edge-replicated padding: a zero pad would drag the first and last frames toward the origin.
+        Pp = np.concatenate([np.repeat(Pf[:1], pad, axis=0), Pf, np.repeat(Pf[-1:], pad, axis=0)], axis=0)
+        Ps = np.empty_like(Pf)
+        for j in range(33):
+            for ax in range(3):
+                Ps[:, j, ax] = np.convolve(Pp[:, j, ax], w, mode='valid')
+        Pf = Ps
+
+    return Pf
+
+
 def convert(asf, amc, fps_out=24, start=0.0, end=None, src_fps=120, mirror=False):
     bones = read_asf(asf)
     frames = read_amc(amc)
@@ -220,18 +239,7 @@ def convert(asf, amc, fps_out=24, start=0.0, end=None, src_fps=120, mirror=False
         pos, rots = forward(bones, frames[fi])
         Pf[k] = landmarks(pos, rots)
 
-    if step > 1 and len(full) > 2 * step + 1:
-        n = 2 * step + 1                                   # ~2 output frames wide
-        w = np.hanning(n + 2)[1:-1]
-        w /= w.sum()
-        pad = n // 2
-        # Edge-replicated padding: a zero pad would drag the first and last frames toward the origin.
-        Pp = np.concatenate([np.repeat(Pf[:1], pad, axis=0), Pf, np.repeat(Pf[-1:], pad, axis=0)], axis=0)
-        Ps = np.empty_like(Pf)
-        for j in range(33):
-            for ax in range(3):
-                Ps[:, j, ax] = np.convolve(Pp[:, j, ax], w, mode='valid')
-        Pf = Ps
+    Pf = smooth_decimate(Pf, step)
 
     P = Pf[[fi - i0 for fi in picked]]
 

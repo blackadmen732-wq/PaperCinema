@@ -46,7 +46,16 @@ FPS, N = 30, 130
 GRAB, TWIST0, TWIST1, LIFT1, CUT0, CUT1, REL = 34, 46, 62, 86, 92, 99, 104
 RY, RZ, LT = 0.0165, 0.0128, 0.27
 S = lambda t: t * t * (3 - 2 * t)      # noqa: E731
-ARMK = SD.arm_keys('r')
+SIDE = arg('side', 'r')
+SG = -1 if SIDE == 'r' else 1
+U = SIDE.upper()
+MIR = 1 if SIDE == 'r' else -1
+ARMK = SD.arm_keys(SIDE)
+
+
+def R2S(d):
+    """An authored right-arm key dict -> this side's keys (the left mirrors the turns about y and z)."""
+    return {SIDE + k[1:]: v * (MIR if k[1:] in ('sy', 'sz', 'fy', 'wz') else 1) for k, v in d.items()}
 
 
 def lerp_pose(a, b, t):
@@ -89,13 +98,13 @@ class Meter:
         self.objs = {}
         for ob in ch['objects']:
             k = ob.get('pc_part', '')
-            if k.startswith('hand_') and k.endswith('_R'):
+            if k.startswith('hand_') and k.endswith('_' + U):
                 self.objs[k[5:-2]] = ob
-            if k == 'wrist_cuff_R':
+            if k == 'wrist_cuff_' + U:
                 self.objs['cuff'] = ob
-            if ob.get('pc_recipe') == 'forearm_folded' and ob.get('pc_socket') == 'elbow.R':
+            if ob.get('pc_recipe') == 'forearm_folded' and ob.get('pc_socket') == 'elbow.' + U:
                 self.objs['forearm'] = ob
-            if ob.get('pc_recipe', '').startswith('ronin_sleeve') and ob.get('pc_socket', '').endswith('.R'):
+            if '_sleeve_' in ob.get('pc_recipe', '') and ob.get('pc_socket', '').endswith('.' + U):
                 self.objs['sleeve'] = ob
         self.local = {k: [v.co.copy() for v in o.data.vertices] for k, o in self.objs.items()}
         self.rig = ch['rig']
@@ -141,29 +150,21 @@ class Meter:
         return gap, pen, {k: round(max(0.0, min(v)) * 1000, 1) for k, v in digits.items()}
 
     def cuff_seat(self):
-        """(a) hand surfaces crossing the cuff (triangle pairs); (b) the widest gap between the cuff's lip and the hand
-        (mm: how far the hand has swung out of the cuff's opening); (c) how far the hand's wrist mount reaches up INTO the
-        cuff past its lip (mm, along the forearm axis: positive = covered)."""
+        """The two-ring cuff (forearm ring + hand ring, the band skinned between): triangle pairs where it crosses the
+        HAND pieces and where it crosses the FOREARM shell. 0 and 0 = nothing cuts through anything."""
         dg = bpy.context.evaluated_depsgraph_get()
-        cuff = self.objs['cuff']
-        cb = bvh(cuff, dg)
-        pairs = 0
-        self.by_piece = {}
+        cb = bvh(self.objs['cuff'], dg)
+        pairs, self.by_piece = 0, {}
         for k, ob in self.objs.items():
             if k == 'palm' or k.startswith('finger') or k.startswith('thumb'):
                 n_ = len(cb.overlap(bvh(ob, dg)))
                 pairs += n_
                 if n_:
                     self.by_piece[k] = n_
-        pb = bvh(self.objs['palm'], dg)
-        lip = [cuff.matrix_world @ v for v in self.local['cuff'][-10:]]
-        gap = max(pb.find_nearest(v)[3] for v in lip) * 1000
-        Tm = self.rig.J['rT'].matrix_world
-        Tinv = Tm.inverted()
-        zl = (Tinv @ lip[0]).z
-        mount = [(Tinv @ (self.objs['palm'].matrix_world @ v)).z for v in self.local['palm'][:20]]
-        cover = (min(mount) - zl) * 1000          # the lowest mount vertex above the lip = how deep the mount sits in the cuff
-        return pairs, gap, cover
+        fa = len(cb.overlap(bvh(self.objs['forearm'], dg))) if 'forearm' in self.objs else 0
+        if fa:
+            self.by_piece['forearm'] = fa
+        return pairs, fa, 0.0
 
     def sleeve(self):
         """forearm triangles crossing the sleeve, and how far below the elbow (T frame) the lowest one is."""
@@ -172,7 +173,7 @@ class Meter:
         dg = bpy.context.evaluated_depsgraph_get()
         fa, sl = self.objs['forearm'], self.objs['sleeve']
         bf, bs = bvh(fa, dg), bvh(sl, dg)
-        Tinv = self.rig.J['rT'].matrix_world.inverted()
+        Tinv = self.rig.J[SIDE + 'T'].matrix_world.inverted()
         fe = fa.evaluated_get(dg)
         me = fe.to_mesh()
         pol = me.polygons
@@ -198,10 +199,10 @@ def build_solver():
     sword_world = {}
     # the sword stands in the world where a hand in a plausible guard would hold it: FK of a chuudan-ish arm through
     # the mount (so the target is reachable and is NOT the answer handed to the solver: the IK starts from the arm at rest)
-    pg = dict(base, rsx=-0.95, rsz=0.22, rex=-1.15, rfy=0.35, rwx=0.1, rwz=0.1)
+    pg = dict(base, **R2S(dict(rsx=-0.95, rsz=0.22, rex=-1.15, rfy=0.35, rwx=0.1, rwz=0.1)))
     rig.pose(pg)
     bpy.context.view_layer.update()
-    S0 = rig.J['rH'].matrix_world @ HB.holder(-1)
+    S0 = rig.J[SIDE + 'H'].matrix_world @ HB.holder(SG)
     rig.pose(base)
     bpy.context.view_layer.update()
     return sc, ch, sw, rig, base, S0
@@ -209,26 +210,26 @@ def build_solver():
 
 def solve():
     sc, ch, sw, rig, base, S0 = build_solver()
-    H = HB.holder(-1)
-    rig.pose(dict(base, rhand=0.0))
+    H = HB.holder(SG)
+    rig.pose(dict(base, **{SIDE + 'hand': 0.0}))
     bpy.context.view_layer.update()
     rest_arm = {k: base[k] for k in ARMK}
     # the grip pose: IK to the handle, orientation weight high so the mount lands where the data says
-    p = dict(base, rsx=-0.6, rex=-0.9)               # a guard-ish start: the elbow bent, the hand in front
-    solved, res = SD.ik_arm(rig, p, S0, H, side='r', wr=0.5, full=True)
+    p = dict(base, **R2S(dict(rsx=-0.6, rex=-0.9)))               # a guard-ish start: the elbow bent, the hand in front
+    solved, res = SD.ik_arm(rig, p, S0, H, side=SIDE, wr=0.5, full=True)
     grip_arm = {k: solved[k] for k in ARMK}
     rig.pose(dict(base, **grip_arm))
     bpy.context.view_layer.update()
-    Sm = rig.J['rH'].matrix_world @ H
+    Sm = rig.J[SIDE + 'H'].matrix_world @ H
     print('[bench] IK to the handle (full frame): residual %.2f cm, mount-vs-world %.2f mm / %.2f deg'
           % (res * 100, (Sm.translation - S0.translation).length * 1000,
              math.degrees(Sm.to_quaternion().rotation_difference(S0.to_quaternion()).angle)))
-    twist = dict(grip_arm, rfy=grip_arm['rfy'] + 0.9, rwz=grip_arm['rwz'] + 0.45, rwx=grip_arm['rwx'] - 0.25)
-    over = dict(rsx=-2.6, rsy=0.0, rsz=0.28, rex=-0.9, rfy=0.5, rwx=0.0, rwz=0.2)
+    twist = dict(grip_arm, **{SIDE + 'fy': grip_arm[SIDE + 'fy'] + 0.9 * MIR, SIDE + 'wz': grip_arm[SIDE + 'wz'] + 0.45 * MIR, SIDE + 'wx': grip_arm[SIDE + 'wx'] - 0.25})
+    over = R2S(dict(rsx=-2.6, rsy=0.0, rsz=0.28, rex=-0.9, rfy=0.5, rwx=0.0, rwz=0.2))
     over = {k: over.get(k, twist[k]) for k in ARMK}
-    cut = dict(rsx=-0.75, rsy=0.0, rsz=0.18, rex=-0.30, rfy=0.0, rwx=0.55, rwz=-0.5)
+    cut = R2S(dict(rsx=-0.75, rsy=0.0, rsz=0.18, rex=-0.30, rfy=0.0, rwx=0.55, rwz=-0.5))
     cut = {k: cut.get(k, over[k]) for k in ARMK}
-    follow = dict(cut, rsx=-0.35, rex=-0.2, rwx=0.5, rwz=-0.35)
+    follow = dict(cut, **R2S(dict(rsx=-0.35, rex=-0.2, rwx=0.5, rwz=-0.35)))
 
     def arm_at(f):
         if f <= 12:
@@ -260,14 +261,14 @@ def solve():
         else:
             g = 0.0
             chn = 0.0
-        p['rhand'] = chn
+        p[SIDE + 'hand'] = chn
         rig.pose(p)
         st = HB.blend_states(HB.resolve(0.0 if f < GRAB else 'relaxed'), HB.resolve('sword-grip'), g if f < REL else 0.0)
         if f >= REL:
             st = HB.blend_states(HB.resolve('sword-grip'), HB.resolve(0.0), S(min(1.0, (f - REL) / 6.0)))
-        HB.apply(rig.J, 'r', -1, st)
+        HB.apply(rig.J, SIDE, SG, st)
         bpy.context.view_layer.update()
-        hand = rig.J['rH'].matrix_world @ H
+        hand = rig.J[SIDE + 'H'].matrix_world @ H
         if f < GRAB:
             owner, sword_M = 'world', S0
         elif f < REL + 3:
@@ -288,8 +289,8 @@ def solve():
         rec['owner'].append(owner)
         # the match at the switch, from the solve
         if f == GRAB:
-            rec['switch_grab'] = [((rig.J['rH'].matrix_world @ H).translation - S0.translation).length * 1000,
-                                  math.degrees((rig.J['rH'].matrix_world @ H).to_quaternion().rotation_difference(S0.to_quaternion()).angle)]
+            rec['switch_grab'] = [((rig.J[SIDE + 'H'].matrix_world @ H).translation - S0.translation).length * 1000,
+                                  math.degrees((rig.J[SIDE + 'H'].matrix_world @ H).to_quaternion().rotation_difference(S0.to_quaternion()).angle)]
     json.dump(rec, open(os.path.join(OUT, 'bake.json'), 'w'))
     return sc, ch, sw, rig, rec
 
@@ -324,10 +325,10 @@ def measure(sc, M, f):
     bpy.context.view_layer.update()
     g = M.grip()
     gap, pen, per = M.gap_pen(g)
-    pairs, clear, cover = M.cuff_seat()
+    pairs, fa_pairs, cover = M.cuff_seat()
     sl = M.sleeve() if f % 3 == 1 else None
-    hand = M.rig.J['rH'].matrix_world
-    return {'f': f, 'gap': gap, 'pen': pen, 'digits': per, 'cuff_pairs': pairs, 'cuff_by': dict(M.by_piece), 'lip_gap': clear, 'mount_cover': cover,
+    hand = M.rig.J[SIDE + 'H'].matrix_world
+    return {'f': f, 'gap': gap, 'pen': pen, 'digits': per, 'cuff_pairs': pairs, 'cuff_by': dict(M.by_piece), 'cuff_forearm_pairs': fa_pairs,
             'sleeve': sl, 'sword': [round(x, 5) for x in M.sw.matrix_world.translation],
             'rel': [round(x, 5) for x in (hand.inverted() @ M.sw.matrix_world).translation]}
 
@@ -343,7 +344,7 @@ def render_set(sc, ch, sw, frames, res, samples):
     for f in frames:
         sc.frame_set(f)
         bpy.context.view_layer.update()
-        hand = rig.J['rH'].matrix_world.translation
+        hand = rig.J[SIDE + 'H'].matrix_world.translation
         for view, ang in (('front', 0), ('three-quarter', 55)):
             a = math.radians(ang)
             d = 1.5 if f < 50 else 2.4
@@ -372,7 +373,7 @@ def part_colours(sc, ch, sw):
             c = pal['cuff']
         elif ob.get('pc_recipe') == 'forearm_folded':
             c = pal['forearm']
-        elif ob.get('pc_recipe', '').startswith('ronin_sleeve'):
+        elif '_sleeve_' in ob.get('pc_recipe', ''):
             c = pal['sleeve']
         elif ob.parent is not None and ob.parent.name.startswith('KAT'):
             c = pal['sword']
@@ -405,11 +406,9 @@ def main():
     hold = [f for f in fr if GRAB + 2 <= f <= REL]
     gaps = [(fwd[f]['gap'], f) for f in hold]
     pens = [(fwd[f]['pen'], f) for f in hold]
-    gaps_l = [fwd[f]['lip_gap'] for f in fr]
-    cover = [fwd[f]['mount_cover'] for f in fr]
     sl_far = [fwd[f]['sleeve'] for f in fr if fwd[f]['sleeve']]
     # the sword-in-hand error while owned by the wrist: its frame in the hand must equal the mount
-    H = HB.holder(-1)
+    H = HB.holder(SG)
     mount_err = 0.0
     for f in hold:
         rel = Vector(fwd[f]['rel'])
@@ -429,7 +428,7 @@ def main():
         'sword_step_mm_before_release': round(jump(REL + 2), 2), 'sword_step_mm_after_release': round(jump(REL + 4), 2),
         'sword_velocity_change_at_release_mm_per_frame': round(abs(jump(REL + 4) - jump(REL + 3)), 2),
         'cuff_overlap_pairs_max': max(fwd[f]['cuff_pairs'] for f in fr),
-        'cuff_lip_gap_mm_max': round(max(gaps_l), 2), 'cuff_mount_cover_mm_min': round(min(cover), 2),
+        'cuff_forearm_pairs_max': max(fwd[f]['cuff_forearm_pairs'] for f in fr),
         'forearm_sleeve_overlap_pairs_max': max([s[0] for s in sl_far] or [0]),
         'forearm_sleeve_lowest_overlap_below_elbow_m': round(max([s[1] for s in sl_far] or [0]), 3),
         'replay_backward_max_sword_diff_mm': round(max_sw, 4), 'replay_backward_max_gap_diff_mm': round(max_gap, 4),
@@ -439,10 +438,12 @@ def main():
     sc.frame_set(1)
     for wx in (-1.0, -0.5, 0.0, 0.7, 1.4):
         for wz in (-0.6, 0.0, 0.6):
-            rig.J['rH'].rotation_euler = (wx, -wz, 0.0)
+            rig.J[SIDE + 'H'].rotation_euler = (wx, -wz, 0.0)
             bpy.context.view_layer.update()
-            pairs_, gap_, cov_ = M.cuff_seat()
-            sweep.append({'rwx': wx, 'rwz': wz, 'pairs': pairs_, 'cover_mm': round(cov_, 1), 'by': dict(M.by_piece)})
+            rig.sync_bones()
+            bpy.context.view_layer.update()
+            pairs_, fa_, _c = M.cuff_seat()
+            sweep.append({'rwx': wx, 'rwz': wz, 'pairs_hand': pairs_, 'pairs_forearm': fa_, 'by': dict(M.by_piece)})
     summary['cuff_at_wrist_limits'] = sweep
     json.dump({'summary': summary, 'frames': [fwd[f] for f in fr]}, open(os.path.join(OUT, 'metrics.json'), 'w'), indent=1)
     for k, v in summary.items():
@@ -454,7 +455,7 @@ def main():
         os.makedirs(os.path.join(OUT, 'parts'), exist_ok=True)
         for f in stills:
             sc.frame_set(f)
-            hand = rig.J['rH'].matrix_world.translation
+            hand = rig.J[SIDE + 'H'].matrix_world.translation
             for view, ang in (('front', 0), ('three-quarter', 55)):
                 a = math.radians(ang)
                 d = 1.5 if f < 50 else 2.4

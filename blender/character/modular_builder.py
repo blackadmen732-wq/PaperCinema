@@ -259,7 +259,8 @@ class Rig:
         self.rot('rS', p['rsx'], p['rsy'], p['rsz']); self.rot('lS', p['lsx'], p['lsy'], p['lsz'])
         self.rot('rE', p['rex'], 0, 0); self.rot('lE', p['lex'], 0, 0)
         self.rot('rT', 0, p['rfy'], 0); self.rot('lT', 0, p['lfy'], 0)
-        self.rot('rH', p['rwx'], 0, p['rwz']); self.rot('lH', p['lwx'], 0, p['lwz'])
+        # rwy / lwy: the wrist twist a solver set in the engine (the left hand turned along the handle; figure.js solvedArms)
+        self.rot('rH', p['rwx'], p.get('rwy', 0.0), p['rwz']); self.rot('lH', p['lwx'], p.get('lwy', 0.0), p['lwz'])
         self.rot('hakama', p['swayx'], 0, p['sway'])
         for sd, sg in (('r', -1), ('l', 1)):                 # fingers: a state, a curl, or a per-finger curl (hands.json)
             if sd + 'F0a' in J:
@@ -571,6 +572,78 @@ def skin_skirt(ob, rig, waist=0.93, hem=0.52, half=0.40, centre=1.0):
     return ob
 
 
+def skin_divided(ob, rig, split_x=0.0, apron=0.93, legs=0.52, knee=0.40, knee_band=0.10, smooth=0, front=float(os.environ.get('PC_HKF', '0'))):
+    """A DIVIDED hakama (umanori: two wide trouser legs, 29 Nov, the chief: "a hakama is not one skirt").
+
+    The mesh is cut at the body's middle and the two halves are DISCONNECTED (the seam vertices are split), so no
+    vertex is shared between the legs. Each half is weighted to its OWN thigh only: the cross-weights of skin_skirt (a
+    vertex over the right thigh with a third of its weight on the left thigh) put cloth on the wrong leg in a deep step
+    (6.5 cm into the thigh on the fight bench). The top (`apron` down to `legs`) is the waist band and front apron,
+    rigid on the hips at the top and handing over to the own thigh down the skirt (smoothstep). `smooth` > 0 averages
+    the weights over the mesh edges; it made the stretch WORSE on this mesh (tried 1-3 passes), so it is off. (A shin share was tried and
+    tore the skirt: 355 edges past 2x in lunge-deep; `knee` below the hem switches it off.)"""
+    import bmesh
+    M = ob.matrix_world
+    Mi = M.inverted()
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    no_l = (Mi.to_3x3() @ Vector((1, 0, 0))).normalized()
+    geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-5, plane_co=Mi @ Vector((split_x, 0, 0)), plane_no=no_l)
+    on = [e for e in bm.edges if all(abs((M @ v.co).x - split_x) < 1e-4 for v in e.verts)]
+    bmesh.ops.split_edges(bm, edges=on)
+    bm.verts.index_update()
+    side = []
+    for v in bm.verts:
+        fs = list(v.link_faces)
+        cx = sum((M @ f.calc_center_median()).x for f in fs) / len(fs) if fs else (M @ v.co).x
+        side.append('l' if cx > split_x else 'r')
+    nbr = [[o.index for e in v.link_edges for o in (e.other_vert(v),)] for v in bm.verts]
+    bm.to_mesh(ob.data)
+    bm.free()
+    ob.data.update()
+
+    def sm(t):
+        t = min(1.0, max(0.0, t))
+        return t * t * (3.0 - 2.0 * t)
+    names = ('hips', 'lthigh', 'rthigh', 'lshin', 'rshin')
+    W = []
+    for v in ob.data.vertices:
+        yy = (M @ v.co).y
+        z = (M @ v.co).z + front * sm((-yy - 0.02) / 0.12)    # the front apron rides up with the thigh's swing (smooth in depth: a step tore it)
+        L = sm((apron - z) / (apron - legs))
+        S = sm((knee - z) / knee_band) * L
+        sd = side[v.index]
+        w = dict.fromkeys(names, 0.0)
+        w['hips'] = 1.0 - L
+        w[sd + 'thigh'] = L - S
+        w[sd + 'shin'] = S
+        W.append(w)
+    # vertices that share a place (UV seams duplicate them) must keep one weight: smooth over places, not vertices
+    key = [(round(M.col[0][0] * 0 + (M @ v.co).x, 4), round((M @ v.co).y, 4), round((M @ v.co).z, 4), side[v.index])
+           for v in ob.data.vertices]
+    place = {}
+    for i, k_ in enumerate(key):
+        place.setdefault(k_, []).append(i)
+    pn = {k_: {key[j] for i in idx for j in nbr[i]} - {k_} for k_, idx in place.items()}
+    P = {k_: W[idx[0]] for k_, idx in place.items()}
+    for _ in range(smooth):
+        P = {k_: ({k: 0.5 * P[k_][k] + 0.5 * sum(P[o][k] for o in pn[k_]) / len(pn[k_]) for k in names} if pn[k_] else P[k_])
+             for k_ in P}
+    W = [P[key[i]] for i in range(len(W))]
+    gs = {b: ob.vertex_groups.new(name=b) for b in names}
+    for v, w in zip(ob.data.vertices, W):
+        tot = sum(w.values()) or 1.0
+        for k in names:
+            if w[k] > 1e-4:
+                gs[k].add([v.index], w[k] / tot, 'REPLACE')
+    mod = ob.modifiers.new('skin', 'ARMATURE')
+    mod.object = rig
+    ob['pc_bind'] = 'skirt:hips,lthigh,rthigh'
+    ob['pc_divided'] = True
+    return ob
+
+
 def bind_foot_toe(ob, rig, foot, toe, band=0.03):
     """A FOOT split at the ball (28 Nov): what is ahead of the toe joint rides the toe bone, the heel the foot bone,
     blended over `band` metres across the ball so the fold never tears. A sandal was one rigid piece on the foot
@@ -635,6 +708,47 @@ def hide_internal_faces(objs, bind):
     return removed
 
 
+def trim_forearm_to_sleeve(built):
+    """A generated sleeve (the AI body sections) is a lumpy shell: the procedural forearm tube that used to run up
+    inside it pokes through its wall (hundreds of crossings, to 0.28 m below the elbow). The visible forearm now STARTS
+    AT THE SLEEVE'S HEM: the sleeve is the joint cover, the shell appears below it. The top ring is moved down to the
+    hem (never below a stub above the cuff) and the radius follows the original profile. Recipes with the folded
+    hanging sleeve (tamoto) are untouched: that sleeve is built to wrap the forearm."""
+    moved = []
+    for fa in [o for o in built if o.get('pc_recipe') == 'forearm_folded']:
+        side = fa.get('pc_socket', '.R')[-1]
+        sl = [o for o in built if o.type == 'MESH' and o.get('pc_socket', '').endswith('.' + side)
+              and reg.PARTS.get(o.get('pc_recipe', ''), {}).get('slot') in ('sleeve_upper', 'sleeve_hanging')
+              and o.get('pc_recipe') not in ('tamoto_wide', 'tamoto_narrow', 'sleeve_upper_folded', 'kote_narrow')]
+        vs = fa.data.vertices
+        if not sl or len(vs) != 15:
+            continue
+        hem = min((o.matrix_world @ v.co).z for o in sl for v in o.data.vertices)
+        rings = [[vs[i * 5 + k].co.copy() for k in range(5)] for i in range(3)]
+        z = [r[0].z for r in rings]
+        cx = sum(v.x for v in rings[0]) / 5
+        rad = [sum(((v.x - cx) ** 2 + v.y ** 2) ** 0.5 for v in r) / 5 for r in rings]
+        end = z[2]
+        top = max(min(hem, end + 0.12), end - 0.0) if hem > end else end + 0.03      # a hem below the wrist: a stub
+        top = min(top - 0.015, z[0])                       # a 15 mm margin: the hem is skinned and moves
+        if top >= z[1]:                                      # the hem is above the middle ring: keep the original rings
+            top = max(top, z[1] + 0.02)
+        zs = [top, (top + end) / 2, end]
+
+        def r_at(zz):
+            if zz >= z[1]:
+                return rad[1] + (rad[0] - rad[1]) * (zz - z[1]) / max(z[0] - z[1], 1e-6)
+            return rad[2] + (rad[1] - rad[2]) * (zz - z[2]) / max(z[1] - z[2], 1e-6)
+        for i in range(3):
+            for k in range(5):
+                v = vs[i * 5 + k]
+                ang = math.atan2(v.co.y, v.co.x - cx)
+                v.co = Vector((cx + r_at(zs[i]) * math.cos(ang), r_at(zs[i]) * math.sin(ang), zs[i]))
+        fa.data.update()
+        moved.append((fa.name, round(z[0] - top, 3)))
+    return moved
+
+
 # =========================================================================== build
 def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=None, name=None,
           seed=None, pose_overrides=None):
@@ -684,7 +798,11 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
             before = set(ctx.objects)
             P = dict(spec['defaults'])
             P.update(entry.get('params', {}))
-            spec['fn'](ctx, P, ctx.rnd)
+            ctx.part_over = {k_: entry[k_] for k_ in ('sheet', 'color', 'pattern') if k_ in entry}
+            try:
+                spec['fn'](ctx, P, ctx.rnd)
+            finally:
+                ctx.part_over = {}
             made = [o for o in ctx.objects if o not in before]
             for jn, jp, jpos in getattr(ctx, 'joint_req', []):      # joints a part brings (the hand's fingers)
                 rig.add_joint(jn, jp, jpos)
@@ -698,6 +816,8 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
                     ob.data.transform(Matrix.Translation(ctx.socket) @ Matrix.Scale(scale, 4)
                                       @ Matrix.Translation(-ctx.socket))
                 kind = 'rigid' if spec['rigid'] else (spec.get('skin') or 'skin')
+                if ob.get('pc_cuff_w'):
+                    kind = 'cuff'                      # the two-ring cuff: skinned across the forearm and the hand
                 if ob.get('pc_bone'):                  # one object of a part riding another bone (a boot shaft on the shin)
                     bind[ob.name] = ('rigid', ob['pc_bone'], [ob['pc_bone']])
                 else:                                  # pc_joint: a piece on its own joint (a finger segment of the paper hand)
@@ -707,18 +827,39 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
     bpy.context.view_layer.update()
     import proportion_fit as PF            # size the parts from the character's canon (docs/PROPORTIONS.md)
     report += PF.fit(built, recipe)
+    for nm_, dz_ in trim_forearm_to_sleeve(built):
+        report.append(f'{nm_:<22}forearm starts at the sleeve hem ({dz_:+.3f} m from its old top)')
     hidden = hide_internal_faces(built, {k: (v[0], v[1]) for k, v in bind.items()})
     for ob in built:
         kind, bone, bones = bind[ob.name]
+        if kind == 'cuff':
+            sd = bone[0]
+            gT, gH = ob.vertex_groups.new(name=sd + 'T'), ob.vertex_groups.new(name=sd + 'H')
+            for v, w in zip(ob.data.vertices, json.loads(ob['pc_cuff_w'])):
+                gT.add([v.index], 1.0 - w, 'REPLACE')
+                gH.add([v.index], w, 'REPLACE')
+            mod = ob.modifiers.new('skin', 'ARMATURE')
+            mod.object = rig.rig
+            ob['pc_bind'] = f'cuff:{sd}T,{sd}H'
+            ob.parent = rig.rig
+            continue
         if kind == 'hang' and len(ob.data.vertices) and len(bones) >= 2:
             skin_hang(ob, rig.rig, bones[0], bones[1])   # bones = [sewn, cloth]
             ob.parent = rig.rig
         elif kind == 'skirt' and len(ob.data.vertices) and len(bones) >= 3:
             skin_robe(ob, rig.rig, bones)                  # a LONG robe (monk, kimono): bones = [hips, lthigh, rthigh]
             ob.parent = rig.rig
+        elif kind == 'skin' and set(bones) == {'hips', 'lthigh', 'rthigh'} and len(ob.data.vertices) and recipe.get('hakama_divided'):
+            skin_divided(ob, rig.rig)                     # a divided hakama (recipe "hakama_divided": true)
+            ob.parent = rig.rig
         elif kind == 'skin' and set(bones) == {'hips', 'lthigh', 'rthigh'} and len(ob.data.vertices):
             skin_skirt(ob, rig.rig)                       # the hakama top: a skirt over two legs (28 Nov)
             ob.parent = rig.rig
+        elif kind == 'bound':                       # the part authored its own vertex groups (blender/character/base_body.py)
+            mod = ob.modifiers.new('skin', 'ARMATURE')
+            mod.object = rig.rig
+            ob.parent = rig.rig
+            ob['pc_bind'] = 'bound'
         elif kind in ('skin', 'hang') and len(ob.data.vertices):
             skin_object(ob, rig.rig, bones)
             ob.parent = rig.rig
