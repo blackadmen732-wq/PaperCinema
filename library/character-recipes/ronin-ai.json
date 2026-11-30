@@ -46,5 +46,8 @@
       "part": "ronin_foot_R"
     }
   ],
-  "canon": "hero"
+  "canon": "hero",
+  "magnets": [
+    {"id": "shoulder", "kind": "stitch", "sides": ["L", "R"], "part": "shoulder.{S}", "to": "chest", "axis": ["{s}S", "{s}E"], "end": "min", "ring": 0.06, "fall": 0.28}
+  ]
 }

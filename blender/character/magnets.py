@@ -367,6 +367,9 @@ def apply_recipe(ch, specs):
     coll, J, objs = ch['collection'], ch['joints'], ch['objects']
     bpy.context.view_layer.update()
     for sp in specs:
+        if sp.get('kind') == 'stitch':
+            made += _apply_stitch(ch, sp)
+            continue
         if sp.get('kind', 'cover') != 'cover':
             continue
         for S in sp.get('sides', ['']):
@@ -414,4 +417,81 @@ def apply_recipe(ch, specs):
             ch['objects'].append(ob)
             made.append(ob)
             print(f'[magnets] {sp["id"]} {S}: radius {r*1000:.0f} mm, height {h*1000:.0f} mm, top on {up.name}, bottom on {lo.name}')
+    return made
+
+
+def _eval_world(ob):
+    dg = bpy.context.evaluated_depsgraph_get()
+    e = ob.evaluated_get(dg)
+    me = e.to_mesh()
+    mw = e.matrix_world
+    out = [mw @ v.co for v in me.vertices]
+    e.to_mesh_clear()
+    return out
+
+
+def _apply_stitch(ch, sp):
+    """STITCH an end ring of one part to a RIVETED ring on its neighbour:
+      {"id": "shoulder", "kind": "stitch", "sides": ["L", "R"], "part": "shoulder.{S}", "to": "chest",
+       "axis": ["{s}S", "{s}E"], "end": "min", "ring": 0.06, "fall": 0.28, "k": 4}
+    `part` = the socket of the part whose end is stitched, `to` the socket of the neighbour it is sewn to, `axis` the two
+    joints the part runs along (t = 0 at the first, 1 at the second; the end is the `min` or `max` side, `ring` the band
+    of the part's length counted as the edge ring, `fall` the band behind it that follows). The ring is found by
+    position (an AI mesh has no clean boundary loop): the vertices in the end band, ordered round the axis. The helper
+    ring is a loop of vertices riveted to the neighbour at the build pose; the part's ring is stitched to it."""
+    import numpy as np
+    made = []
+    coll, J, objs = ch['collection'], ch['joints'], ch['objects']
+    for S in sp.get('sides', ['']):
+        s = S.lower()
+        fmt = lambda x: x.replace('{s}', s).replace('{S}', S)
+        part, nb = _by_socket(objs, fmt(sp['part'])), _by_socket(objs, fmt(sp['to']))
+        if not part or not nb or not len(part.data.vertices):
+            print(f'[magnets] {sp["id"]} {S}: no part on {fmt(sp["part"])} / {fmt(sp["to"])}')
+            continue
+        a = J[fmt(sp['axis'][0])].matrix_world.translation.copy()
+        b = J[fmt(sp['axis'][1])].matrix_world.translation.copy()
+        L = (b - a).length
+        ax = (b - a) / L
+        co = _eval_world(part)
+        t = np.array([(p - a).dot(ax) / L for p in co])
+        ring_t, fall_t = float(sp.get('ring', 0.06)), float(sp.get('fall', 0.28))
+        if sp.get('end', 'min') == 'min':
+            e = float(np.percentile(t, 0.5))
+            u = t - e
+        else:
+            e = float(np.percentile(t, 99.5))
+            u = e - t
+        ring = [i for i in range(len(co)) if u[i] <= ring_t]
+        fall = [i for i in range(len(co)) if ring_t < u[i] <= ring_t + fall_t]
+        if len(ring) < 3:
+            print(f'[magnets] {sp["id"]} {S}: ring of {len(ring)} vertices, skipped')
+            continue
+        u0 = ax.cross(Vector((0, 1, 0)) if abs(ax.y) < 0.9 else Vector((1, 0, 0))).normalized()
+        u1 = ax.cross(u0)
+        ang = {i: math.atan2((co[i] - a).dot(u1), (co[i] - a).dot(u0)) for i in ring}
+        ring.sort(key=lambda i: ang[i])
+        pair = {v: k for k, v in enumerate(ring)}
+        rp = np.array([list(co[i]) for i in ring])
+        K_ = K
+        near, fw = {}, {}
+        for i in fall:
+            d = np.linalg.norm(rp - np.array(list(co[i])), axis=1)
+            ks = np.argsort(d)[:K_]
+            w = 1.0 / np.maximum(d[ks], 0.005) ** 2
+            near[i] = [(ring[int(k)], float(x)) for k, x in zip(ks, w / w.sum())]
+            x = 1.0 - (u[i] - ring_t) / fall_t
+            fw[i] = x * x * (3 - 2 * x)
+        me = bpy.data.meshes.new(f'{sp["id"]}_{S}_seam')
+        me.from_pydata([tuple(co[i]) for i in ring], [(k, (k + 1) % len(ring)) for k in range(len(ring))], [])
+        helper = bpy.data.objects.new(f'{sp["id"]}_{S}_seam', me)
+        coll.objects.link(helper)
+        helper['pc_magnet_cuff'] = 1
+        helper['pc_recipe'] = 'magnet_seam'
+        helper.hide_render = True
+        rivet(helper, nb, name='pc_rv_seam')
+        stitch(part, helper, ring, pair, fall, fw, near, name='pc_stitch')
+        ch['objects'].append(helper)
+        made.append(helper)
+        print(f'[magnets] {sp["id"]} {S}: stitched {len(ring)}-vertex ring (+{len(fall)} band) of {part.name} to {nb.name}')
     return made

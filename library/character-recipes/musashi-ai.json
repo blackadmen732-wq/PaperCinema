@@ -56,6 +56,7 @@
   },
   "canon_note": "Design choices, hidden by joint covers: the generated head is a flared mass of hair (its jaw reads narrow once the head is fitted to the shoulders), and the wide ozode-style sleeve is taken in by the wrist cuff.",
   "magnets": [
+    {"id": "shoulder", "kind": "stitch", "sides": ["L", "R"], "part": "shoulder.{S}", "to": "chest", "axis": ["{s}S", "{s}E"], "end": "min", "ring": 0.06, "fall": 0.28},
     {"id": "ankle", "kind": "cover", "sides": ["L", "R"], "from": "{s}shin", "to": "{s}foot", "t": 1.0, "upper": "knee.{S}", "lower": "ankle.{S}", "height": 0.09, "n": 14, "grow": 1.06, "overlap": 0.10}
   ]
 }
