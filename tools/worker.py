@@ -11,11 +11,16 @@ How it works: the model is given a task and a small set of tools (read, write, l
 It answers with one JSON tool call per step; this script runs it, feeds the result back, and loops until
 the model says DONE or the step budget runs out. A transcript lands in output/worker/<stamp>.md.
 
-Safety (this runs unattended, so it is deliberately narrow):
+Safety (this runs unattended, and the commands come from third-party models, so it is narrow):
   * every path must stay inside the repo
-  * `run` uses an allow-list of commands, a timeout, and never a shell pipeline that deletes
-  * writes are refused for AGENTS.md, .git/, gpu/ credentials and anything outside the repo
-  * --dry shows the plan without touching anything
+  * `run` executes ONE command WITHOUT a shell: no pipes, `;`, `&`, redirection, backticks or `$(...)`
+  * only read-only tools, plus `node`/`python3` running a script file that is in the repo (never
+    `-c`, `-e` or `-m`), `git` subcommands that only read history, and `find` without -delete/-exec
+  * installs (npm, npx, pip) and file edits through the shell (sed -i, cp, mv) are refused: files
+    change only through `write`/`patch`, which refuse AGENTS.md, .git/, gpu/ credentials and
+    anything outside the repo
+  * --dry shows the plan without touching anything; `check_cmd()` is the whole rule set, tested by
+    tools/test_worker_safety.py
 """
 import argparse
 import json
@@ -31,12 +36,17 @@ import ai  # the model router (tools/ai.py)
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOGDIR = os.path.join(REPO, 'output', 'worker')
-# commands a worker may run. Anything else is refused and the model is told why.
-ALLOW = {
-    'node', 'python3', 'bash', 'ls', 'cat', 'head', 'tail', 'grep', 'rg', 'find', 'wc', 'sed', 'awk',
-    'git', 'diff', 'sort', 'uniq', 'cut', 'tr', 'jq', 'mkdir', 'cp', 'mv', 'touch', 'echo', 'test',
-    'ffmpeg', 'ffprobe', 'pip', 'npm', 'npx',
-}
+# commands a worker may run, and what each may be asked to do (see check_cmd). Everything else is
+# refused and the model is told why. Commands run WITHOUT a shell.
+READ_ONLY = {'ls', 'cat', 'head', 'tail', 'grep', 'rg', 'wc', 'diff', 'sort', 'cut', 'tr', 'jq',
+             'echo', 'test', 'ffprobe'}
+SCRIPT_RUNNERS = {'node', 'python3'}            # the first argument must be a script file in the repo
+GIT_READ = {'status', 'diff', 'log', 'show', 'ls-files', 'grep', 'blame', 'rev-parse'}
+ALLOW = READ_ONLY | SCRIPT_RUNNERS | {'git', 'find', 'mkdir'}
+SHELL_SYNTAX = re.compile(r'[;&|`<>\n]|\$\(')
+FIND_DENY = {'-delete', '-exec', '-execdir', '-ok', '-okdir', '-fprint', '-fprint0', '-fprintf', '-fls'}
+# options that make an allowed program write a file or run another program
+WRITE_OPTS = {'sort': ('-o', '--output'), 'rg': ('--pre',), 'git': ('--output', '--ext-diff', '-c')}
 DENY_RE = re.compile(r'(^|[\s;&|])(rm|rmdir|shred|mkfs|dd|chmod\s+777|curl[^|]*\|\s*(ba)?sh)\b')
 PROTECT = ('AGENTS.md', '.git/', 'gpu/.pod.json', '.kaggle', 'skills-lock.json')
 
@@ -133,18 +143,58 @@ def do_patch(a, dry):
     return f'patched {p}'
 
 
+def check_cmd(cmd):
+    """None when the worker may run cmd, else the reason it may not. The whole rule set is here."""
+    if not cmd.strip():
+        return 'empty command'
+    if SHELL_SYNTAX.search(cmd):
+        return 'no shell syntax (; & | ` < > $( or a newline): run one command at a time'
+    if DENY_RE.search(cmd):
+        return 'that command can delete or overwrite things; ask the director'
+    try:
+        argv = shlex.split(cmd)
+    except ValueError as e:
+        return f'cannot parse the command: {e}'
+    prog, args = argv[0], argv[1:]
+    if prog not in ALLOW:
+        return (f'"{prog}" is not allowed. Allowed: {", ".join(sorted(ALLOW))} '
+                '(edit files with write/patch; installs need the director)')
+    for x in args:
+        if not x.startswith('-') and (x.startswith(('/', '~')) or '..' in x.split('/')):
+            if not inside(x)[0]:
+                return f'"{x}" is outside the repo'
+    bad = [x for x in args for o in WRITE_OPTS.get(prog, ()) if x == o or x.startswith(o + '=')]
+    if bad:
+        return f'"{prog} {bad[0]}" writes a file or runs another program'
+    if prog in SCRIPT_RUNNERS:
+        if not args or args[0].startswith('-'):
+            return f'{prog} must run a script file that is in the repo (no -c, -e, -m or options first)'
+        ok, full = inside(args[0])
+        if not ok or not os.path.isfile(full):
+            return f'"{args[0]}" is not a script file inside the repo'
+    if prog == 'git':
+        if not args or args[0] not in GIT_READ:
+            return (f'git {args[0] if args else ""} is not allowed: the worker may only read history '
+                    f'({", ".join(sorted(GIT_READ))}), with the subcommand first')
+    if prog == 'find' and any(x in FIND_DENY for x in args):
+        return 'find may only list: no -delete, -exec, -ok or -fprint'
+    if prog == 'mkdir':
+        for x in args:
+            if not x.startswith('-') and (not inside(x)[0] or protected(x)):
+                return f'mkdir "{x}" is outside the repo or protected'
+    return None
+
+
 def do_run(a, dry):
     cmd = a.get('cmd', '')
-    first = shlex.split(cmd)[0] if cmd.strip() else ''
-    if first not in ALLOW:
-        return f'refused: "{first}" is not allowed. Allowed: {", ".join(sorted(ALLOW))}'
-    if DENY_RE.search(cmd):
-        return 'refused: that command can delete or overwrite things; ask the director'
+    reason = check_cmd(cmd)
+    if reason:
+        return f'refused: {reason}'
     if dry:
         return f'[dry] would run: {cmd}'
     try:
-        r = subprocess.run(f'nice -n 15 {cmd}', shell=True, cwd=REPO, capture_output=True,
-                           text=True, timeout=int(a.get('timeout', 120)))
+        r = subprocess.run(['nice', '-n', '15', *shlex.split(cmd)], shell=False, cwd=REPO,
+                           capture_output=True, text=True, timeout=int(a.get('timeout', 120)))
         out = (r.stdout + r.stderr).strip()
         return f'exit {r.returncode}\n{out[-3000:] or "(no output)"}'
     except subprocess.TimeoutExpired:

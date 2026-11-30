@@ -78,7 +78,7 @@ npm run preview                                          # live preview in a bro
 02c. **OmniRoute is the safety net.** `bash tools/omni.sh start` runs a local gateway over 400+ models; `tools/ai.py` falls through to it when the direct free endpoints are rate-limited. Adding more provider accounts (`omniroute keys add <provider> <key>`) widens the free capacity.
 02b. **Free workers do the heavy lifting.** `python3 tools/worker.py "<task>"` gives the free NVIDIA models
     real tools (read, write, patch, search, run, look at images) in a loop, so they do multi-step work with
-    NO usage cost. Use it for: installing and testing, wiring scripts, docs, repetitive fixes, investigations,
+    NO usage cost. Use it for: testing, wiring scripts, docs, repetitive fixes, investigations,
     running checkers and reading their output. Add `--model kimi` for harder reasoning, `--dry` to preview.
     Claude writes the brief and verifies the result; the free worker does the steps.
 02a. **Use the cheapest worker that can do the job.** Agents cost the owner's usage, and the tiers differ a lot.
