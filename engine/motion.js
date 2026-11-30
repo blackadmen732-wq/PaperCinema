@@ -422,7 +422,7 @@ function rigTarget(b, t, tb, s) {
     const dist0 = span / size / (2 * tv);
     const solids = [...TREES.filter((x) => !subIds.includes(x.tr.id) || b.guard === 'all').flatMap((x) => x.solids(s)), ...((film.mode ?? 'dawn') === 'dawn' ? world.obstacles : [])];
     const build = (azDeg) => {
-      const a = (azDeg * Math.PI) / 180 + basis, e = (L('elev', 0) * Math.PI) / 180;
+      const a = (azDeg * Math.PI) / 180 + basis, e = ((L('elev', 0) + (b.elevAdd ?? 0)) * Math.PI) / 180;   // elevAdd, azAdd: the face guard
       const dir = new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
       const right = new THREE.Vector3().crossVectors(UP, dir).normalize(), up = new THREE.Vector3().crossVectors(dir, right);
       let [sx, sy] = b.screen ?? [0.5, 0.5];
@@ -439,7 +439,7 @@ function rigTarget(b, t, tb, s) {
       if (pos.y < minY) pos.y = minY;                                                     // never under the sand
       return { pos, look: P.clone().add(off) };
     };
-    const az = L('az', 90);
+    const az = L('az', 90) + (b.azAdd ?? 0);
     let best = build(az);
     if (b.guard !== false) {
       // props out of the lens: swing round the subject (a few degrees at a time) until the line of sight is clear,
@@ -479,6 +479,71 @@ function rigTarget(b, t, tb, s) {
   pos.y = Math.max(0.25, pos.y);                                                     // never under the sand
   return { pos, look, fov: vfov, anchor: center };
 }
+// FACE GUARD (30 Nov, J3): a single's face hidden behind the fighter's OWN arm, sleeve or blade. Measured on the anime
+// duel once the render's arms matched the engine's (88a257e): Musashi's face more than half hidden in 28 of 41 frames
+// of his wind-up single (B4), Kojiro's in 16 of 38 (B16). For each compose beat on ONE fighter at medium or closer,
+// the guard samples the beat, casts rays from the lens to nine points on the face (against both figures and their
+// swords) for a few azimuths on the SAME side of the line and a raised lens, and keeps the one that hides the face
+// least; the planned angle wins ties. film.cameraOpts.faceGuard: false turns it off; a beat's "faceGuard": false keeps
+// its angle. The choices: window.EVENTS.faceGuard (the timeline's "faceGuard").
+const FACE_GUARD = [];
+if (film.cameraOpts?.faceGuard !== false) {
+  const ray = new THREE.Raycaster();
+  const FACE = [[-0.035, 0.07], [0, 0.07], [0.035, 0.07], [-0.04, 0.11], [0, 0.11], [0.04, 0.11], [-0.03, 0.15], [0, 0.15], [0.03, 0.15]];
+  const isIn = (o, root) => { for (let x = o; x; x = x.parent) if (x === root) return true; return false; };
+  const shown = (o) => { for (let x = o; x; x = x.parent) if (x.visible === false) return false; return true; };   // a raycaster hits hidden meshes too
+  const bodies = Object.values(cast).filter((c) => !c.hidden).map((c) => c.fig.root);   // the swords hang from the hands
+  const hiddenFrom = (c, pos) => {                     // share of the face behind something; null = the face looks away
+    const head = c.fig.head;
+    head.updateMatrixWorld(true);
+    const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(head.getWorldQuaternion(new THREE.Quaternion()));
+    const centre = head.localToWorld(new THREE.Vector3(0, 0.11, 0.085));
+    if (fwd.dot(pos.clone().sub(centre).normalize()) < 0.2) return null;
+    let n = 0;
+    for (const [x, y] of FACE) {
+      const p = head.localToWorld(new THREE.Vector3(x, y, 0.085)), dir = p.clone().sub(pos), L = dir.length();
+      ray.set(pos, dir.normalize());
+      ray.far = L + 0.05;
+      const hit = ray.intersectObjects(bodies, true).find((h) => h.object.isMesh && shown(h.object));
+      if (hit && hit.distance < L - 0.02 && !isIn(hit.object, head)) n++;
+    }
+    return n / FACE.length;
+  };
+  for (const b of BEATS) {
+    const subs = b.subjects ?? [], c = cast[subs[0]];
+    const size = Math.max(b.size ?? 0, b.size0 ?? 0, b.size1 ?? 0);
+    if (b.rig !== 'compose' || b.faceGuard === false || !c || c.hidden) continue;
+    if ((b.pair && subs.length > 1 && !b.aim && b.basis !== 'target') || (size < 0.8 && !b.aim)) continue;
+    const az0 = b.az ?? b.az0 ?? 90, side = b.basis === 'target' || b.basis === 'facing';
+    const cands = [];
+    for (const e of [0, 12, -8]) for (const d of [0, 8, -8, 16, -16, 24, -24, 32, -32]) {
+      if (side && (Math.sign(az0 + d) !== Math.sign(az0) || Math.abs(az0 + d) > 75)) continue;   // never across the line
+      cands.push([d, e]);
+    }
+    const S = cands.map(() => ({ bad: 0, sum: 0, n: 0 }));
+    for (let k = 0; k < 8; k++) {
+      const t = b.t + ((b.end - b.t) * (k + 0.5)) / 8, s = worldT(t), tb = bodyT(s);
+      poseAll(tb);
+      if (SOLVER2) for (const tr of TREES) tr.update(s);
+      cands.forEach(([d, e], j) => {
+        b.azAdd = d; b.elevAdd = e;
+        const h = hiddenFrom(c, rigTarget(b, t, tb, s).pos);
+        if (h === null) return;
+        S[j].n++; S[j].sum += h; if (h > 0.5) S[j].bad++;
+      });
+    }
+    const mean = (i) => S[i].sum / Math.max(1, S[i].n);
+    const cost = (i) => S[i].bad * 100 + mean(i) * 80 + Math.abs(cands[i][0]) / 16 + Math.abs(cands[i][1]) / 12;
+    let j = 0;
+    for (let i = 1; i < cands.length; i++) if (cost(i) < cost(j) - 1e-9) j = i;
+    // a new angle must clearly show more face: fewer badly hidden samples, or 15% more of the face on average
+    if (!(S[j].bad < S[0].bad || mean(0) - mean(j) >= 0.15)) j = 0;
+    [b.azAdd, b.elevAdd] = cands[j];
+    FACE_GUARD.push({ beat: b.i, who: subs[0], azAdd: b.azAdd, elevAdd: b.elevAdd, hiddenBefore: `${S[0].bad}/${S[0].n}`,
+      hiddenAfter: `${S[j].bad}/${S[j].n}`, meanBefore: +(S[0].sum / Math.max(1, S[0].n)).toFixed(2), meanAfter: +(S[j].sum / Math.max(1, S[j].n)).toFixed(2) });
+  }
+}
+window.EVENTS.faceGuard = FACE_GUARD;
 // integrate the spring at 240 Hz with a 1 s pre-roll; the look point is 1.5x stiffer than the body
 console.log('[motion] analysis done, camera', performance.now() | 0);
 const camPath = [];

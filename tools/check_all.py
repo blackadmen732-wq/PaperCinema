@@ -4,7 +4,8 @@
     python3 tools/check_all.py                    run every check, FAIL (exit 1) when a number got worse than the baseline
     python3 tools/check_all.py --update-baseline  rewrite tests/baseline.json with today's numbers (after a deliberate change)
     python3 tools/check_all.py --film walk-bench  only these films (repeatable); the baseline of the others is kept
-    python3 tools/check_all.py --legs             also run blender/bench/legs_match.py on ganryujima-ep1 (needs Blender)
+    python3 tools/check_all.py --legs             also run blender/bench/legs_match.py on ganryujima-ep1 and
+                                                  blender/bench/rig_match.py on fight-bench (needs Blender)
     python3 tools/check_all.py --json             machine-readable result on stdout
 
 Per film with motion.lockFeet (film/*.json):
@@ -17,6 +18,7 @@ Extra, once per run:
   fight_reach   node tools/fight_reach.mjs --check                         the fight reach table is fresh
   walk-bench    node tools/timeline.mjs + python3 tools/motion_check.py    the verdict must stay PASS
   legs_match    (--legs) Blender's legs against the engine's, ganryujima-ep1; ankles within 1 cm
+  rig_match     (--legs) EVERY joint against the engine's (arms, hands' and feet's orientation), fight-bench; 1 cm, 1 deg
 
 A change that makes a number BETTER passes (and says so: run --update-baseline to lock the gain in).
 """
@@ -267,6 +269,22 @@ def extra_checks(films, want_legs, want_timeline=False, want_rig=False):
             rc, so, se = run([BLENDER, '-b', '--python-exit-code', '1', '-P', 'blender/bench/legs_match.py', '--', '--film', film], T_BLENDER)
             tail = [l for l in (so + se).strip().splitlines() if l.strip()][-3:]
             out['legs_match'] = {'ok': rc == 0, 'detail': ' | '.join(tail)[:300]}
+        # rig_match: EVERY joint against the engine's (the arms included: the two-hand grip was lost in Blender until
+        # 30 Nov) on a two-handed fight; its timeline and motion export are made fresh, a stale one would test old code
+        film, err = 'fight-bench', None
+        for cmd in (['node', 'tools/timeline.mjs', f'film/{film}.json', '--quiet'], ['node', 'tools/export_motion.mjs', f'film/{film}.json']):
+            rc, so, se = run(cmd, T_TIMELINE)
+            if rc != 0:
+                err = cmd[1] + ' failed: ' + last_line(se + so)
+                break
+        if err is None and not os.path.exists(BLENDER):
+            err = 'Blender not found (' + BLENDER + ')'
+        if err:
+            out['rig_match'] = {'ok': False, 'detail': err}
+        else:
+            rc, so, se = run([BLENDER, '-b', '--python-exit-code', '1', '-P', 'blender/bench/rig_match.py', '--', '--film', film], T_BLENDER)
+            tail = [l for l in (so + se).strip().splitlines() if l.startswith('[rig]')][-1:]
+            out['rig_match'] = {'ok': rc == 0, 'detail': ' | '.join(tail)[:300]}
     return out
 
 
@@ -335,6 +353,9 @@ def main():
     lg = extra.get('legs_match')
     if lg and not lg['ok']:
         efails.append('legs_match: ' + lg['detail'])
+    rm = extra.get('rig_match')
+    if rm and not rm['ok']:
+        efails.append('rig_match: ' + rm['detail'])
     failed |= bool(efails)
 
     if a.update_baseline:
@@ -345,7 +366,7 @@ def main():
                 continue
             newf[r['film']] = {k: r[k] for k in ('valid', 'hops', 'slide', 'flagged', 'walks')}
         newe = dict(bextra)
-        newe.update({k: v for k, v in extra.items() if k not in ('legs_match', 'fights') and not (k == 'rig' and not v.get('ok'))})
+        newe.update({k: v for k, v in extra.items() if k not in ('legs_match', 'rig_match', 'fights') and not (k == 'rig' and not v.get('ok'))})
         newe['fights'] = {fn: {**(bextra.get('fights', {}).get(fn, {})), **fe} for fn, fe in (extra.get('fights') or {}).items()}
         os.makedirs(os.path.dirname(BASELINE), exist_ok=True)
         with open(BASELINE, 'w') as fh:

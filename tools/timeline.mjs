@@ -401,6 +401,7 @@ export async function exportTimeline(filmPath, o = {}) {
     shots, cuts, lights, effects, assets,
     props: { trees: raw.propSpecs ?? [] },
     fightDirector: EVENTS?.fightDirector ?? null,
+    faceGuard: EVENTS?.faceGuard ?? null,
     events: ev,
     frames,
     subframes: raw.sub,
