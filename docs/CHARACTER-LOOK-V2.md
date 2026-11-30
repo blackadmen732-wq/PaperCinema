@@ -9,7 +9,7 @@ board (`research/look-board-character.webp`), low-key — a wide triangle of fol
 kasa pitched over the face, a red obi, light only inside the paper. The origami photo
 (`research/ref-origami-samurai-standing.jpg`) was used for one thing: where the warm light sits.
 
-![before and after, the same film frame](img/look-v2/before-after-film-frame.jpg)
+*(Picture not in the repository: the same film frame before and after. This repo is public, so rendered frames are kept out of it; re-make it with `bash tools/look_promise.sh`.)*
 
 Frame 110 of `film/sword-mocap.json`, the same timeline in all three. Left: the look at `468c1e1`
 (rendered with that commit's `film_modular.py`, so it also has the old, wider framing; the framing
@@ -37,7 +37,7 @@ practical in frame (a lantern on a set) is the fix, and that is a set's job, not
 
 ## The character, measured (`tools/look_check.py`, four views, rendered — not grepped)
 
-![turnaround before and after](img/look-v2/before-after-turnaround-ronin.jpg)
+*(Picture not in the repository: the ronin turnaround before and after. This repo is public, so rendered frames are kept out of it; re-make it with `bash tools/look_promise.sh`.)*
 
 | measure | before | after | what it means |
 |---|---|---|---|
@@ -86,14 +86,14 @@ sageo cord on the scabbard.
 The fold attribute's hard clamp became a soft curve. Material seeds no longer use `hash()`, which
 changed on every run and made two renders of one recipe differ.
 
-![close-up](img/look-v2/zoom-hero.jpg)
+*(Picture not in the repository: a close-up of the hero. This repo is public, so rendered frames are kept out of it; re-make it with `bash tools/look_promise.sh`.)*
 
 **Identity.** `library/characters/kojiro.json` and `musashi.json` now reach the Blender character
 through `library/character-recipes/kojiro.json` and `musashi.json` (a recipe's `paper` block can
 carry a colour). Musashi was mapped to `armoured-warrior`, which read as a robot; his own file says
 slate robe, brown hakama, white headband, no armour, and that is what he is now.
 
-![musashi](img/look-v2/turnaround-musashi.jpg)
+*(Picture not in the repository: the Musashi turnaround. This repo is public, so rendered frames are kept out of it; re-make it with `bash tools/look_promise.sh`.)*
 
 **One decision is Mark's to confirm.** `kojiro.json` says `"kasa": false`. The look target puts the
 kasa on the hero, so the kojiro recipe **keeps the kasa**. To follow the character file instead, add
