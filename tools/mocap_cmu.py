@@ -163,6 +163,9 @@ def forward(bones, frame):
 # ------------------------------------------------------------------------- CMU -> MediaPipe slots
 # solve() expects MediaPipe's 33 landmarks. We fill the ones it reads; the face and finger slots it
 # ignores are left at the head/hand position rather than invented.
+NOSE_PITCH = 0.25      # the same number as mocap.solve()'s `nose_pitch` default: put in here, taken out there
+
+
 def landmarks(pos, rots):
     P = np.zeros((33, 3))
     base = lambda n: pos[n][0]
@@ -184,11 +187,23 @@ def landmarks(pos, rots):
     for an, to, he in ((mocap.LAN, mocap.LTO, mocap.LHE), (mocap.RAN, mocap.RTO, mocap.RHE)):
         P[he] = P[an] - (P[to] - P[an]) * 0.45
 
+    # THE HEAD. solve() reads a FACE: the ears give the side axis and the nose the front, with the
+    # nose ~0.25 rad below the ear line as it is on a person (mocap.py `nose_pitch`). CMU has no face
+    # markers, only a head BONE - which points UP, from the top of the neck to the crown. This used
+    # to put the "nose" on the crown, so the face solve() built was looking straight at the sky:
+    # 90 degrees of pitch on every frame, which the joint limits cut to hx = -0.6 / nx = -0.5 on every
+    # key of every clip. On screen that was the head thrown back and the kasa standing up behind it
+    # like a shield for the whole film. The head bone carries a real ORIENTATION (rots['head']), so the
+    # face is built from that: ears along its side axis, nose along its forward axis, dropped by the
+    # same 0.25 rad solve() takes back out. (ASF: +x is the subject's left, +z is forward.)
     head_b, head_t = base('head'), tip('head')
-    P[mocap.NOSE] = head_t
-    ear = rots['head'] @ np.array([1.0, 0.0, 0.0])          # head's own left/right axis
-    half = 0.35 * np.linalg.norm(head_t - head_b)
-    P[mocap.LEAR], P[mocap.REAR] = head_b + ear * half, head_b - ear * half
+    mid = 0.5 * (head_b + head_t)
+    size = np.linalg.norm(head_t - head_b)
+    Rh = rots['head']
+    ear = Rh @ np.array([1.0, 0.0, 0.0])                    # head's own left/right axis
+    P[mocap.NOSE] = mid + Rh @ np.array([0.0, -math.sin(NOSE_PITCH), math.cos(NOSE_PITCH)]) * size
+    half = 0.35 * size
+    P[mocap.LEAR], P[mocap.REAR] = mid + ear * half, mid - ear * half
     for i in (1, 2, 3, 4, 5, 6, 9, 10):                     # eyes and mouth: unused by solve()
         P[i] = head_t
     return P

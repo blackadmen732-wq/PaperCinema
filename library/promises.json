@@ -63,6 +63,15 @@
    "evidence": "node tools/gen3d.mjs balance -> 'the key works. Balance 15 credits ($0.15)' on 30 Nov."
   },
   {
+   "id": "no-channel-parked-on-a-limit",
+   "said": "2026-11-30",
+   "promise": "No pose channel sits parked on its joint limit: the head and neck of the recorded sword clips move like a head, not a clamp.",
+   "why": "Every key of sword-a/b/c had hx = -0.6 and nx = -0.5, exactly the clamp values: the head thrown back 63 degrees for 85-89% of sword-mocap, the kasa standing behind it like a shield. tools/mocap_cmu.py put the 'nose' landmark on the CROWN of the head (the tip of CMU's head bone, which points up), so the face the solver built looked at the sky; the clamp hid it and `no-joint-past-limit` stayed green, because pinned is not past.",
+   "check": "node tools/promises.mjs --check-pinned",
+   "status": "kept",
+   "evidence": "Fixed at the root, not by clamping harder: the face landmarks are now built from the head bone's own ORIENTATION (ears on its side axis, nose on its forward axis, dropped by the same 0.25 rad the solver takes back out). The three clips were regenerated; every channel except the five head/neck ones is bit-identical (max change 0.0). hx: -0.6 on 100% of keys -> ranges -0.13..0.23 / -0.15..0.29 / -0.09..0.25. In the film: hx and nx pinned 89% (hero) and 85% (foe) of frames -> 0%; hz pinned 33% -> under 30%. The check reads the clips AND every timeline and fails when any channel is within a milliradian of a limit for more than 30% of frames."
+  },
+  {
    "id": "character-look-v2",
    "said": "2026-11-30",
    "promise": "Mark comes back to a better-looking paper character in a real film frame: values that meet docs/LOOK-TARGET.md (1% luma under 10, median near 50, 95% above 195), the character large in the hero shot, a drawn sword in the hands, and before/after images that prove it.",
