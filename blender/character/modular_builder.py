@@ -796,7 +796,11 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
             before = set(ctx.objects)
             P = dict(spec['defaults'])
             P.update(entry.get('params', {}))
-            spec['fn'](ctx, P, ctx.rnd)
+            ctx.part_over = {k_: entry[k_] for k_ in ('sheet', 'color', 'pattern') if k_ in entry}
+            try:
+                spec['fn'](ctx, P, ctx.rnd)
+            finally:
+                ctx.part_over = {}
             made = [o for o in ctx.objects if o not in before]
             for jn, jp, jpos in getattr(ctx, 'joint_req', []):      # joints a part brings (the hand's fingers)
                 rig.add_joint(jn, jp, jpos)
