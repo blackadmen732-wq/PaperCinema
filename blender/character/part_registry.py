@@ -1444,6 +1444,9 @@ part('doll_head', slot='head', socket='face', bone='head', size=(1.0, 1.0), mate
      variant='standard')(_doll_head.build_part)
 for _k, _slot, _doc in (('doll_hair', 'hair', 'doll-head hair'), ('doll_hood', 'hat', 'doll-head hood')):
     part(_k, slot=_slot, socket='face', bone='head', size=(1.0, 1.0), material='washi_sumi', tags=('doll',), style='hair')(_doll_head.build_wear)
+import base_body as _base_body                 # noqa: E402
+part('base_body', slot='torso', socket='chest', bone='torso', bones=list(_base_body.BONES['torso']), rigid=False, skin='bound',
+     size=(1.0, 1.0), material='washi_natural', tags=('base',), atlas='assets/models/base/ronin_base')(_base_body.build_part)
 part('faceplate', slot='faceplate', socket='face', bone='head', size=(1.0, 1.0), material='washi_natural',
      tags=('face',), face='face-oval')(_face_plate.build_part)
 
