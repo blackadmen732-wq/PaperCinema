@@ -85,22 +85,14 @@
  "camera": [
   {
    "t": 0.0,
-   "rig": "compose",
-   "subjects": [
-    "hero"
-   ],
-   "az0": 0,
-   "az1": 0,
-   "elev": 3,
-   "size": 1.0,
-   "screen": [
-    0.5,
-    0.5
-   ],
+   "rig": "face",
+   "who": "hero",
+   "dist": 0.75,
    "fov": 26,
-   "feel": "dolly",
-   "guard": false,
-   "note": "a medium close-up straight on the head, the turn away hides the swaps"
+   "angle": 0,
+   "lift": 0.03,
+   "feel": "crane",
+   "note": "a close-up straight on the face; the turn away hides both mask swaps"
   }
  ],
  "fade": {
