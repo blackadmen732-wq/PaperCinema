@@ -3012,19 +3012,19 @@
    "tb": 23.353,
    "cut": true,
    "subjects": [
-    "hero",
     "target"
    ],
-   "az0": -108.619,
-   "az1": -92.619,
-   "elev": -3,
-   "size0": 0.4,
-   "size1": 0.44,
+   "basis": "target",
+   "target": "hero",
+   "az": -55,
+   "elev": 3,
+   "size0": 0.58,
+   "size1": 0.66,
    "screen": [
     0.5,
     0.56
    ],
-   "note": "fight:duel camera: he gets up"
+   "note": "fight:duel camera: target gets up"
   },
   {
    "rig": "compose",

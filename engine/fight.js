@@ -543,8 +543,12 @@ function fightCamera(film, F, plan, ids, note) {
       push({ ...W, tb: r3(r.delayed + 0.9), cut: true, subjects: both, az0: r3(L + 10), az1: r3(L), elev: 4, size0: 0.4, size1: 0.44, screen: [0.5, 0.56],
         feel: 'crane', note: note('camera: he falls, wide') });
     } else if (r.do === 'get-up') {
-      push({ ...W, tb: r3(r.t + 0.05), cut: true, subjects: both, az0: r3(L - 10), az1: r3(L + 6), elev: -3, size0: 0.4, size1: 0.44, screen: [0.5, 0.56],
-        note: note('camera: he gets up') });
+      // the fallen fighter rises, full figure, 55 deg off the line on our side (the other one out of the lens): the side-on
+      // two-shot it replaces held the 4.4 m gap after the knock-down, both figures ~15% of a 9:16 frame and a sand bank
+      // filling its lower half (anime duel re-render, 30 Nov)
+      const Y = r.who === ids.a ? 'a' : 'b', X = Y === 'a' ? 'b' : 'a';
+      push({ ...W, tb: r3(r.t + 0.05), cut: true, subjects: [ids[Y]], basis: 'target', target: ids[X], az: r3(ots(r, Y, 55)), elev: 3,
+        size0: 0.58, size1: 0.66, screen: [0.5, 0.56], note: note(`camera: ${ids[Y]} gets up`) });
     } else if (r.do === 'bind') {
       push({ ...W, tb: r3(r.t + 0.15), cut: true, subjects: both, az: r3(L + 28), elev: -8, size0: 0.5, size1: 0.72, screen: [0.5, 0.6], fit: 1.5,
         note: note('camera: the bind, low, pushing in') });
