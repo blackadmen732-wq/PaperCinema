@@ -201,10 +201,13 @@ RIG_RECIPES = 'hero=kojiro-ai2,target=ronin-ai'
 def rig_check():
     """blender/bench/seam_check.py on the fight bench: every paper seam, left and right, measured on baked playback."""
     film = 'fight-bench'
-    if not os.path.exists(os.path.join(REPO, f'output/{film}.timeline.json')):
-        rc, so, se = run(['node', 'tools/timeline.mjs', f'film/{film}.json', '--quiet'], T_TIMELINE)
+    # ALWAYS a fresh timeline and motion export: the seams are measured on the bake of these, and the copies on disk
+    # can be days old (30 Nov: the check measured a 29 Nov 03:43 timeline, before the two-hand grip reached Blender,
+    # and blamed today's parts for yesterday's poses)
+    for cmd in (['node', 'tools/timeline.mjs', f'film/{film}.json', '--quiet'], ['node', 'tools/export_motion.mjs', f'film/{film}.json']):
+        rc, so, se = run(cmd, T_TIMELINE)
         if rc != 0:
-            return {'ok': False, 'detail': 'timeline export failed', 'rows': []}
+            return {'ok': False, 'detail': cmd[1] + ' failed: ' + last_line(se + so), 'rows': []}
     if not os.path.exists(BLENDER):
         return {'ok': False, 'detail': 'Blender not found (' + BLENDER + ')', 'rows': []}
     import tempfile
