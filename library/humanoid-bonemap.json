@@ -1,5 +1,5 @@
 {
- "note": "Standard humanoid bone names -> our joints (Rig._build_joints, engine/figure.js). Used by the motion import like library/mocap-bonemap.json. Names of the Quaternius rig are unverified (not downloadable from the build container).",
+ "note": "Standard humanoid bone names -> our joints (Rig._build_joints, engine/figure.js). Used by the motion import like library/mocap-bonemap.json. Names of the Quaternius rig are unverified (not downloadable from the build container). 'cgspeed' = the MotionBuilder-friendly names of Bruce Hahne's CMU BVH conversion (a REAL BVH: the bridge's first real-file test).",
  "ours_from": {
   "hips": "root+hips",
   "torso": "torso",
@@ -88,6 +88,33 @@
    "shin.R": "rshin",
    "foot.R": "rfoot",
    "toe.R": "rtoe"
+  },
+  "cgspeed": {
+   "Hips": "hips",
+   "LowerBack": "torso",
+   "Spine": "upper",
+   "Spine1": [
+    "upper",
+    0.4
+   ],
+   "Neck": "neck",
+   "Head": "head",
+   "LeftShoulder": "lC",
+   "LeftArm": "lS",
+   "LeftForeArm": "lE",
+   "LeftHand": "lH",
+   "LeftUpLeg": "lthigh",
+   "LeftLeg": "lshin",
+   "LeftFoot": "lfoot",
+   "LeftToeBase": "ltoe",
+   "RightShoulder": "rC",
+   "RightArm": "rS",
+   "RightForeArm": "rE",
+   "RightHand": "rH",
+   "RightUpLeg": "rthigh",
+   "RightLeg": "rshin",
+   "RightFoot": "rfoot",
+   "RightToeBase": "rtoe"
   }
  },
  "dropped": "fingers, twist helpers, IK/FK control bones; hakama and sleeve joints are cloth driven by the hips and thighs"
