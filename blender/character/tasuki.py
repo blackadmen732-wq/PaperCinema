@@ -46,7 +46,7 @@ def gather(rig, built, spec, skin_object):
             w = M @ v.co
             if w.z < zc:
                 w.z = zc - (zc - w.z) * comp
-            f = 1.0 - (1.0 - radius) * _sm((zc + 0.05 - (M @ v.co).z) / 0.12)
+            f = 1.0 - (1.0 - radius) * _sm((zc - (M @ v.co).z) / 0.10 + 0.25)    # starts just above the cord: the shoulder seam stays as it was
             dx, dy = (w.x - S.x) * f, (w.y - S.y) * f
             r = math.hypot(dx, dy)
             if r > max_r:                                  # a soft ceiling: the bunch is thick, not a bag
@@ -57,10 +57,23 @@ def gather(rig, built, spec, skin_object):
         ob.data.update()
         bind = str(ob.get('pc_bind', ''))
         bones = bind.split(':', 1)[1].split(',') if bind.startswith('skin:') else [side + 'S', side + 'T']
+        old = {v.index: {ob.vertex_groups[g.group].name: g.weight for g in v.groups} for v in ob.data.vertices}
         ob.vertex_groups.clear()
         for m in [m for m in ob.modifiers if m.type == 'ARMATURE']:
             ob.modifiers.remove(m)
         skin_object(ob, rig.rig, bones)
+        # the part above the cord did not move: it keeps the weights it was built with (the shoulder seam stays as it was)
+        keep = [v.index for v in ob.data.vertices if (M @ v.co).z >= zc + 0.01]
+        for i in keep:
+            for gname, gw in old[i].items():
+                g = ob.vertex_groups.get(gname) or ob.vertex_groups.new(name=gname)
+                g.add([i], gw, 'REPLACE')
+            for g in ob.vertex_groups:
+                if g.name not in old[i]:
+                    try:
+                        g.remove([i])
+                    except RuntimeError:
+                        pass
         # the cord ring of this side: fitted to the gathered cloth at the cord
         ring_r = max((math.hypot((M @ v.co).x - S.x, (M @ v.co).y - S.y) for v in ob.data.vertices
                       if abs((M @ v.co).z - zc) < 0.012), default=0.07)
