@@ -120,6 +120,13 @@ Ten rounds, each rendered and looked at; sheets are in the scratch folder listed
 
 Kept: f06 / r04. It is the best by eye and it is the only round that passes every gate.
 
+## The gate
+
+`part_validator.py` exits 0 on all four recipes after the rebuild: `ronin-reference` 496 / 496,
+`kojiro` 480 / 480, `musashi` 440 / 440, `armoured-warrior` 902 / 902. (Mid-way it failed
+`ronin-reference` 488 / 489: the lifted, pitched kasa floated clear of the head. The hat now sits on
+a pad.) `node tools/promises.mjs`: 12 stated, 0 owed, none broken.
+
 ## Still weak
 
 - **Face count is 2.2×, not the 3–5× asked for.** Creases are cut only where they are, so they add
@@ -132,9 +139,6 @@ Kept: f06 / r04. It is the best by eye and it is the only round that passes ever
   motion's doing.
 - **`armoured-warrior` was not rebuilt** as a samurai (kabuto, sode, kusazuri). It is no longer in
   any film (musashi has his own recipe) and still reads as stacked rectangles.
-- **`part_validator.py`** on `ronin-reference` passed 488 of 489 on the last full run: the front
-  silhouette in `crouch-load` came apart into 3 pieces (limit 2). A hat pad was added for it and the
-  re-run is recorded in the report; `armoured-warrior` passes 902 / 902.
 - **No Tripo generation was made.** The 15 credits are untouched.
 
 ## Reproduce

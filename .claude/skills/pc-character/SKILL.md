@@ -85,3 +85,16 @@ And washi reads as paper because light comes **through** it. `translucency` is a
 - **Inverse distance cannot express "sewn".** A kimono sleeve is sewn at the shoulder and hangs free
   below; by distance the shoulder wins everywhere and the bag swings over the head. That is what
   `skin='hang'` is for — and only for the WIDE sleeve: the tight one measured *worse* when hung.
+
+## Folds are geometry, light is on the inside (30 Nov)
+
+- `crease_fold(bm, direction, spacing, depth, pin=...)` cuts a sheet along parallel lines and zig-zags
+  it: flat facets, straight creases. Use it instead of hoping a material will draw a fold. A creased
+  part passes `even=False` to `ctx.add()`, or solidify shoots a spike out of the acute crease.
+- `ctx.add(..., lining=ctx.lining(key, k))` lights the INSIDE surface only. Never `glow=True` on an
+  outer sheet again: it made the face a glowing box and hid the eyes.
+- A recipe's `paper` block can carry a colour: `{"sheet": "washi_natural", "color": [r, g, b]}` (linear).
+  `library/character-recipes/kojiro.json` and `musashi.json` are the film's cast.
+- The scanned paper is on by default (`assets/paper/`, CC0); `PC_PAPER_SCAN=0` turns it off for an A/B.
+- `blender -b -P blender/check_look.py -- --recipe <r> --out DIR` then `python3 tools/look_check.py DIR
+  --gate --sheet s.png`: shape, red, cavity light and eye glow read off four rendered views.
