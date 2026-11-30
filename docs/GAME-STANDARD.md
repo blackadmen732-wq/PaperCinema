@@ -46,6 +46,20 @@ The existing import already does: source rotations -> forward kinematics -> posi
 A standard-humanoid clip enters at the FK step with `humanoid-bonemap.json` instead of `mocap-bonemap.json`; everything after it is shared,
 so footslide, gait and motion checks apply unchanged (`node tools/footslide.mjs`, `node tools/gait_check.mjs`, `python3 tools/motion_check.py`, `blender/bench/legs_match.py`).
 
-## 5. Status of the job (this file is updated as steps finish)
-1. Research: this file. 2. Bridge: pending. 3. Base body: pending.
-Blocker found while researching: the container's network reaches raw.githubusercontent.com, PyPI and npm but not Quaternius, CMU, Zenodo, OpenGameArt or Mixamo.
+## 5. Proof of the bridge (30 Nov)
+| claim | command | result |
+|---|---|---|
+| the BVH path equals the direct CMU path | `python3 tools/mocap_amc2bvh.py assets/mocap/cmu/02_09.amc --rig mixamo --out x.bvh` then `python3 tools/mocap_bvh.py x.bvh` vs `tools/mocap_cmu.py` | 28 of 30 channels identical (max diff 0.000); wrist twist `lwx`/`rwx` differ up to 0.09 / 0.23 rad (a standard hand has no CMU "hand" bone). Same for the Unreal names. Plumbing proof only |
+| the refactor of mocap_cmu.py changed nothing | regenerate `sword-c.json` | max channel diff 0.0 against the committed file |
+| a REAL BVH imports | `python3 tools/mocap_bvh.py 35_01.bvh --start 0.02` (cgspeed names, 120 fps, T-pose first frame skipped) | walk 3.0 s, bone-length wobble 0.004 |
+| three clips play on our rig | films `film/gs-walk.json`, `gs-sword.json`, `gs-fall.json` (`tools/mocap_film.py <clip> --lockfeet`) | rendered in Blender 270x480 and looked at (walk, sword cut, jump and fall on the face) |
+| planted feet | `node tools/footslide.mjs film/gs-walk.json` | 0.00 m with lockFeet; without it 4.2 m / 3.4 m (the raw capture slides) |
+| the Blender legs equal the engine's | `blender -b -P blender/bench/legs_match.py -- --film gs-walk --who hero --frames 0-94` | PASS: every ankle within 1 cm, every foot within 1 deg |
+| gait | `node tools/gait_check.mjs film/gs-walk.json --who hero` | in the human range: cadence 100, stance 0.63, swing 0.42 s, double support 0.24, knee swing 64, heel strike 15, toe-off -34, clearance 0.036 m. OUT: step length 0.85 (0.55-0.8), pelvis bob 0.178 (0.025-0.06), pelvis sway 0.098, knee load 38 (8-25) |
+| motion check | `python3 tools/motion_check.py gs-walk` | FAIL: hard stops at 3.50 s and 3.54 s (the CMU clip ends mid-stride; it needs a settle) |
+Sources of the three clips (all CMU, free for commercial products, not for resale; credit the CMU Mocap Database and B. Hahne's BVH conversion):
+walk `35_01`, fall `90_16`, via https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/035/35_01.bvh and `.../090/90_16.bvh`
+(its READMEFIRST.txt: "This data is free for use in research and commercial purposes"); the sword swing is `02_08` from `assets/mocap/cmu/`.
+The raw BVH files are NOT committed (only the converted clips in `library/mocap/`). Not yet proved: a real Mixamo, Unreal or Quaternius export
+(left/right and rest-pose conventions are assumed from the names and verified only on CMU).
+
