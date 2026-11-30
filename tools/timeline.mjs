@@ -324,13 +324,40 @@ export async function exportTimeline(filmPath, o = {}) {
   const cuts = shots.filter((s) => s.cutIn).map((s) => s.f0);
 
   // ---------- camera track (frame-sampled), with focal length and focus distance ----------
-  const focusOf = (F) => {
+  // FOCUS ON THE SHOT'S SUBJECT (30 Nov): the nearest visible chest put an over-the-shoulder single's focus on the
+  // shoulder in the foreground (anime duel B4: 0.85 m on Kojiro while the subject, Musashi, stood at 3.08 m, soft at
+  // f/4). Now: a close-up's aim joint (eyes: the recipe's eye line, as engine/motion.js aims it), else the nearest of
+  // the beat's subjects, else the nearest visible actor.
+  const recipeEyes = (name) => {
+    for (let i = 0; name && i < 4; i++) {
+      let r = null;
+      try { r = JSON.parse(fs.readFileSync(`library/character-recipes/${name.endsWith('.json') ? name : name + '.json'}`, 'utf8')); } catch { return null; }
+      if (Array.isArray(r.landmarks?.eyes)) return r.landmarks.eyes;
+      name = r.extends;
+    }
+    return null;
+  };
+  const EYES = Object.fromEntries(Object.entries(film.cast ?? {}).map(([id, c]) => [id, recipeEyes(c.recipe) ?? [0, 0.11, 0.06]]));
+  const qrot = (q, v) => {                                 // v turned by the unit quaternion q = [x, y, z, w]
+    const [x, y, z, w] = q, tx = 2 * (y * v[2] - z * v[1]), ty = 2 * (z * v[0] - x * v[2]), tz = 2 * (x * v[1] - y * v[0]);
+    return [v[0] + w * tx + (y * tz - z * ty), v[1] + w * ty + (z * tx - x * tz), v[2] + w * tz + (x * ty - y * tx)];
+  };
+  const beatOf = (shot) => (shot && /^B\d+$/.test(shot.id) ? (film.camera ?? [])[Number(shot.id.slice(1)) - 1] ?? null : null);
+  const focusOf = (F, shot) => {
     const chestD = (id) => { const p = F.actors[id]?.bones?.[BONES.indexOf('chest')]; return p ? vlen(vsub(p.slice(0, 3), F.cam.slice(0, 3))) : null; };
     if (F.focusOn) {                                       // rack focus (film.cameraMoves "rack"): from one actor to another
       const a = chestD(F.focusOn.from ?? F.focusOn.to), b = chestD(F.focusOn.to);
       if (a !== null && b !== null) return +(a + (b - a) * F.focusOn.k).toFixed(4);
     }
-    const names = ids.filter((id) => !F.actors[id]?.hidden);
+    const beat = beatOf(shot);
+    const subs = (beat?.subjects ?? (beat?.who ? [beat.who] : [])).filter((id) => F.actors[id] && !F.actors[id].hidden);
+    const hb = subs.length ? F.actors[subs[0]].bones?.[BONES.indexOf('head')] : null;
+    const off = beat?.aim === 'eyes' ? EYES[subs[0]] : beat?.aim === 'head' ? [0, 0.1, 0] : null;
+    if (hb && off) {
+      const r = qrot(hb.slice(3, 7), off), p = [hb[0] + r[0], hb[1] + r[1], hb[2] + r[2]];
+      return +vlen(vsub(p, F.cam.slice(0, 3))).toFixed(4);
+    }
+    const names = subs.length ? subs : ids.filter((id) => !F.actors[id]?.hidden);
     const pts = names.map((id) => F.actors[id].bones[BONES.indexOf('chest')]).filter(Boolean);
     if (!pts.length) return null;
     const d = pts.map((p) => vlen(vsub(p.slice(0, 3), F.cam.slice(0, 3))));
@@ -340,7 +367,7 @@ export async function exportTimeline(filmPath, o = {}) {
     const shot = shots.find((s) => F.f >= s.f0 && F.f <= s.f1) ?? null;
     const row = {
       f: F.f, t: F.t, tb: F.tb, rate: F.rate, shot: shot?.id ?? null, cut: cuts.includes(F.f), impactFrame: F.impactFrame,
-      camera: { pos: F.cam.slice(0, 3), rot: F.cam.slice(3, 7), fov: F.cam[7], focal_mm: focalOf(F.cam[7]), focus_m: focusOf(F), focus_on: F.focusOn?.k >= 0.5 ? F.focusOn.to : (F.focusOn?.from ?? null),
+      camera: { pos: F.cam.slice(0, 3), rot: F.cam.slice(3, 7), fov: F.cam[7], focal_mm: focalOf(F.cam[7]), focus_m: focusOf(F, shot), focus_on: F.focusOn?.k >= 0.5 ? F.focusOn.to : (F.focusOn?.from ?? null),
         aperture: film.cameraOpts?.aperture ?? (Array.isArray(film.camera) ? null : film.camera?.aperture) ?? 2.8 },
       actors: {}, props: F.props,
     };
