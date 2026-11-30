@@ -18,6 +18,10 @@ node tools/jitter.mjs --all              # every film at once
 bash tools/shotsheet.sh film/<f>.json --set <set>   # 6 real frames, one page, minutes not an hour
 blender -b -P blender/check_sight.py -- --film <f> --set output/sets/<s>.blend   # can it be SEEN?
 blender -b -P blender/skeleton_view.py -- --film <f>                             # the rig alone
+blender -b -P blender/film_modular.py -- --film <f> --check-motion   # ~10 s, no render: does the RENDERED
+                                         # rig follow the engine (bones, grip, feet), and does any part freeze
+node tools/promises.mjs --check-pinned   # a channel PARKED on a joint limit = a broken retarget
+node tools/framing_check.mjs film/<f>.json   # action shots: lead figure 40%+ of the frame height
 ```
 
 ## What each number means, and what good looks like
@@ -28,6 +32,9 @@ blender -b -P blender/skeleton_view.py -- --film <f>                            
 | `jitter` all-reversals | tremble **plus** intentional settle | only read it beside TREMBLE | — |
 | luma median (whole frame) | a flat, grey, lifeless picture | **~50**, 1% below 10, 95% above 195 | median 83+, nothing near black |
 | `check_sight` | the set hiding the fight | nothing on a contact frame | any CRITICAL |
+| `--check-motion` FREEZE | a frame inside a range differing from the same frame alone | **0.00 cm** | anything over 1 mm (was 36-80 cm) |
+| `--check-motion` FOLLOW | the rendered rig drifting from the engine skeleton | bones 0.00 cm, grip = engine's | hand 40 cm off the handle |
+| `framing_check` | small figures in a tall frame | lead **45-75%** | under 40% |
 | `promises.mjs` | a stated fix that silently broke | all ✓ | any REGRESSION |
 
 Measure the frame with PIL, not by eye:
@@ -58,3 +65,7 @@ for i,v in enumerate(h):
    a dust emitter that never renders. 73 false → 10 real. Fix the check before trusting it.
 6. **Grep is not proof.** `films-use-good-character` passed by grepping a filename while three films
    shipped with the wrong character. Every check now reads the pipeline's own output.
+7. **Review the way the film is made.** Single-frame stills hid a body that froze in every multi-frame
+   render: the bug only exists when Blender changes frame. A check must take the path the film takes.
+8. **Pinned is not past.** A clamp turns a wrong retarget into a value sitting exactly ON the limit,
+   and "nothing is past its limit" stays green for ever. Count frames *at* the limit too.

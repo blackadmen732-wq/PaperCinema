@@ -929,6 +929,23 @@
    "status_note": "✅"
   },
   {
+   "id": "MOTIONCHECK",
+   "name": "Rendered-motion check",
+   "does": "Proves the film path on the deformed mesh, without rendering: FREEZE (a frame inside a baked range equals the same frame alone, every vertex), FOLLOW (every deform bone vs the engine skeleton in the timeline, hands vs the sword grip, planted-foot slide) and FRAMING (figure height per shot). Runs inside `film_modular.py`, so it measures the film path itself. Companions: `tools/framing_check.mjs` (action shots 40%+ of frame height) and `promises.mjs --check-pinned` (a channel parked on a joint limit)",
+   "files": [
+    "blender/check_motion.py",
+    "blender/film_modular.py",
+    "tools/framing_check.mjs",
+    "blender/film_stage.py"
+   ],
+   "guide": [
+    ".claude/skills/pc-measure/SKILL.md"
+   ],
+   "command": "blender -b -P blender/film_modular.py -- --film x --check-motion",
+   "status": "built",
+   "status_note": "✅"
+  },
+  {
    "id": "DAMAGE",
    "name": "Paper Damage Bridge",
    "does": "The contract between a cut in the film and the paint in the paper: every verified cut → one damage event (part, time, seed, UV window and mm-per-texel for that shot size, gravity, planned wound polyline, KIZU onset / depth / drips) that Blender, the three.js preview and `engine/shimi.py` all read; merged back into the timeline as `damage` events",

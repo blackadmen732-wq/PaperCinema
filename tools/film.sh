@@ -132,8 +132,8 @@ else
     echo "  motion.json skipped — this film is not on engine/motion.html; the canonical timeline covers the render"
   fi
   # THE canonical timeline (docs/TIMELINE-FORMAT.md). blender/film_modular.py reads this and nothing
-  # else: 46 pose channels per actor per frame, the same channel names Rig.pose() takes, because both
-  # sides descend from engine/figure.js. Without it the render step has no character to pose.
+  # else: every bone's world transform per actor per frame, which Rig.drive() replays on the paper
+  # character (nothing is re-solved in Blender). Without it the render step has no character to pose.
   node tools/timeline.mjs "$FILM" || die "step 2 timeline: tools/timeline.mjs could not export $FILM (see the error above)."
   [ -s "output/$NAME.timeline.json" ] || die "step 2 timeline: output/$NAME.timeline.json was not written."
 fi
