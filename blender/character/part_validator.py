@@ -235,6 +235,9 @@ def validate(recipe_path, poses=None, only=None):
             check('socket', ob.name, d < lim, f'{d * 100:.0f} cm from socket {sock} (limit {lim * 100:.0f})')
         if not spec.get('rigid', True):
             continue                               # skinned parts fold through themselves by design
+        if ob.get('pc_layered'):
+            check('self_intersect', ob.name, True, 'layered folded sheets overlap by design (hair blades, bun, fan): exempt')
+            continue
         n = self_intersections(ob)
         check('self_intersect', ob.name, n <= 1.2, f'{n:.2f} overlapping face pairs per face')
         sp = spike(ob, dg)

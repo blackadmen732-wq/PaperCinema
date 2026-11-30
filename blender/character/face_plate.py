@@ -524,7 +524,7 @@ def build_part(ctx, P, rnd):
         glow = os.path.join(d, 'glow.png')
         ink_img = imgs[1] if imgs else (bpy.data.images.load(ink, check_existing=True) if os.path.exists(ink) else None)
         pm.add_paint(m, ink=(ink_img, tuple(P.get('ink_rgb', (0.02, 0.016, 0.014)))) if ink_img else None,
-                     glow=(bpy.data.images.load(glow, check_existing=True), ctx.glow[0], float(P.get('glow_strength', 6.0))) if os.path.exists(glow) else None)
+                     glow=(bpy.data.images.load(glow, check_existing=True), ctx.glow[0], float(P.get('glow_strength', e.get('glow_strength', 6.0)))) if os.path.exists(glow) else None)
     ob = ctx.add('faceplate_' + face_id + ('_' + expr if expr else ''), bm, [m], thickness=0.0, rim_mat=False)   # one sheet: a solidify spiked at the sharp folds
     ob['pc_face'] = face_id
     ob['pc_expr'] = expr or 'calm'

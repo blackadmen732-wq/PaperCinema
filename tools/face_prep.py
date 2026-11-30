@@ -21,6 +21,8 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 FACES = ['round', 'square', 'oval', 'long', 'heart', 'diamond', 'pear', 'long-jaw', 'fox', 'eyeholes', 'mouth-guard',
          'eye-mask']
 # what each board is: 'full' = a whole face (brow, eyes, nose, mouth painted on it); 'mask' = a partial mask
+# boards that are not on the black ground: name -> (file, ground). Their glow mask (amber eyes) becomes glow.png.
+OTHER = {'angular': ('views-a__face__front.png', 'gray')}
 KIND = {'fox': 'fox', 'eyeholes': 'mask', 'mouth-guard': 'guard', 'eye-mask': 'guard'}
 TEX = 1024
 
@@ -152,7 +154,12 @@ def prep(name, src, outdir, debug):
     im = Image.open(src).convert('RGB')
     a = np.asarray(im).astype(float)
     L = a.mean(2)
-    mask = L > 45
+    ground = OTHER.get(name, (None, 'black'))[1]
+    if ground == 'gray':
+        bgc = np.median(np.concatenate([a[:4].reshape(-1, 3), a[:, :4].reshape(-1, 3)]), 0)
+        mask = np.abs(a - bgc).sum(2) > 55
+    else:
+        mask = L > 45
     # the board has thin white frame lines on its edges: drop what is thin (open), then keep the biggest blob
     mask = dilate(erode(mask, 2), 2)
     lab, n = components(mask)
@@ -189,6 +196,8 @@ def prep(name, src, outdir, debug):
         return [round(((p[0] - x0) / w) * 2 - 1, 4), round((p[1] - y0) / h, 4)]
     kind = KIND.get(name, 'full')
     lm = landmarks(L, big, (x0, y0, x1, y1)) if kind in ('full', 'fox') else {}
+    if name in OTHER:
+        lm = dict(lm)
 
     # texture: the board, the cut edge and the ground replaced by the paper's own mean so no black fringe bleeds in
     paper = a[inner].mean(0)
@@ -213,6 +222,16 @@ def prep(name, src, outdir, debug):
     ink *= erode(msk > 0.5, 3)
     ink = np.maximum(ink, 0.75 * (erode(msk > 0.5, 2) & ~erode(msk > 0.5, 6)))   # a drawn edge line round the plate: reads against the shell
     inkim = Image.fromarray((ink * 255).astype(np.uint8)).resize((TEX, TEX), Image.LANCZOS)
+    glow_pts = None
+    if name in OTHER:                                   # amber eyes: the board's orange pixels become a glow mask (lit from inside)
+        r_, g_, b_ = cv[..., 0], cv[..., 1], cv[..., 2]
+        amb = (r_ > 170) & (r_ - b_ > 110) & (g_ < r_ * 0.82)
+        if amb.sum() > 20:
+            glow_pts = np.argwhere(amb)
+            gm = dilate(amb, 3)
+            gimg = Image.fromarray((gm * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.5)).resize((TEX, TEX), Image.LANCZOS)
+            os.makedirs(outdir, exist_ok=True)
+            gimg.save(os.path.join(outdir, 'glow.png'), optimize=True)
     os.makedirs(outdir, exist_ok=True)
     col.save(os.path.join(outdir, 'color.png'), optimize=True)
     inkim.save(os.path.join(outdir, 'ink.png'), optimize=True)
@@ -251,8 +270,8 @@ def main():
     a = ap.parse_args()
     path = os.path.join(REPO, 'library', 'faces.json')
     data = json.load(open(path)) if os.path.exists(path) else {'_about': ''}
-    for nm in (a.only.split(',') if a.only else FACES):
-        src = os.path.join(a.boards, f'faces__face-{nm}.png')
+    for nm in (a.only.split(',') if a.only else FACES + list(OTHER)):
+        src = os.path.join(a.boards, OTHER[nm][0] if nm in OTHER else f'faces__face-{nm}.png')
         e = prep(nm, src, os.path.join(REPO, 'assets', 'models', 'faces', 'face-' + nm), a.debug)
         old = data.get('face-' + nm, {})
         for k in ('fit', 'relief', 'landmarks_override', 'label'):       # hand-tuned numbers survive a re-trace

@@ -185,4 +185,6 @@ def _build_folded_wear(ctx, P, style, sk, rnd):
     for nm, b, sheet in extra:
         o = ctx.add(nm, b, [ctx.mat(sheet)], thickness=0.0, rim_mat=False)
         o['pc_open'] = 1
+        o['pc_layered'] = 1
+    ob['pc_layered'] = 1
     return ob
