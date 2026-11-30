@@ -1,7 +1,7 @@
 {
   "id": "ronin-reference",
   "name": "Ronin (reference match)",
-  "note": "The locked quality target: built to match research/ref-origami-samurai-standing.jpg — pleated kasa, angular mask, ONE big diagonal kimono sheet (left over right) with a second sheet crossing under it, a standing stepped collar clear of the neck, wide two-tier sleeve bags with open mouths, a proud obi the sheets tuck under, a diagonal robe skirt, and TWO REAL knife-pleated hakama legs with a front split and a flared lower tier.",
+  "note": "The locked quality target: built to match research/ref-origami-samurai-standing.jpg \u2014 pleated kasa, angular mask, ONE big diagonal kimono sheet (left over right) with a second sheet crossing under it, a standing stepped collar clear of the neck, wide two-tier sleeve bags with open mouths, a proud obi the sheets tuck under, a diagonal robe skirt, and TWO REAL knife-pleated hakama legs with a front split and a flared lower tier.",
   "proportion": "standard",
   "seed": 3,
   "glow": [
@@ -58,7 +58,7 @@
       "scale": 1.0
     },
     {
-      "part": "hand_folded",
+      "part": "hand_paper",
       "scale": 1.0
     },
     {

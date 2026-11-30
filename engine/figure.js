@@ -347,6 +347,37 @@ export function gripHand(f, side, sword, weight = 1) {
   H.updateMatrixWorld(true);
 }
 
+/** THE ARMS AS SOLVED. A solver that runs after the keyed pose (the two-hand grip: solveArm + gripHand in
+ *  engine/motion.js poseAll) turns the shoulder, elbow and wrist joints, not the pose's channels. Blender poses from the
+ *  channels (blender/production_bake.py -> Rig.pose), so an exported pose must carry what the figure holds NOW, or the
+ *  solve is lost there (30 Nov, measured on the anime duel: every Blender joint 0.00 cm from the engine's except the
+ *  left arm, the left hand 23-25 cm off the handle (median), up to 60 cm). Returns the channels of each arm a solver
+ *  changed (shoulder sx/sy/sz, elbow ex, wrist wx/wy/wz); an untouched arm returns nothing, so its keyed channels stand.
+ *  Each Euler is the equivalent nearest the keyed one, so a channel never jumps by pi between two frames. */
+const _TAU = Math.PI * 2;
+function nearEuler(e, k) {
+  const wrap = (v, ref) => v + _TAU * Math.round((ref - v) / _TAU);
+  const A = [e.x, e.y, e.z].map((v, i) => wrap(v, k[i]));
+  const B = [e.x + Math.PI, Math.PI - e.y, e.z + Math.PI].map((v, i) => wrap(v, k[i]));     // the same rotation (XYZ)
+  const d = (c) => c.reduce((s, v, i) => s + (v - k[i]) ** 2, 0);
+  return d(A) <= d(B) ? A : B;
+}
+export function solvedArms(f, p) {
+  const out = {};
+  for (const s of ['r', 'l']) {
+    const S = f[s + 'S'], E = f[s + 'E'], H = f[s + 'H'];
+    const ks = [p[s + 'sx'] ?? 0, p[s + 'sy'] ?? 0, p[s + 'sz'] ?? 0];
+    const kw = [p[s + 'wx'] ?? 0, p[s + 'wy'] ?? 0, p[s + 'wz'] ?? 0];
+    const sh = nearEuler(S.rotation, ks), wr = nearEuler(H.rotation, kw), ex = E.rotation.x;
+    const moved = sh.reduce((a, v, i) => a + Math.abs(v - ks[i]), 0) + wr.reduce((a, v, i) => a + Math.abs(v - kw[i]), 0)
+      + Math.abs(ex - (p[s + 'ex'] ?? 0));
+    if (moved < 1e-6) continue;
+    out[s + 'sx'] = sh[0]; out[s + 'sy'] = sh[1]; out[s + 'sz'] = sh[2]; out[s + 'ex'] = ex;
+    out[s + 'wx'] = wr[0]; out[s + 'wy'] = wr[1]; out[s + 'wz'] = wr[2];
+  }
+  return out;
+}
+
 /** Attach a sword-like prop (built along +x) to a hand, grip point at gripX. */
 export function holdInHand(hand, prop, gripX = -0.06) {
   const holder = new THREE.Group();
@@ -415,8 +446,10 @@ export function applyPose(f, p, prev = null, dt = 0) {
   f.lS.rotation.set(p.lsx, v('lsy'), p.lsz);
   f.lE.rotation.x = p.lex;
   if (f.rT) { f.rT.rotation.y = v('rfy'); f.lT.rotation.y = v('lfy'); }
-  f.rH.rotation.set(p.rwx, 0, v('rwz'));
-  f.lH.rotation.set(p.lwx, 0, v('lwz'));
+  // rwy / lwy: the wrist's twist, 0 unless a solver set it (gripHand turns the left hand along the handle; see
+  // solvedArms: an exported pose carries it so Blender holds the same hand)
+  f.rH.rotation.set(p.rwx, v('rwy'), v('rwz'));
+  f.lH.rotation.set(p.lwx, v('lwy'), v('lwz'));
   for (const lid of f.lids ?? []) lid.scale.y = 0.05 + 0.95 * Math.min(1, Math.max(0, v('lid')));
   if (f.sleeves?.length) {
     const per = (prev && dt > 0) ? clothDrag(p, prev, dt) : null;

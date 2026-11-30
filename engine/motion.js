@@ -17,7 +17,7 @@ import { buildWorld } from './world.js';
 import { expandMoves, loadClips } from './moves.js';
 import { makeKatana } from './props.js';
 import { loadCharacter } from './library.js';
-import { makeFigure, holdInHand, applyPose, makeMotion, resolveKeys, windowWeight, solveArm, gripHand, smooth } from './figure.js';
+import { makeFigure, holdInHand, applyPose, makeMotion, resolveKeys, windowWeight, solveArm, gripHand, smooth, solvedArms, HAND_STATES } from './figure.js';
 import { lockFeet } from './footlock.js';
 import { loadVoice } from './voice-env.js';
 import * as combat from './combat.js';
@@ -72,7 +72,20 @@ for (const [id, c] of Object.entries(film.cast)) {
   if (film.motion?.lockFeet) motion = lockFeet(motion, DUR, film.motion.lockFeet, perf.gait);
   if (c.hidden) fig.root.visible = false;               // an invisible target (e.g. the tree) the hero looks at
   cast[id] = { id, fig, sword: k.sword, bladeLen: k.length, motion, perf, hidden: !!c.hidden, phase: Object.keys(cast).length * 1.7,
-    demonic: !!c.demonic, glow: c.glow, makeGhost: () => makeFigure(spec) };
+    demonic: !!c.demonic, glow: c.glow, makeGhost: () => makeFigure(spec), eyes: await recipeEyes(c.recipe) };
+}
+// THE EYE LINE of the body that is rendered (the Blender recipe), in the head joint's frame: its "landmarks.eyes",
+// following "extends". The camera aims eye close-ups there; this preview figure's own eyes (0.11 up) are the default.
+// Kojiro's generated head carries its eyes 5 cm lower, and his eye close-up framed his hair (anime duel, 30 Nov).
+async function recipeEyes(name) {
+  for (let i = 0; name && i < 4; i++) {
+    const file = name.endsWith('.json') ? name : `${name}.json`;
+    const r = await fetch(`/library/character-recipes/${file}`).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+    if (!r) return null;
+    if (Array.isArray(r.landmarks?.eyes)) return r.landmarks.eyes;
+    name = r.extends;
+  }
+  return null;
 }
 const ids = Object.keys(cast);
 const other = (id) => cast[ids.find((x) => x !== id)];
@@ -164,7 +177,8 @@ function poseAll(tb) {
   // second is half a frame at 24 fps: long enough to measure a real swing, short enough that the
   // sleeve reacts on the frame the arm moves rather than trailing a frame behind it.
   for (const c of Object.values(cast)) {
-    applyPose(c.fig, poseOf(c, tb), c.motion(Math.max(0, tb - CLOTH_DT)), CLOTH_DT);
+    c.posed = poseOf(c, tb);
+    applyPose(c.fig, c.posed, c.motion(Math.max(0, tb - CLOTH_DT)), CLOTH_DT);
     c.sword.quaternion.identity();
   }
   combat.clashAim(film.clashes, cast, tb);
@@ -175,6 +189,14 @@ function poseAll(tb) {
     if (w > 0) solveArm(c.fig, 'l', c.sword.localToWorld(_v.set(-0.27, -0.018, 0)).clone(), null, w);
     if (w > 0) gripHand(c.fig, 'l', c.sword, w);         // the left hand wraps the end of the handle
     c.fig.root.updateMatrixWorld(true);
+    // THE POSE AS POSED AND SOLVED, for every export to Blender (tools/timeline.mjs, tools/export_motion.mjs): the keyed
+    // pose with the solved arms (solvedArms) and the automatic hand states made explicit (-1 = automatic: the right
+    // hand grips the sword it holds, the left grips inside a two-hand window; Blender's hands took -1 as 'relaxed',
+    // so both hands stood open round the handle in the 29 Nov duel render)
+    const s = { ...c.posed, ...solvedArms(c.fig, c.posed) };
+    if (s.rhand === -1 && c.sword.visible !== false && !c.hidden) s.rhand = HAND_STATES.grip;
+    if (s.lhand === -1 && w >= 0.5) s.lhand = HAND_STATES.grip;
+    c.solved = s;
   }
 }
 
@@ -323,7 +345,7 @@ const worldOf = (o, x = 0, y = 0, z = 0) => o.localToWorld(new THREE.Vector3(x, 
 function joint(c, name) {
   const f = c.fig;
   switch (name) {
-    case 'eyes': return worldOf(f.head, 0, 0.11, 0.06);
+    case 'eyes': return c.eyes ? worldOf(f.head, c.eyes[0], c.eyes[1], c.eyes[2]) : worldOf(f.head, 0, 0.11, 0.06);
     case 'shoulder': return worldOf(f.rS);
     case 'elbow': return worldOf(f.rE);
     case 'wrist': return worldOf(f.rH);
@@ -408,12 +430,12 @@ function rigTarget(b, t, tb, s) {
     let basis = 0;
     if (b.basis === 'facing' && c) { b._basis ??= c.motion(bodyT(worldT(b.t))).ry; basis = b._basis; }
     else if (b.basis === 'target') { const q = hipsOf(b.target ?? subIds[1]); basis = Math.atan2(q.x - P.x, q.z - P.z); }
-    const fov = L('fov', 36), size = L('size', 0.6), span = b.span ?? (b.aim ? 0.6 : 1.8);
+    const fov = L('fov', 36), size = L('size', 0.6) * (b.sizeMul ?? 1), span = b.span ?? (b.aim ? 0.6 : 1.8);   // sizeMul: the hands-in-frame guard
     const tv = Math.tan((fov * Math.PI) / 360), th = tv * (W / H);
     const dist0 = span / size / (2 * tv);
     const solids = [...TREES.filter((x) => !subIds.includes(x.tr.id) || b.guard === 'all').flatMap((x) => x.solids(s)), ...((film.mode ?? 'dawn') === 'dawn' ? world.obstacles : [])];
     const build = (azDeg) => {
-      const a = (azDeg * Math.PI) / 180 + basis, e = (L('elev', 0) * Math.PI) / 180;
+      const a = (azDeg * Math.PI) / 180 + basis, e = ((L('elev', 0) + (b.elevAdd ?? 0)) * Math.PI) / 180;   // elevAdd, azAdd: the face guard
       const dir = new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
       const right = new THREE.Vector3().crossVectors(UP, dir).normalize(), up = new THREE.Vector3().crossVectors(dir, right);
       let [sx, sy] = b.screen ?? [0.5, 0.5];
@@ -430,7 +452,7 @@ function rigTarget(b, t, tb, s) {
       if (pos.y < minY) pos.y = minY;                                                     // never under the sand
       return { pos, look: P.clone().add(off) };
     };
-    const az = L('az', 90);
+    const az = L('az', 90) + (b.azAdd ?? 0);
     let best = build(az);
     if (b.guard !== false) {
       // props out of the lens: swing round the subject (a few degrees at a time) until the line of sight is clear,
@@ -470,6 +492,98 @@ function rigTarget(b, t, tb, s) {
   pos.y = Math.max(0.25, pos.y);                                                     // never under the sand
   return { pos, look, fov: vfov, anchor: center };
 }
+// FACE GUARD (30 Nov, J3): a single's face hidden behind the fighter's OWN arm, sleeve or blade. Measured on the anime
+// duel once the render's arms matched the engine's (88a257e): Musashi's face more than half hidden in 28 of 41 frames
+// of his wind-up single (B4), Kojiro's in 16 of 38 (B16). For each compose beat on ONE fighter at medium or closer,
+// the guard samples the beat, casts rays from the lens to nine points on the face (against both figures and their
+// swords) for a few azimuths on the SAME side of the line and a raised lens, and keeps the one that hides the face
+// least; the planned angle wins ties. film.cameraOpts.faceGuard: false turns it off; a beat's "faceGuard": false keeps
+// its angle. The choices: window.EVENTS.faceGuard (the timeline's "faceGuard").
+const FACE_GUARD = [];
+if (film.cameraOpts?.faceGuard !== false) {
+  const ray = new THREE.Raycaster();
+  const FACE = [[-0.035, 0.07], [0, 0.07], [0.035, 0.07], [-0.04, 0.11], [0, 0.11], [0.04, 0.11], [-0.03, 0.15], [0, 0.15], [0.03, 0.15]];
+  const isIn = (o, root) => { for (let x = o; x; x = x.parent) if (x === root) return true; return false; };
+  const shown = (o) => { for (let x = o; x; x = x.parent) if (x.visible === false) return false; return true; };   // a raycaster hits hidden meshes too
+  const bodies = Object.values(cast).filter((c) => !c.hidden).map((c) => c.fig.root);   // the swords hang from the hands
+  const hiddenFrom = (c, pos) => {                     // share of the face behind something; null = the face looks away
+    const head = c.fig.head, dy = c.eyes ? c.eyes[1] - 0.11 : 0;   // the rendered body's eye line (recipeEyes)
+    head.updateMatrixWorld(true);
+    const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(head.getWorldQuaternion(new THREE.Quaternion()));
+    const centre = head.localToWorld(new THREE.Vector3(0, 0.11 + dy, 0.085));
+    if (fwd.dot(pos.clone().sub(centre).normalize()) < 0.2) return null;
+    let n = 0;
+    for (const [x, y] of FACE) {
+      const p = head.localToWorld(new THREE.Vector3(x, y + dy, 0.085)), dir = p.clone().sub(pos), L = dir.length();
+      ray.set(pos, dir.normalize());
+      ray.far = L + 0.05;
+      const hit = ray.intersectObjects(bodies, true).find((h) => h.object.isMesh && shown(h.object));
+      if (hit && hit.distance < L - 0.02 && !isIn(hit.object, head)) n++;
+    }
+    return n / FACE.length;
+  };
+  for (const b of BEATS) {
+    const subs = b.subjects ?? [], c = cast[subs[0]];
+    const size = Math.max(b.size ?? 0, b.size0 ?? 0, b.size1 ?? 0);
+    if (b.rig !== 'compose' || b.faceGuard === false || !c || c.hidden) continue;
+    if ((b.pair && subs.length > 1 && !b.aim && b.basis !== 'target') || (size < 0.8 && !b.aim)) continue;
+    const az0 = b.az ?? b.az0 ?? 90, side = b.basis === 'target' || b.basis === 'facing';
+    const cands = [];
+    for (const e of [0, 12, -8]) for (const d of [0, 8, -8, 16, -16, 24, -24, 32, -32]) {
+      if (side && (Math.sign(az0 + d) !== Math.sign(az0) || Math.abs(az0 + d) > 75)) continue;   // never across the line
+      cands.push([d, e]);
+    }
+    const S = cands.map(() => ({ bad: 0, sum: 0, n: 0 }));
+    for (let k = 0; k < 8; k++) {
+      const t = b.t + ((b.end - b.t) * (k + 0.5)) / 8, s = worldT(t), tb = bodyT(s);
+      poseAll(tb);
+      if (SOLVER2) for (const tr of TREES) tr.update(s);
+      cands.forEach(([d, e], j) => {
+        b.azAdd = d; b.elevAdd = e;
+        const h = hiddenFrom(c, rigTarget(b, t, tb, s).pos);
+        if (h === null) return;
+        S[j].n++; S[j].sum += h; if (h > 0.5) S[j].bad++;
+      });
+    }
+    const mean = (i) => S[i].sum / Math.max(1, S[i].n);
+    const cost = (i) => S[i].bad * 100 + mean(i) * 80 + Math.abs(cands[i][0]) / 16 + Math.abs(cands[i][1]) / 12;
+    let j = 0;
+    for (let i = 1; i < cands.length; i++) if (cost(i) < cost(j) - 1e-9) j = i;
+    // a new angle must clearly show more face: fewer badly hidden samples, or 15% more of the face on average
+    if (!(S[j].bad < S[0].bad || mean(0) - mean(j) >= 0.15)) j = 0;
+    [b.azAdd, b.elevAdd] = cands[j];
+    // THE HANDS IN FRAME (30 Nov): at the planned size a wind-up took the hands and the sword out of the top of the
+    // frame (duel B16: Kojiro's hands out on 29 of 38 frames, the action happening off screen). With the angle chosen,
+    // the shot is pulled back (size x1 .. x0.6, ONE size for the whole beat: no pumping) until both hands are inside
+    // the frame on all but one sample. Close-ups on a joint ("aim") are left alone: a face fills them on purpose.
+    let mul = 1, out0 = null;
+    if (!b.aim) {
+      for (const m of [1, 0.9, 0.8, 0.7, 0.6]) {
+        b.sizeMul = m;
+        let out = 0;
+        for (let k = 0; k < 8; k++) {
+          const t = b.t + ((b.end - b.t) * (k + 0.5)) / 8, s = worldT(t), tb = bodyT(s);
+          poseAll(tb);
+          const tg = rigTarget(b, t, tb, s);
+          const fw = tg.look.clone().sub(tg.pos).normalize(), r = new THREE.Vector3().crossVectors(fw, UP).normalize();
+          const u = new THREE.Vector3().crossVectors(r, fw), tv = Math.tan((tg.fov * Math.PI) / 360), th = tv * (W / H);
+          if ([c.fig.rH, c.fig.lH].some((hd) => {
+            const d = worldOf(hd).sub(tg.pos), z = d.dot(fw);
+            return z < 0.1 || Math.abs(d.dot(r) / (z * th)) > 0.95 || Math.abs(d.dot(u) / (z * tv)) > 0.95;
+          })) out++;
+        }
+        out0 ??= out;
+        mul = m;
+        if (out <= 1) break;
+      }
+      b.sizeMul = mul;
+    }
+    FACE_GUARD.push({ beat: b.i, who: subs[0], azAdd: b.azAdd, elevAdd: b.elevAdd, hiddenBefore: `${S[0].bad}/${S[0].n}`,
+      hiddenAfter: `${S[j].bad}/${S[j].n}`, meanBefore: +(S[0].sum / Math.max(1, S[0].n)).toFixed(2), meanAfter: +(S[j].sum / Math.max(1, S[j].n)).toFixed(2),
+      ...(out0 !== null ? { sizeMul: mul, handsOutAtPlannedSize: `${out0}/8` } : {}) });
+  }
+}
+window.EVENTS.faceGuard = FACE_GUARD;
 // integrate the spring at 240 Hz with a 1 s pre-roll; the look point is 1.5x stiffer than the body
 console.log('[motion] analysis done, camera', performance.now() | 0);
 const camPath = [];
@@ -530,7 +644,7 @@ const camPath = [];
 }
 const HITS_F = [...contactsF, ...IMPACTS_F];
 // event-driven camera moves (engine/camfx.js): crash zoom, whip pan, Dutch tilt, breathing, shake, rack focus
-const CAMFX = makeCameraMoves(film.cameraMoves, { filmOf: R.filmOf, contacts: contactsF,
+const CAMFX = makeCameraMoves(film.cameraMoves, { filmOf: R.filmOf, bodyFilm: (tb) => R.filmOf(C.filmT(tb)), contacts: contactsF,
   cuts: SOLVER2 ? BEATS.filter((b) => b.cut && b.t > 0).map((b) => b.t) : [] });
 let camFocus = null;                                       // { from, to, k } from a rack-focus move (exported per frame)
 function placeCamera(t) {

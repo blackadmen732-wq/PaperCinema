@@ -1,0 +1,1 @@
+{"id": "ronin-doll-braided", "extends": "ronin-doll.json", "add": [{"part": "doll_hair", "params": {"style": "braided-bun-hair"}}], "face": "face-heart", "note": "doll head with the braided-bun hair (board single-b)"}

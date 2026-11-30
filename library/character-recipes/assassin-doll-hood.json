@@ -1,0 +1,1 @@
+{"id": "assassin-doll-hood", "extends": "assassin-doll.json", "add": [{"part": "doll_hood", "params": {"style": "hood"}}], "face": "face-eyeholes", "note": "doll head under the loose pointed hood (board single-a hood)"}

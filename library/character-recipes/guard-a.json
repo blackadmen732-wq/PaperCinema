@@ -1,0 +1,53 @@
+{
+  "id": "guard-a",
+  "name": "Guard A (indigo)",
+  "extends": "ronin-reference.json",
+  "note": "A castle guard from existing armour parts: hachigane, plain kimono, lamellar sode, do plates, boots. Stock colours (indigo and charcoal card).",
+  "drop": [
+    "hair",
+    "hakama_apron"
+  ],
+  "swap": [
+    {
+      "part": "hachigane"
+    },
+    {
+      "part": "mask_angular"
+    },
+    {
+      "part": "kimono_plain"
+    },
+    {
+      "part": "eri_narrow"
+    },
+    {
+      "part": "obi_plain"
+    },
+    {
+      "part": "kote_narrow"
+    },
+    {
+      "part": "tamoto_narrow"
+    },
+    {
+      "part": "kote_plated"
+    },
+    {
+      "part": "hakama_plain"
+    },
+    {
+      "part": "hakama_shin_plain"
+    },
+    {
+      "part": "boot_plated"
+    }
+  ],
+  "add": [
+    {
+      "part": "do_plates"
+    },
+    {
+      "part": "sode_lamellar"
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+ "note": "Standard humanoid bone names -> our joints (Rig._build_joints, engine/figure.js). Used by the motion import like library/mocap-bonemap.json. Names of the Quaternius rig are unverified (not downloadable from the build container). 'cgspeed' = the MotionBuilder-friendly names of Bruce Hahne's CMU BVH conversion (a REAL BVH: the bridge's first real-file test).",
+ "ours_from": {
+  "hips": "root+hips",
+  "torso": "torso",
+  "upper": "upper",
+  "neck": "neck",
+  "head": "head"
+ },
+ "maps": {
+  "mixamo": {
+   "mixamorig:Hips": "hips",
+   "mixamorig:Spine": "torso",
+   "mixamorig:Spine1": "upper",
+   "mixamorig:Spine2": [
+    "upper",
+    0.4
+   ],
+   "mixamorig:Neck": "neck",
+   "mixamorig:Head": "head",
+   "mixamorig:LeftShoulder": "lC",
+   "mixamorig:LeftArm": "lS",
+   "mixamorig:LeftForeArm": "lE",
+   "mixamorig:LeftHand": "lH",
+   "mixamorig:LeftUpLeg": "lthigh",
+   "mixamorig:LeftLeg": "lshin",
+   "mixamorig:LeftFoot": "lfoot",
+   "mixamorig:LeftToeBase": "ltoe",
+   "mixamorig:RightShoulder": "rC",
+   "mixamorig:RightArm": "rS",
+   "mixamorig:RightForeArm": "rE",
+   "mixamorig:RightHand": "rH",
+   "mixamorig:RightUpLeg": "rthigh",
+   "mixamorig:RightLeg": "rshin",
+   "mixamorig:RightFoot": "rfoot",
+   "mixamorig:RightToeBase": "rtoe"
+  },
+  "unreal": {
+   "pelvis": "hips",
+   "spine_01": "torso",
+   "spine_02": "upper",
+   "spine_03": [
+    "upper",
+    0.4
+   ],
+   "neck_01": "neck",
+   "head": "head",
+   "clavicle_l": "lC",
+   "upperarm_l": "lS",
+   "lowerarm_l": "lE",
+   "hand_l": "lH",
+   "thigh_l": "lthigh",
+   "calf_l": "lshin",
+   "foot_l": "lfoot",
+   "ball_l": "ltoe",
+   "clavicle_r": "rC",
+   "upperarm_r": "rS",
+   "lowerarm_r": "rE",
+   "hand_r": "rH",
+   "thigh_r": "rthigh",
+   "calf_r": "rshin",
+   "foot_r": "rfoot",
+   "ball_r": "rtoe"
+  },
+  "rigify": {
+   "spine": "hips",
+   "spine.001": "torso",
+   "spine.002": "upper",
+   "spine.003": [
+    "upper",
+    0.4
+   ],
+   "neck": "neck",
+   "head": "head",
+   "shoulder.L": "lC",
+   "upper_arm.L": "lS",
+   "forearm.L": "lE",
+   "hand.L": "lH",
+   "thigh.L": "lthigh",
+   "shin.L": "lshin",
+   "foot.L": "lfoot",
+   "toe.L": "ltoe",
+   "shoulder.R": "rC",
+   "upper_arm.R": "rS",
+   "forearm.R": "rE",
+   "hand.R": "rH",
+   "thigh.R": "rthigh",
+   "shin.R": "rshin",
+   "foot.R": "rfoot",
+   "toe.R": "rtoe"
+  },
+  "cgspeed": {
+   "Hips": "hips",
+   "LowerBack": "torso",
+   "Spine": "upper",
+   "Spine1": [
+    "upper",
+    0.4
+   ],
+   "Neck": "neck",
+   "Head": "head",
+   "LeftShoulder": "lC",
+   "LeftArm": "lS",
+   "LeftForeArm": "lE",
+   "LeftHand": "lH",
+   "LeftUpLeg": "lthigh",
+   "LeftLeg": "lshin",
+   "LeftFoot": "lfoot",
+   "LeftToeBase": "ltoe",
+   "RightShoulder": "rC",
+   "RightArm": "rS",
+   "RightForeArm": "rE",
+   "RightHand": "rH",
+   "RightUpLeg": "rthigh",
+   "RightLeg": "rshin",
+   "RightFoot": "rfoot",
+   "RightToeBase": "rtoe"
+  }
+ },
+ "dropped": "fingers, twist helpers, IK/FK control bones; hakama and sleeve joints are cloth driven by the hips and thighs"
+}

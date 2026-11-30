@@ -1,0 +1,17 @@
+{
+ "id": "ronin-basebody",
+ "extends": "ronin-folded-doll.json",
+ "drop": [
+  "torso",
+  "forearm",
+  "thigh",
+  "shin",
+  "armor"
+ ],
+ "add": [
+  {
+   "part": "base_body"
+  }
+ ],
+ "note": "The game-standard Ronin (docs/GAME-STANDARD.md): ONE skinned base body with a UV atlas (diffuse in paper sheets, normal map of folds and stitches) replaces the part-built torso, forearms, hakama legs and robe skirt. Kept as board parts on their sockets: the doll head with its face mask and hair, the collar, the sash knot, the hanging sleeves, hands, tabi, the sword. The upper sleeve stays a board part (it covers the upper arm of the body)."
+}

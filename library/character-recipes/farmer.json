@@ -1,0 +1,56 @@
+{
+  "id": "farmer",
+  "name": "Farmer (retexture of the ronin parts)",
+  "extends": "ronin-reference.json",
+  "note": "No new model: ronin-reference parts, earth-brown kimono (a colour override on the washi sheet), a straw kasa_narrow, tight sleeves and plain trousers in umber card, topknot in sumi, a gaunt mask, no sword. docs/PARTS.md.",
+  "drop": [
+    "katana_sheathed"
+  ],
+  "swap": [
+    {
+      "part": "kasa_narrow"
+    },
+    {
+      "part": "mask_long"
+    },
+    {
+      "part": "topknot",
+      "sheet": "washi_sumi"
+    },
+    {
+      "part": "kimono_layered",
+      "color": {
+        "washi_natural": "#6a5a3c"
+      }
+    },
+    {
+      "part": "sleeve_upper_folded",
+      "color": {
+        "washi_natural": "#6a5a3c"
+      }
+    },
+    {
+      "part": "tamoto_narrow",
+      "sheet": {
+        "card_indigo": "washi_natural"
+      },
+      "color": {
+        "washi_natural": "#6a5a3c"
+      }
+    },
+    {
+      "part": "hakama_plain",
+      "sheet": "card_umber"
+    },
+    {
+      "part": "hakama_shin_plain",
+      "sheet": "card_umber"
+    },
+    {
+      "part": "hakama_apron",
+      "color": {
+        "washi_natural": "#54492f"
+      }
+    }
+  ]
+}

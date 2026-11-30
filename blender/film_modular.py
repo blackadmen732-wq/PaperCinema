@@ -72,6 +72,9 @@ FILM = arg('film', 'sword-mocap')
 TL = json.load(open(os.path.join(REPO, 'output', f'{FILM}.timeline.json')))
 FPS = TL['clock']['fps'] if isinstance(TL.get('clock'), dict) else 24
 FRAMES = TL['frames']
+if arg('slice'):                                  # --slice a-b: only these frames (0-based, b excluded): a quick cloth run
+    _a, _b = (int(x) for x in arg('slice').split('-'))
+    FRAMES = TL['frames'] = TL['frames'][_a:_b]
 f0, f1 = (int(x) for x in arg('frames', f'0-{len(FRAMES) - 1}').split('-'))
 STILLS = sorted({int(v) for v in arg('stills').split(',')}) if arg('stills') else None
 if STILLS:
@@ -159,7 +162,8 @@ for a in TL['actors']:
         continue
     # a film may name a test recipe for one actor (film.cast.<id>.recipe), e.g. a generated head under review,
     # without touching the production character every other film uses
-    rid = FILM_CAST.get(a['id'], {}).get('recipe') or RECIPES.get(a.get('character'), arg('recipe', 'ronin-reference'))
+    _ovr = dict(kv.split('=') for kv in arg('cast-recipe', '').split(',') if '=' in kv)   # --cast-recipe hero=a,target=b: a comparison run
+    rid = _ovr.get(a['id']) or FILM_CAST.get(a['id'], {}).get('recipe') or RECIPES.get(a.get('character'), arg('recipe', 'ronin-reference'))
     path = os.path.join(REPO, 'library', 'character-recipes', rid + '.json')
     if not os.path.exists(path):
         path = os.path.join(REPO, 'library', 'character-recipes', 'ronin-reference.json')
@@ -297,7 +301,7 @@ for aid, rig in rigs.items():
 
 # every switch that changes the solved motion is part of the cache key, so a comparison run can never load
 # motion baked under other settings (and its own bake file, so the two never overwrite each other)
-_variant = ''.join(s_ for s_, on in (('-stiff', flag('stiff-cloth')), ('-nokeep', flag('no-keep-out'))) if on)
+_variant = ''.join(s_ for s_, on in (('-stiff', flag('stiff-cloth')), ('-nokeep', flag('no-keep-out'))) if on) + (('-' + arg('variant')) if arg('variant') else '') + (('-s' + arg('slice')) if arg('slice') else '')
 _stamp = PB.bake_stamp(REPO, FILM, extra=[os.path.abspath(arg('set'))] if arg('set') else []) + _variant
 BAKE_PATH = os.path.join(REPO, 'output', FILM + '.bake' + _variant + '.json')
 BAKE = PB.load(BAKE_PATH, _stamp)
@@ -316,6 +320,11 @@ if BAKE is None:
 else:
     print('[bake] using', BAKE_PATH, '(stamp', _stamp + ')')
 if flag('bake-only'):
+    raise SystemExit(0)
+if flag('cloth-measure'):                       # blender/cloth_measure.py: sleeve and hakama panels vs the body, face cover
+    import cloth_measure as CM
+    CM.run(dict(rigs=rigs, chars=chars, bake=BAKE, TL=TL, cam=cam, cd=cd, sc=sc, FPS=FPS, film=FILM, tag=arg('cloth-measure'),
+                out=os.path.join(REPO, 'output', 'cloth'), stills=int(arg('measure-stills', 0)), reuse=arg('measure-from'), conv=(v3, qcam)))
     raise SystemExit(0)
 if flag('report'):
     for line in PB.report(BAKE, len(FRAMES), cuts=[i_ + 1 for i_, fr_ in enumerate(FRAMES) if fr_.get('cut')]):
@@ -368,8 +377,20 @@ def _beat_subjects(tb):
     return subj
 
 
+def _shot_subjects(fr):
+    """The subjects of the frame's own shot: the timeline names it ("B<n>" = camera beat n). The time lookup below only
+    knows beats with a film time "t"; a fight camera writes body times ("tb"), so for every fight film it found no
+    beat, and a single on one fighter was lifted by BOTH fighters' terrain: Kojiro's eye close-up sat 6.4 cm too high
+    over his sand (the anime duel, f748-769, 30 Nov) and his face slid down the frame."""
+    sid = fr.get('shot')
+    cams = FILMJ.get('camera') or []
+    if isinstance(sid, str) and sid[:1] == 'B' and sid[1:].isdigit() and 0 < int(sid[1:]) <= len(cams):
+        return (cams[int(sid[1:]) - 1] or {}).get('subjects')
+    return None
+
+
 def _terrain_camera(i, fr, c, base):
-    subj = [s for s in (_beat_subjects(float(fr.get('tb', fr.get('t', 0.0)))) or []) if s in base]
+    subj = [s for s in (_shot_subjects(fr) or _beat_subjects(float(fr.get('tb', fr.get('t', 0.0)))) or []) if s in base]
     if not subj:
         subj = [s for s in base if isinstance((fr['actors'].get(s) or {}).get('pose'), dict)]
     if subj:
