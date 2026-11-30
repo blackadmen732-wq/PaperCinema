@@ -417,7 +417,7 @@ function rigTarget(b, t, tb, s) {
     let basis = 0;
     if (b.basis === 'facing' && c) { b._basis ??= c.motion(bodyT(worldT(b.t))).ry; basis = b._basis; }
     else if (b.basis === 'target') { const q = hipsOf(b.target ?? subIds[1]); basis = Math.atan2(q.x - P.x, q.z - P.z); }
-    const fov = L('fov', 36), size = L('size', 0.6), span = b.span ?? (b.aim ? 0.6 : 1.8);
+    const fov = L('fov', 36), size = L('size', 0.6) * (b.sizeMul ?? 1), span = b.span ?? (b.aim ? 0.6 : 1.8);   // sizeMul: the hands-in-frame guard
     const tv = Math.tan((fov * Math.PI) / 360), th = tv * (W / H);
     const dist0 = span / size / (2 * tv);
     const solids = [...TREES.filter((x) => !subIds.includes(x.tr.id) || b.guard === 'all').flatMap((x) => x.solids(s)), ...((film.mode ?? 'dawn') === 'dawn' ? world.obstacles : [])];
@@ -539,8 +539,35 @@ if (film.cameraOpts?.faceGuard !== false) {
     // a new angle must clearly show more face: fewer badly hidden samples, or 15% more of the face on average
     if (!(S[j].bad < S[0].bad || mean(0) - mean(j) >= 0.15)) j = 0;
     [b.azAdd, b.elevAdd] = cands[j];
+    // THE HANDS IN FRAME (30 Nov): at the planned size a wind-up took the hands and the sword out of the top of the
+    // frame (duel B16: Kojiro's hands out on 29 of 38 frames, the action happening off screen). With the angle chosen,
+    // the shot is pulled back (size x1 .. x0.6, ONE size for the whole beat: no pumping) until both hands are inside
+    // the frame on all but one sample. Close-ups on a joint ("aim") are left alone: a face fills them on purpose.
+    let mul = 1, out0 = null;
+    if (!b.aim) {
+      for (const m of [1, 0.9, 0.8, 0.7, 0.6]) {
+        b.sizeMul = m;
+        let out = 0;
+        for (let k = 0; k < 8; k++) {
+          const t = b.t + ((b.end - b.t) * (k + 0.5)) / 8, s = worldT(t), tb = bodyT(s);
+          poseAll(tb);
+          const tg = rigTarget(b, t, tb, s);
+          const fw = tg.look.clone().sub(tg.pos).normalize(), r = new THREE.Vector3().crossVectors(fw, UP).normalize();
+          const u = new THREE.Vector3().crossVectors(r, fw), tv = Math.tan((tg.fov * Math.PI) / 360), th = tv * (W / H);
+          if ([c.fig.rH, c.fig.lH].some((hd) => {
+            const d = worldOf(hd).sub(tg.pos), z = d.dot(fw);
+            return z < 0.1 || Math.abs(d.dot(r) / (z * th)) > 0.95 || Math.abs(d.dot(u) / (z * tv)) > 0.95;
+          })) out++;
+        }
+        out0 ??= out;
+        mul = m;
+        if (out <= 1) break;
+      }
+      b.sizeMul = mul;
+    }
     FACE_GUARD.push({ beat: b.i, who: subs[0], azAdd: b.azAdd, elevAdd: b.elevAdd, hiddenBefore: `${S[0].bad}/${S[0].n}`,
-      hiddenAfter: `${S[j].bad}/${S[j].n}`, meanBefore: +(S[0].sum / Math.max(1, S[0].n)).toFixed(2), meanAfter: +(S[j].sum / Math.max(1, S[j].n)).toFixed(2) });
+      hiddenAfter: `${S[j].bad}/${S[j].n}`, meanBefore: +(S[0].sum / Math.max(1, S[0].n)).toFixed(2), meanAfter: +(S[j].sum / Math.max(1, S[j].n)).toFixed(2),
+      ...(out0 !== null ? { sizeMul: mul, handsOutAtPlannedSize: `${out0}/8` } : {}) });
   }
 }
 window.EVENTS.faceGuard = FACE_GUARD;
