@@ -11,7 +11,7 @@ node tools/timeline.mjs --all                      # every film in film/
 node tools/timeline.mjs film/<name>.json --sub 8 --pretty --step 2
 ```
 
-**Who reads it:** `blender/film_blender.py` (`--timeline`, the default), `tools/camera_check.mjs`,
+**Who reads it:** `blender/film_modular.py` (the film path: `Rig.drive()` replays `frames[].actors[].bones`; `--check-motion` proves the rendered rig matches), `tools/framing_check.mjs`, `blender/film_blender.py` (`--timeline`, the default), `tools/camera_check.mjs`,
 `tools/paper_damage.mjs`, `tools/render_supervisor.mjs`. **Who writes it:** `tools/timeline.mjs` only.
 
 ---

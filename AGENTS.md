@@ -61,6 +61,9 @@ bash tools/film.sh film/<name>.json --from 96 --to 191   # one stretch; frames a
 bash tools/film.sh film/<name>.json --full               # 720x1280 / 48 samples instead of the 360x640 preview
 node tools/timeline.mjs film/<name>.json                  # THE canonical timeline for every renderer (docs/TIMELINE-FORMAT.md)
 node tools/camera_check.mjs film/<name>.json             # score every shot; exit 1 on a rejected camera (docs/ARCHITECTURE.md)
+node tools/framing_check.mjs film/<name>.json            # action shots: lead figure 40%+ of the frame height
+/opt/blender-dl/blender-4.5.16-linux-x64/blender -b -P blender/film_modular.py -- --film <name> --check-motion
+                                                         # ~10 s, no render: the RENDERED rig follows the engine, nothing freezes
 /opt/blender-dl/blender-4.5.16-linux-x64/blender -b -P blender/check_sight.py -- \
   --film <name> --set output/sets/<set>.blend            # does the audience SEE it? blocked by the set,
                                                          # off-frame, or too small to read. CRITICAL on a

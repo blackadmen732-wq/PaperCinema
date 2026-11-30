@@ -12,9 +12,9 @@ Why this file exists. The project had three character systems and the films used
 Every improvement made to the third one (back pleats, blotting, fold darkening) was invisible,
 because it never appeared in a render anyone watched. This connects it.
 
-It is short because nothing had to be invented. `tools/timeline.mjs` already writes, per frame and
-per actor, a `pose` dict of 46 channels, and `Rig.pose()` already takes exactly those channel names
--- both sides descend from engine/figure.js, so the names never diverged. The work was noticing.
+The rig REPLAYS the engine: `tools/timeline.mjs` writes every bone's world transform per frame and
+per actor, and `Rig.drive()` puts the 25-bone rig exactly there (empties and deform bones, both keyed).
+Nothing is solved twice. `--check-motion` proves it on the deformed mesh (blender/check_motion.py).
 """
 import json
 import math
@@ -194,48 +194,113 @@ cam = bpy.data.objects.new('cam', cd)
 sc.collection.objects.link(cam)
 sc.camera = cam
 cam.rotation_mode = 'QUATERNION'
+# THE FILM BACK. The timeline's focal_mm is defined on ONE back for the whole project: 36 x 24 mm,
+# fitted VERTICALLY (docs/TIMELINE-FORMAT.md 3: focal_mm = 12 / tan(fov / 2), fov being three.js's
+# vertical angle). Blender's default is sensor_fit AUTO, which in a 9:16 frame fits the 36 mm side
+# to the frame's HEIGHT - so every vertical film was shot 1.5x wider than the engine framed it
+# (34 degrees became 49) and the cast came out at two thirds of its intended size: 27% of the frame
+# where the preview had 40%. Say which side the focal length is measured against.
+cd.sensor_fit = 'VERTICAL'
+cd.sensor_height = TL.get('coords', {}).get('camera', {}).get('sensor', {}).get('height', 24)
+cd.sensor_width = TL.get('coords', {}).get('camera', {}).get('sensor', {}).get('width', 36)
+cd.clip_start, cd.clip_end = 0.05, 400.0
 
 # ---------------------------------------------------------------- bake the timeline
-# Keyframe every joint empty and the camera on every frame. The rig is empties driving a deform
-# armature (modular_builder.Rig), so keying the empties is what moves the mesh.
-for i in range(f0, f1 + 1):
-    fr = FRAMES[i]
-    bpy.context.scene.frame_set(i + 1)      # ABSOLUTE timeline frame, 1-based
-    for aid, rig in rigs.items():
-        act = fr['actors'].get(aid)
+# THE RIG REPLAYS THE ENGINE'S SKELETON; IT DOES NOT SOLVE ITS OWN.
+#
+# This loop used to call rig.pose(act['pose']) - a second pose solver, ported from engine/figure.js
+# when the engine was simpler - and then key only the joint EMPTIES. Two faults, both measured on
+# sword-mocap, both invisible to tools/shotsheet.sh because it renders one frame at a time:
+#   * the deform bones were set once by sync_bones() and never keyed, so in any multi-frame render
+#     the rigid parts moved and the skinned kimono, hakama and sleeves stayed at the last pose baked
+#     (vertex error up to 76 cm on the body and 128 cm on a sleeve);
+#   * the port had fallen behind the engine: no foot lock, no stride, no soft IK, no left hand on
+#     the grip. Left hand 37-43 cm off the handle, planted feet sliding 1.6-2.3 m.
+# The canonical timeline carries every bone's WORLD transform for every frame (TIMELINE-FORMAT 5),
+# so Rig.drive() puts the rig exactly there and Rig.key() keys empties AND deform bones.
+# blender/check_motion.py proves both, on the deformed mesh, without rendering.
+BONE_INDEX = {n: i for i, n in enumerate(TL['bones']['order'])}
+MISSING = [tb for tb in MB.TIMELINE_BONE.values() if tb not in BONE_INDEX]
+if MISSING:
+    raise SystemExit(f'[film] the timeline has no bone(s) {MISSING}: re-export it with tools/timeline.mjs')
+try:                                    # new keys are linear: the engine has already eased the motion
+    bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'
+except Exception:
+    pass
+
+
+def drive_actor(rig, act):
+    """Put one rig where the timeline says the engine's skeleton is on this frame."""
+    bones = act['bones']
+    world = {}
+    for j, tb in MB.TIMELINE_BONE.items():
+        t = bones[BONE_INDEX[tb]]
+        world[j] = (v3(t[:3]), q3(t[3:7]))
+    return rig.drive(world, sway=(act.get('pose') or {}).get('sway', 0.0))
+
+
+def bake(a, b):
+    """Keyframe the cast, the swords and the camera for timeline frames a..b (Blender frame = n + 1)."""
+    for i in range(a, b + 1):
+        fr = FRAMES[i]
+        n = i + 1                               # ABSOLUTE timeline frame, 1-based
+        for aid, rig in rigs.items():
+            act = fr['actors'].get(aid)
+            if not act or not act.get('bones'):
+                continue
+            drive_actor(rig, act)
+            rig.key(n)
+        for _aid, _sw in swords.items():
+            _act = fr['actors'].get(_aid)
+            if _act and _act.get('weapon'):
+                _w = _act['weapon']
+                _sw.location = v3(_w[:3])
+                _q = q3(_w[3:7])
+                if _sw.rotation_quaternion.dot(_q) < 0.0:
+                    _q.negate()
+                _sw.rotation_quaternion = _q
+                _sw.keyframe_insert('location', frame=n)
+                _sw.keyframe_insert('rotation_quaternion', frame=n)
+        c = fr.get('camera')
+        if c and not arg('lookat'):
+            cam.location = v3(c['pos'])
+            _q = qcam(c['rot'])
+            if cam.rotation_quaternion.dot(_q) < 0.0:
+                _q.negate()
+            cam.rotation_quaternion = _q
+            cd.lens = c.get('focal_mm', 40)
+            cam.keyframe_insert('location', frame=n)
+            cam.keyframe_insert('rotation_quaternion', frame=n)
+            cd.keyframe_insert('lens', frame=n)
+    # The engine's poses are already eased; Blender re-easing them would double the smoothing and the
+    # snap of a cut would soften into a drift. Hold every curve linear between the baked frames.
+    obs = [cam, cd] + list(swords.values())
+    for rig in rigs.values():
+        obs += [rig.rig] + list(rig.J.values())
+    for ob in obs:
+        ad = getattr(ob, 'animation_data', None)
+        act = getattr(ad, 'action', None) if ad else None
         if not act:
             continue
-        rig.pose(act['pose'])                                   # 46 channels, same names both sides
-        for e in rig.J.values():
-            e.keyframe_insert('location')
-            e.keyframe_insert('rotation_euler')
-    for _aid, _sw in swords.items():
-        _act = fr['actors'].get(_aid)
-        if _act and _act.get('weapon'):
-            _w = _act['weapon']
-            _sw.location = v3(_w[:3])
-            _sw.rotation_quaternion = q3(_w[3:7])
-            _sw.keyframe_insert('location')
-            _sw.keyframe_insert('rotation_quaternion')
-    c = fr.get('camera')
-    if c and not arg('lookat'):
-        cam.location = v3(c['pos'])
-        cam.rotation_quaternion = qcam(c['rot'])
-        cd.lens = c.get('focal_mm', 40)
-        cam.keyframe_insert('location')
-        cam.keyframe_insert('rotation_quaternion')
-        cd.keyframe_insert('lens')
+        for fc in getattr(act, 'fcurves', []):
+            for kp in fc.keyframe_points:
+                kp.interpolation = 'LINEAR'
 
-# The engine's poses are already eased; Blender re-easing them would double the smoothing and the
-# snap of a cut would soften into a drift. Hold every curve linear between the baked frames.
-for ob in list(rigs.values()) + list(swords.values()) + [cam, cd]:
-    ad = getattr(ob, 'animation_data', None)
-    act = getattr(ad, 'action', None) if ad else None
-    if not act:
-        continue
-    for fc in getattr(act, 'fcurves', []):
-        for kp in fc.keyframe_points:
-            kp.interpolation = 'LINEAR'
+
+def clear_bake():
+    for rig in rigs.values():
+        rig.clear_keys()
+    for ob in list(swords.values()) + [cam, cd]:
+        ob.animation_data_clear()
+
+
+if flag('check-motion'):
+    # blender/check_motion.py runs this file up to here and takes over: it needs the cast, the swords,
+    # the camera and bake() exactly as a film gets them, and none of the lights or the render.
+    import check_motion
+    sys.exit(check_motion.run(globals()))
+
+bake(f0, f1)
 
 # ---------------------------------------------------------------- the paper slash
 # blender/world/slash_fx.py has had a finished slash in it for weeks and no film ever had one,
@@ -305,10 +370,16 @@ if arg('set'):
             cl.use_offset = True
 elif arg('light'):
     MB.studio(sc, arg('light'))              # --light neutral | cinematic: the old studios, for inspecting
+    if not flag('no-stage'):
+        # No set given: the cast used to stand in a black void with nothing under its feet.
+        import film_stage
+        film_stage.build(sc, TL, f0, f1)
 else:
     # THE DEFAULT. Not a studio: a stage. blender/character/look.py - a mist horizon and a dark floor
     # to stand against, one moon. Measured on frame 60 of sword-mocap, the old default was luma
     # 1% 2 / median 3 / 95% 33: two dim figures in a black void (docs/CHARACTER-LOOK-V2.md).
+    # look.stage() brings its own floor and horizon, so blender/film_stage.py (the plain floor and
+    # backdrop the motion work added for the studio lights) is used on the --light path above.
     import look as _look
     _look.stage(sc)
 # Two rim lights on every actor, set or no set, always behind them from the camera.
