@@ -366,7 +366,10 @@ def PC_Washi_Master(key, name=None, *, scale=1.0, glow=None, color=None, suffix=
         fold_dark=float(spec.get('fold_darkening', 0.25)),
         edge_wear=float(spec.get('edge_wear', 0.15)),
         glow=(tuple(glow[0]), float(glow[1]) * float(spec.get('inner_light', 1.0))) if glow else None,
-        translucent_color=tuple(spec['translucent_color']) if spec.get('translucent_color') else None,
+        # a re-coloured sheet transmits its OWN colour: the sheet's stock translucent colour is warm
+        # cream, and through it a slate robe came out tan
+        translucent_color=(None if color is not None else
+                           tuple(spec['translucent_color']) if spec.get('translucent_color') else None),
         scan=_scan_for(spec),
         seed=_stable_seed(nm), **kw)
     m['pc_washi'] = key

@@ -40,7 +40,7 @@ def _nt(owner):
 
 
 # --------------------------------------------------------------------------- the stage (no set)
-def stage(scene, *, mist=MIST, horizon=1.15, sky=0.012, band=0.42, floor=(0.022, 0.024, 0.030),
+def stage(scene, *, mist=MIST, horizon=2.0, sky=0.010, band=0.42, floor=(0.022, 0.024, 0.030),
           key=2.6, key_color=(0.78, 0.86, 1.0), coll=None):
     """A place to stand when no set was given: a mist band at the horizon, darkness above it, a dark
     paper floor that fades into the mist, and one cool key (a moon) from high front-left.
@@ -63,7 +63,7 @@ def stage(scene, *, mist=MIST, horizon=1.15, sky=0.012, band=0.42, floor=(0.022,
     e[0].position, e[0].color = 0.47, (0.02, 0.02, 0.02, 1)
     e[1].position, e[1].color = 0.50, (1, 1, 1, 1)
     # an exponential fall-off in five stops, so the mist has no top edge
-    for k, v in ((0.12, 0.60), (0.28, 0.30), (0.50, 0.12), (0.75, 0.045), (1.0, sky / max(horizon, 1e-6))):
+    for k, v in ((0.10, 0.52), (0.24, 0.22), (0.45, 0.085), (0.72, 0.030), (1.0, sky / max(horizon, 1e-6))):
         el = e.new(0.5 + band * 0.5 * k)
         el.color = (v, v, v, 1)
     mr = nt.nodes.new('ShaderNodeMapRange')
@@ -120,7 +120,7 @@ def stage(scene, *, mist=MIST, horizon=1.15, sky=0.012, band=0.42, floor=(0.022,
 
 
 # --------------------------------------------------------------------------- rims
-def rims(scene, rig, name, cam=None, *, demonic=False, warm=260.0, cool=170.0, kick=0.0, coll=None):
+def rims(scene, rig, name, cam=None, *, demonic=False, warm=90.0, cool=90.0, kick=0.0, coll=None):
     """Two rim lights on one actor: warm (amber, or crimson for a demon) behind one shoulder, cool
     behind the other.
 
@@ -175,7 +175,7 @@ def _setp(node, name, value):
             pass
 
 
-def grade(scene, bloom=0.6, vignette=0.4, *, black=0.012, white=0.82, contrast='AgX - Medium High Contrast',
+def grade(scene, bloom=0.6, vignette=0.4, *, black=0.012, white=0.64, contrast='AgX - Medium High Contrast',
           exposure=0.0, grain=0.0):
     """Bloom, a black point, a white point, a vignette.
 

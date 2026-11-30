@@ -95,6 +95,8 @@ for a in TL['actors']:
     # where library/characters/<character>.json's colours and accessories now live. The table above is
     # only the fallback for a name nobody has dressed yet.
     rid = a.get('character') or ''
+    # --cast hero=ronin-reference,foe=musashi dresses an actor in any recipe for one render
+    rid = dict(kv.split('=') for kv in arg('cast', '').split(',') if '=' in kv).get(a['id'], rid)
     if not os.path.exists(os.path.join(REPO, 'library', 'character-recipes', rid + '.json')):
         rid = RECIPES.get(a.get('character'), arg('recipe', 'ronin-reference'))
     path = os.path.join(REPO, 'library', 'character-recipes', rid + '.json')

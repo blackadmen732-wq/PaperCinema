@@ -10,7 +10,7 @@
     0.18
   ],
   "glow_strength": 3.0,
-  "lamp_scale": 1.0,
+  "lamp_scale": 0.5,
   "parts": [
     {
       "part": "kasa_wide",
@@ -68,7 +68,7 @@
       "params": {
         "spread": 1.25,
         "reach": 1.06,
-        "fold": 0.034
+        "fold": 0.024
       }
     },
     {

@@ -1,0 +1,164 @@
+{
+  "id": "musashi",
+  "name": "Miyamoto Musashi (film foe)",
+  "extends": "ronin-reference.json",
+  "note": "library/characters/musashi.json carried onto the paper character: slate robe, brown hakama, pale collar, dark obi, a white headband, no kasa, no armour. He was mapped to armoured-warrior, which the 30 Nov review read as a robot; he is an unarmoured swordsman in his own character file, so he is built as one. Slate is lifted slightly from the file's #3d4252 so the folds still read in a low-key frame.",
+  "proportion": "broad",
+  "seed": 11,
+  "lamp_scale": 0.45,
+  "paper": {
+    "washi_natural": {
+      "sheet": "washi_natural",
+      "color": [
+        0.0887,
+        0.1035,
+        0.1604
+      ]
+    },
+    "washi_bleached": {
+      "sheet": "washi_bleached",
+      "color": [
+        0.1167,
+        0.1363,
+        0.211
+      ]
+    },
+    "washi_shade": {
+      "sheet": "washi_shade",
+      "color": [
+        0.056,
+        0.0654,
+        0.1013
+      ]
+    },
+    "musashi_hakama": {
+      "sheet": "washi_natural",
+      "color": [
+        0.1056,
+        0.0723,
+        0.0514
+      ]
+    },
+    "musashi_hakama_lo": {
+      "sheet": "washi_natural",
+      "color": [
+        0.0701,
+        0.0478,
+        0.0348
+      ]
+    },
+    "musashi_collar": {
+      "sheet": "washi_bleached",
+      "color": [
+        0.6939,
+        0.6445,
+        0.5395
+      ]
+    },
+    "musashi_obi": {
+      "sheet": "card_charcoal",
+      "color": [
+        0.0137,
+        0.011,
+        0.0097
+      ]
+    },
+    "musashi_skin": {
+      "sheet": "washi_natural",
+      "color": [
+        0.6906,
+        0.6146,
+        0.483
+      ]
+    },
+    "musashi_band": {
+      "sheet": "washi_bleached",
+      "color": [
+        0.8963,
+        0.855,
+        0.7605
+      ]
+    }
+  },
+  "swap": [
+    {
+      "part": "hachigane",
+      "scale": 1.05,
+      "params": {
+        "material": "musashi_band",
+        "height": 0.045
+      }
+    },
+    {
+      "part": "mask_long",
+      "scale": 1.0,
+      "params": {
+        "material": "musashi_skin"
+      }
+    },
+    {
+      "part": "eri_crossed",
+      "scale": 1.0,
+      "params": {
+        "material": "musashi_collar"
+      }
+    },
+    {
+      "part": "obi_knot",
+      "scale": 1.0,
+      "params": {
+        "material": "musashi_obi",
+        "sash": 0.0
+      }
+    },
+    {
+      "part": "sleeve_upper_folded",
+      "scale": 1.0,
+      "params": {
+        "spread": 0.9,
+        "fold": 0.02
+      }
+    },
+    {
+      "part": "tamoto_wide",
+      "scale": 1.0,
+      "params": {
+        "spread": 0.85,
+        "reach": 0.82,
+        "fold": 0.028,
+        "mouth_glow": 0.4
+      }
+    },
+    {
+      "part": "hand_folded",
+      "scale": 1.0,
+      "params": {
+        "material": "musashi_skin"
+      }
+    },
+    {
+      "part": "hakama_pleated",
+      "scale": 1.0,
+      "params": {
+        "hem": 0.31,
+        "kick": 0.035,
+        "fold": 0.016,
+        "material": "musashi_hakama"
+      }
+    },
+    {
+      "part": "hakama_shin_pleated",
+      "scale": 1.0,
+      "params": {
+        "hem": 0.31,
+        "kick": 0.035,
+        "fold": 0.016,
+        "material": "musashi_hakama_lo"
+      }
+    }
+  ],
+  "drop": [
+    "kataginu",
+    "tassels"
+  ]
+}

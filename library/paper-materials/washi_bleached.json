@@ -19,10 +19,10 @@
   "thickness_mm": 0.35,
   "fold_darkening": 0.22,
   "edge_wear": 0.2,
-  "translucency": 0.4,
+  "translucency": 0.18,
   "inner_light": 1.25,
   "facet_variation": 0.05,
   "shimi": "amber-soak",
-  "note": "Thin, bright, very translucent: sleeves, collar, the sheets meant to glow.",
+  "note": "Thin, bright, very translucent: sleeves, collar, the sheets meant to glow. Translucency cut on 30 Nov (was 0.4): a rim light behind the figure came straight through the robe and the whole back glowed amber; the warm light belongs on the linings.",
   "id": "washi_bleached"
 }
