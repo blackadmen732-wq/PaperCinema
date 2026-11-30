@@ -377,8 +377,20 @@ def _beat_subjects(tb):
     return subj
 
 
+def _shot_subjects(fr):
+    """The subjects of the frame's own shot: the timeline names it ("B<n>" = camera beat n). The time lookup below only
+    knows beats with a film time "t"; a fight camera writes body times ("tb"), so for every fight film it found no
+    beat, and a single on one fighter was lifted by BOTH fighters' terrain: Kojiro's eye close-up sat 6.4 cm too high
+    over his sand (the anime duel, f748-769, 30 Nov) and his face slid down the frame."""
+    sid = fr.get('shot')
+    cams = FILMJ.get('camera') or []
+    if isinstance(sid, str) and sid[:1] == 'B' and sid[1:].isdigit() and 0 < int(sid[1:]) <= len(cams):
+        return (cams[int(sid[1:]) - 1] or {}).get('subjects')
+    return None
+
+
 def _terrain_camera(i, fr, c, base):
-    subj = [s for s in (_beat_subjects(float(fr.get('tb', fr.get('t', 0.0)))) or []) if s in base]
+    subj = [s for s in (_shot_subjects(fr) or _beat_subjects(float(fr.get('tb', fr.get('t', 0.0)))) or []) if s in base]
     if not subj:
         subj = [s for s in base if isinstance((fr['actors'].get(s) or {}).get('pose'), dict)]
     if subj:

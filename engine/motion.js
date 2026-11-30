@@ -72,7 +72,20 @@ for (const [id, c] of Object.entries(film.cast)) {
   if (film.motion?.lockFeet) motion = lockFeet(motion, DUR, film.motion.lockFeet, perf.gait);
   if (c.hidden) fig.root.visible = false;               // an invisible target (e.g. the tree) the hero looks at
   cast[id] = { id, fig, sword: k.sword, bladeLen: k.length, motion, perf, hidden: !!c.hidden, phase: Object.keys(cast).length * 1.7,
-    demonic: !!c.demonic, glow: c.glow, makeGhost: () => makeFigure(spec) };
+    demonic: !!c.demonic, glow: c.glow, makeGhost: () => makeFigure(spec), eyes: await recipeEyes(c.recipe) };
+}
+// THE EYE LINE of the body that is rendered (the Blender recipe), in the head joint's frame: its "landmarks.eyes",
+// following "extends". The camera aims eye close-ups there; this preview figure's own eyes (0.11 up) are the default.
+// Kojiro's generated head carries its eyes 5 cm lower, and his eye close-up framed his hair (anime duel, 30 Nov).
+async function recipeEyes(name) {
+  for (let i = 0; name && i < 4; i++) {
+    const file = name.endsWith('.json') ? name : `${name}.json`;
+    const r = await fetch(`/library/character-recipes/${file}`).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+    if (!r) return null;
+    if (Array.isArray(r.landmarks?.eyes)) return r.landmarks.eyes;
+    name = r.extends;
+  }
+  return null;
 }
 const ids = Object.keys(cast);
 const other = (id) => cast[ids.find((x) => x !== id)];
@@ -332,7 +345,7 @@ const worldOf = (o, x = 0, y = 0, z = 0) => o.localToWorld(new THREE.Vector3(x, 
 function joint(c, name) {
   const f = c.fig;
   switch (name) {
-    case 'eyes': return worldOf(f.head, 0, 0.11, 0.06);
+    case 'eyes': return c.eyes ? worldOf(f.head, c.eyes[0], c.eyes[1], c.eyes[2]) : worldOf(f.head, 0, 0.11, 0.06);
     case 'shoulder': return worldOf(f.rS);
     case 'elbow': return worldOf(f.rE);
     case 'wrist': return worldOf(f.rH);
@@ -494,14 +507,14 @@ if (film.cameraOpts?.faceGuard !== false) {
   const shown = (o) => { for (let x = o; x; x = x.parent) if (x.visible === false) return false; return true; };   // a raycaster hits hidden meshes too
   const bodies = Object.values(cast).filter((c) => !c.hidden).map((c) => c.fig.root);   // the swords hang from the hands
   const hiddenFrom = (c, pos) => {                     // share of the face behind something; null = the face looks away
-    const head = c.fig.head;
+    const head = c.fig.head, dy = c.eyes ? c.eyes[1] - 0.11 : 0;   // the rendered body's eye line (recipeEyes)
     head.updateMatrixWorld(true);
     const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(head.getWorldQuaternion(new THREE.Quaternion()));
-    const centre = head.localToWorld(new THREE.Vector3(0, 0.11, 0.085));
+    const centre = head.localToWorld(new THREE.Vector3(0, 0.11 + dy, 0.085));
     if (fwd.dot(pos.clone().sub(centre).normalize()) < 0.2) return null;
     let n = 0;
     for (const [x, y] of FACE) {
-      const p = head.localToWorld(new THREE.Vector3(x, y, 0.085)), dir = p.clone().sub(pos), L = dir.length();
+      const p = head.localToWorld(new THREE.Vector3(x, y + dy, 0.085)), dir = p.clone().sub(pos), L = dir.length();
       ray.set(pos, dir.normalize());
       ray.far = L + 0.05;
       const hit = ray.intersectObjects(bodies, true).find((h) => h.object.isMesh && shown(h.object));
