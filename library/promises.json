@@ -52,6 +52,24 @@
    "check": "grep -q 'makeGroundMarks' engine/groundfx.js && grep -q 'MARKS?.update' engine/motion.js",
    "status": "kept",
    "evidence": "makeGroundMarks() listens for land and skid; dash-test makes 2 marks (1 land, 1 skid). Dashes already had a wake line."
+  },
+  {
+   "id": "gen3d-real-tripo-api",
+   "said": "2026-11-30",
+   "promise": "tools/gen3d.mjs talks to Tripo's real v3 API (tasks, upload, segment, balance) and reaches it through the proxy, so no credits are wasted on a tool that cannot see its own results.",
+   "why": "Mark added a Tripo key on 30 Nov; the tool asked /v3/task/ (no such endpoint), sent images inline, and Node's fetch bypassed the proxy that injects the key.",
+   "check": "grep -q '/v3/tasks/' tools/gen3d.mjs && grep -q 'v3/mesh/segment' tools/gen3d.mjs && grep -q 'NODE_USE_ENV_PROXY' tools/gen3d.mjs",
+   "status": "kept",
+   "evidence": "node tools/gen3d.mjs balance -> 'the key works. Balance 15 credits ($0.15)' on 30 Nov."
+  },
+  {
+   "id": "character-look-v2",
+   "said": "2026-11-30",
+   "promise": "Mark comes back to a better-looking paper character in a real film frame: values that meet docs/LOOK-TARGET.md (1% luma under 10, median near 50, 95% above 195), the character large in the hero shot, a drawn sword in the hands, and before/after images that prove it.",
+   "why": "Mark, 30 Nov: 'By the time I come back, can you show me better character, better looking one, and everything?' The look target and WHY-IT-LOOKS-FLAT.md say the frames are flat and the character small.",
+   "check": "test -f docs/CHARACTER-LOOK-V2.md && grep -q 'luma' docs/CHARACTER-LOOK-V2.md",
+   "status": "open",
+   "evidence": ""
   }
  ]
 }

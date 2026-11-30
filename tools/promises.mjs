@@ -22,7 +22,9 @@ const ROOT = new URL('..', import.meta.url).pathname;
 
 // ---------------------------------------------------------------- built-in checks
 function checkLimits() {
-  const files = fs.readdirSync(`${ROOT}output`).filter((f) => f.endsWith('.timeline.json'));
+  // A fresh clone has no output/ at all (it is not committed): that is "nothing built yet", not a crash.
+  const files = fs.existsSync(`${ROOT}output`)
+    ? fs.readdirSync(`${ROOT}output`).filter((f) => f.endsWith('.timeline.json')) : [];
   if (!files.length) { console.log('  no timelines built yet (run tools/timeline.mjs) — cannot check'); return true; }
   let bad = 0, worst = null;
   for (const f of files) {
