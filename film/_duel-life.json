@@ -721,30 +721,30 @@
    "rig": "compose",
    "fov": 34,
    "feel": "dolly",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 0,
    "cut": false,
    "subjects": [
     "hero",
     "target"
    ],
-   "az0": 222.742,
-   "az1": 238.742,
+   "az0": 235.127,
+   "az1": 251.127,
    "elev": 5,
-   "size": 0.4,
+   "size": 0.56,
    "screen": [
     0.5,
     0.56
    ],
-   "note": "fight:duel camera: wide face-off, side-on"
+   "note": "fight:duel camera: the face-off, both fighters, along the line"
   },
   {
    "rig": "compose",
    "fov": 30,
    "feel": "locked",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 2.45,
    "cut": true,
    "subjects": [
@@ -754,11 +754,11 @@
    "target": "hero",
    "az": -16,
    "elev": 1,
-   "aim": "head",
+   "aim": "eyes",
    "size": 2,
    "screen": [
     0.5,
-    0.5
+    0.46
    ],
    "note": "fight:duel camera: target's eyes"
   },
@@ -766,8 +766,8 @@
    "rig": "compose",
    "fov": 32,
    "feel": "dolly",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 4.3,
    "cut": true,
    "subjects": [
@@ -788,8 +788,8 @@
    "rig": "compose",
    "fov": 34,
    "feel": "handheld",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 5.303,
    "cut": true,
    "subjects": [
@@ -810,8 +810,8 @@
    "rig": "compose",
    "fov": 32,
    "feel": "dolly",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 6.23,
    "cut": true,
    "subjects": [
@@ -832,8 +832,8 @@
    "rig": "compose",
    "fov": 34,
    "feel": "handheld",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 7.327,
    "cut": true,
    "subjects": [

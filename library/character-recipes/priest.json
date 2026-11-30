@@ -1,0 +1,60 @@
+{
+  "id": "priest",
+  "name": "Priest (retexture of the ronin parts)",
+  "extends": "ronin-reference.json",
+  "note": "White robe and wide sleeves, black hakama, sumi topknot, gaunt mask, no hat, no sword.",
+  "drop": [
+    "hat",
+    "katana_sheathed"
+  ],
+  "swap": [
+    {
+      "part": "mask_long"
+    },
+    {
+      "part": "topknot",
+      "sheet": "washi_sumi"
+    },
+    {
+      "part": "kimono_layered",
+      "sheet": {
+        "washi_natural": "washi_bleached"
+      }
+    },
+    {
+      "part": "sleeve_upper_folded",
+      "sheet": {
+        "washi_natural": "washi_bleached"
+      }
+    },
+    {
+      "part": "hakama_pleated",
+      "sheet": {
+        "washi_natural": "washi_sumi"
+      }
+    },
+    {
+      "part": "hakama_shin_pleated",
+      "sheet": {
+        "washi_natural": "washi_sumi"
+      }
+    },
+    {
+      "part": "hakama_apron",
+      "sheet": {
+        "washi_natural": "washi_sumi"
+      }
+    },
+    {
+      "part": "obi_knot",
+      "sheet": {
+        "washi_shade": "washi_sumi"
+      }
+    }
+  ],
+  "add": [
+    {
+      "part": "tassels"
+    }
+  ]
+}

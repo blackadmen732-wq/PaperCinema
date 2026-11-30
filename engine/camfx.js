@@ -23,11 +23,15 @@ const easeOut = (k) => 1 - (1 - clamp(k, 0, 1)) ** 3;
 
 export const MOVES = ['crash', 'whip', 'dutch', 'breath', 'shake', 'rack'];
 
-/** moves: film.cameraMoves; o = { filmOf(actTime), contacts: [{ t (film clock) }], cuts: [film times] } */
+/** moves: film.cameraMoves; o = { filmOf(actTime), bodyFilm(bodyTime), contacts: [{ t (film clock) }], cuts: [film times] }
+ *  A move's time: t (film clock), act (action clock: through the speed ramps) or tb (BODY clock, the keys': through the
+ *  hit-stops and the ramps; what the fight layer writes, so a whip lands on the cut it was planned for: on the anime duel
+ *  a whip written as film time 26.04 for a body-time cut fired 0.7 s early, in the still face-off, 29 Nov). */
 export function makeCameraMoves(moves, o = {}) {
   const list = (moves ?? []).map((m, i) => {
     let t = m.t;
     if (m.act !== undefined) t = o.filmOf ? o.filmOf(m.act) : m.act;
+    if (m.tb !== undefined) t = o.bodyFilm ? o.bodyFilm(m.tb) : m.tb;
     if (m.at === 'contact') t = o.contacts?.[m.contact ?? 0]?.t;
     if (t === undefined || t === null || !Number.isFinite(t)) throw new Error(`cameraMoves[${i}] (${m.move}): no time (t, act or at: "contact"; at: "contact" needs a blade contact the ENGINE detects - for a contact only the final bake has, give t from output/<film>.bake-events.json)`);
     if (!MOVES.includes(m.move)) throw new Error(`cameraMoves[${i}]: unknown move "${m.move}" (one of ${MOVES.join(', ')})`);

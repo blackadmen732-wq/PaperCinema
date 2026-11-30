@@ -170,8 +170,11 @@ def build_cuff(F, V, cuff_cfg=None):
     cfg = dict(D['cuff'])
     cfg.update(cuff_cfg or {})
     rings = []
-    for d, r in cfg['rings']:
+    weights = []
+    for d, r, *w in cfg['rings']:
         rings.append([F(u * r * 1.0, v * r * 0.84, d) for u, v in OCT])
+        weights += [w[0] if w else 0.0] * len(OCT)
+    cfg['weights'] = weights
     bm = bmesh.new()
     vs = [[bm.verts.new(p) for p in r] for r in rings]
     n = len(vs[0])

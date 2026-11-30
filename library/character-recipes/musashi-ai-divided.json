@@ -1,0 +1,7 @@
+{
+  "id": "musashi-ai-divided",
+  "name": "musashi-ai with a divided hakama (test)",
+  "extends": "musashi-ai.json",
+  "note": "The hakama top cut at the body's middle into two halves, each weighted to its own thigh only (modular_builder.skin_divided). Measured 29 Nov on film/fight-bench: the left half 0.2-0.4 cm into the thigh (was 4.8-5.9), the right half still 4.5-5.9 (the front apron meets the thigh stepping forward); body_sweep: 10-27 hem edges past 2x in lunge-deep / low-dodge (the plain hakama: 0). Opt-in only.",
+  "hakama_divided": true
+}

@@ -252,6 +252,15 @@ def creases(bm, *, inset=0.004, depth=-0.0022, share=1.0, rnd=None):
 
 
 # =========================================================================== build context
+def _rgb(c):
+    """A colour from a recipe: [r, g, b] linear, or '#rrggbb' (sRGB, converted to linear)."""
+    if isinstance(c, str):
+        h = c.lstrip('#')
+        v = [int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4)]
+        return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in v)
+    return tuple(float(x) for x in c)
+
+
 class PartCtx:
     """What a part builder is handed: the collection, the socket it hangs on, materials and a seeded stream."""
 
@@ -265,6 +274,7 @@ class PartCtx:
         self.suffix = suffix
         self.proportion = proportion
         self.overrides = materials or {}
+        self.part_over = {}
         self._mats = {}
         self.socket = Vector((0, 0, 0))
         self.sock = None
@@ -273,10 +283,32 @@ class PartCtx:
         self.joint_req = []        # (joint, parent joint, rest position) a part wants added to the rig (hand_paper)
 
     # ---- materials: one family, world-scale fibre, every sheet from library/paper-materials/
+    # Per-part retexture (recipe entry keys `sheet`, `color`, `pattern`; docs/PARTS.md). The builder sets
+    # `part_over` to the entry's own overrides while it builds that one part, and clears it after.
+    KEEP_SHEETS = ('seam_shadow', 'washi_shade')       # shadow/under sheets: only retextured when named in a map
+
     def mat(self, key, *, glow=None, color=None):
         key = self.overrides.get(key, key)
+        stripes = None
+        po = self.part_over
+        if po:
+            src, plain = key, key not in self.KEEP_SHEETS
+            sh = po.get('sheet')
+            if isinstance(sh, str):
+                key = sh if plain else key
+            elif isinstance(sh, dict):
+                key = sh.get(src, key)
+            c = po.get('color')
+            if isinstance(c, dict):
+                c = c.get(src, c.get(key))
+            if c is not None and (plain or isinstance(po.get('color'), dict)):
+                color = _rgb(c)
+            pt = po.get('pattern')
+            if pt and plain and (not pt.get('sheets') or src in pt['sheets'] or key in pt['sheets']):
+                stripes = (_rgb(pt.get('color', (0.02, 0.02, 0.03))), float(pt.get('bands', 24.0)),
+                           float(pt.get('width', 0.35)))
         return pm.PC_Washi_Master(key, scale=1.0, suffix=self.suffix,
-                                  glow=(self.glow if glow is True else glow), color=color)
+                                  glow=(self.glow if glow is True else glow), color=color, stripes=stripes)
 
     def lit(self, k=1.0):
         """The inner-light response scaled down: big outer sheets take none (form first), sheets seen from
@@ -1034,7 +1066,7 @@ def forearm_folded(ctx, P, rnd):
     bm = bmesh.new()
     skin_rings(bm, [poly_ring(5, r * 1.00, S.z + 0.100, cx=S.x, phase=0.6),
                     poly_ring(5, r, S.z - 0.14, cx=S.x, phase=0.6),
-                    poly_ring(5, r * 0.88, S.z - 0.285, cx=S.x, phase=0.6)])
+                    poly_ring(5, r * 0.88, S.z - 0.262, cx=S.x, phase=0.6)])
     return ctx.add(f'forearm_{"L" if sg > 0 else "R"}', bm,
                    [ctx.mat('washi_natural'), ctx.mat('washi_shade')], thickness=0.005)
 
@@ -1117,6 +1149,7 @@ def hand_paper(ctx, P, rnd):
     cuff = ctx.add(f'wrist_cuff_{sd.upper()}', cbm, [ctx.mat(cfg['material']), ctx.mat('washi_shade')],
                    thickness=cfg['wall'])
     cuff['pc_joint'] = sd + 'T'
+    cuff['pc_cuff_w'] = json.dumps(cfg['weights'])           # per vertex: 0 rides the forearm (T), 1 rides the hand (H)
     return last
 
 

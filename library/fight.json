@@ -1,5 +1,5 @@
 {
- "_about": "The FIGHT VOCABULARY for engine/fight.js (docs/FIGHT.md): what each move of library/moves.json is in a fight. role: attack (a cut or thrust; 'line' = where it lands on the opponent, the cut-clock names of library/cuts.json), parry (meets the blade; 'covers' = the lines it can stop), dodge (takes the body off the line; 'covers'), react (what a struck fighter does), step, bind. key = the beat index the fight times on (an attack's contact, a parry's set guard, a dodge's clear point); left out = the first contact beat (drag 0) or the last beat. hands: 1 = one-handed (no two-hand grip window over it). from = the guard the move starts in (the layer puts the fighter in it before the move). The measured blade and body of every key beat: library/fight-reach.json (node tools/fight_reach.mjs).",
+ "_about": "The FIGHT VOCABULARY for engine/fight.js (docs/FIGHT.md). poses: a pose with hands 1 keeps the left hand off the handle while it is keyed (the two-hand grip windows skip it). moves: what each move of library/moves.json is in a fight. role: attack (a cut or thrust; 'line' = where it lands on the opponent, the cut-clock names of library/cuts.json), parry (meets the blade; 'covers' = the lines it can stop), dodge (takes the body off the line; 'covers'), react (what a struck fighter does), step, bind. key = the beat index the fight times on (an attack's contact, a parry's set guard, a dodge's clear point); left out = the first contact beat (drag 0) or the last beat. hands: 1 = one-handed (no two-hand grip window over it). from = the guard the move starts in (the layer puts the fighter in it before the move). The measured blade and body of every key beat: library/fight-reach.json (node tools/fight_reach.mjs).",
  "rules": {
   "lead": 0.083,
   "react": 0.12,
@@ -9,6 +9,12 @@
   "clashS": 0.6,
   "hitDepth": 0.04,
   "dodgeClear": 0.28
+ },
+ "poses": {
+  "stand-easy": {"hands": 1, "why": "the relaxed carry: the sword hangs in the right hand"},
+  "fall-sit": {"hands": 1},
+  "sit-ground": {"hands": 1},
+  "kneel-push": {"hands": 1, "why": "the left hand pushes off the knee"}
  },
  "moves": {
   "kiri-oroshi": {"role": "attack", "line": "shomen", "hands": 2, "from": "chudan"},
@@ -37,6 +43,7 @@
   "parry-right": {"role": "parry", "covers": ["gyaku-kesa", "tsuki"], "hands": 2, "key": 1},
   "parry-low": {"role": "parry", "covers": ["kiri-age", "yoko"], "hands": 2, "key": 1},
   "leap-cut": {"role": "attack", "line": "shomen", "hands": 2, "from": "jodan"},
-  "knock-flight": {"role": "react", "hands": 1}
+  "knock-flight": {"role": "react", "hands": 1},
+  "get-up": {"role": "react", "hands": 1, "why": "one hand pushes off the ground or the knee: as a two-handed move the grip solver pulled the left hand to the handle at the hip, and the forearm cut 7-9 cm into the thigh and hips (anime duel, 30 Nov)"}
  }
 }

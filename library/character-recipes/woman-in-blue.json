@@ -1,0 +1,81 @@
+{
+  "id": "woman-in-blue",
+  "name": "Woman in blue (retexture of the ronin parts)",
+  "extends": "ronin-reference.json",
+  "note": "Blue kimono, sleeves and long blue skirt (colour overrides on indigo card), crimson sash, sumi hair, no hat, no sword.",
+  "drop": [
+    "hat",
+    "katana_sheathed"
+  ],
+  "swap": [
+    {
+      "part": "topknot",
+      "sheet": "washi_sumi"
+    },
+    {
+      "part": "kimono_layered",
+      "sheet": {
+        "washi_natural": "card_indigo"
+      },
+      "color": {
+        "washi_natural": "#1d4fa8"
+      }
+    },
+    {
+      "part": "sleeve_upper_folded",
+      "sheet": {
+        "washi_natural": "card_indigo"
+      },
+      "color": {
+        "washi_natural": "#1d4fa8"
+      }
+    },
+    {
+      "part": "tamoto_wide",
+      "sheet": {
+        "washi_bleached": "card_indigo"
+      },
+      "color": {
+        "washi_bleached": "#2a60c0"
+      }
+    },
+    {
+      "part": "hakama_pleated",
+      "sheet": {
+        "washi_natural": "card_indigo"
+      },
+      "color": {
+        "washi_natural": "#173f88"
+      }
+    },
+    {
+      "part": "hakama_shin_pleated",
+      "sheet": {
+        "washi_natural": "card_indigo"
+      },
+      "color": {
+        "washi_natural": "#173f88"
+      }
+    },
+    {
+      "part": "hakama_apron",
+      "sheet": {
+        "washi_natural": "card_indigo"
+      },
+      "color": {
+        "washi_natural": "#173f88"
+      }
+    },
+    {
+      "part": "obi_knot",
+      "sheet": {
+        "washi_shade": "washi_crimson"
+      }
+    }
+  ],
+  "add": [
+    {
+      "part": "tassels"
+    }
+  ]
+}
