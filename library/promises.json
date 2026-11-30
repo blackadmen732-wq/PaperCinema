@@ -72,6 +72,24 @@
    "evidence": "Fixed at the root, not by clamping harder: the face landmarks are now built from the head bone's own ORIENTATION (ears on its side axis, nose on its forward axis, dropped by the same 0.25 rad the solver takes back out). The three clips were regenerated; every channel except the five head/neck ones is bit-identical (max change 0.0). hx: -0.6 on 100% of keys -> ranges -0.13..0.23 / -0.15..0.29 / -0.09..0.25. In the film: hx and nx pinned 89% (hero) and 85% (foe) of frames -> 0%; hz pinned 33% -> under 30%. The check reads the clips AND every timeline and fails when any channel is within a milliradian of a limit for more than 30% of frames."
   },
   {
+   "id": "body-never-freezes",
+   "said": "2026-11-30",
+   "promise": "In a multi-frame render the whole character moves: a frame rendered inside a range is the same frame rendered alone, to the millimetre, on every part.",
+   "why": "blender/film_modular.py keyed only the joint empties; the deform bones were set once and never keyed, so across a range the rigid parts moved and the skinned kimono, hakama and sleeves stayed frozen. Review never saw it because tools/shotsheet.sh renders single frames.",
+   "check": "/opt/blender-dl/blender-4.5.16-linux-x64/blender -b -P blender/film_modular.py -- --film sword-mocap --check-motion",
+   "status": "kept",
+   "evidence": "Rig.key() keys the empties AND the 25 deform bones; blender/check_motion.py (FREEZE) bakes a frame alone and inside a range Blender steps through, and compares every deformed vertex. Before (base code, frames 48/60/72): skinned body up to 35.8 cm off, sleeves up to 80.4 cm. After (frames 17/60/184): 0.00 cm rigid, 0.00 cm skinned. The check was proved to fail: with the bone keys removed it reports 28-41 cm and 'the skin travels 0.0 cm'. Needs output/sword-mocap.timeline.json (node tools/timeline.mjs film/sword-mocap.json); takes ~10 s, no render."
+  },
+  {
+   "id": "one-rig-not-two",
+   "said": "2026-11-30",
+   "promise": "The rendered character is posed by the engine's own skeleton from the canonical timeline, not by a second solver: hands stay on the grip and planted feet stay planted, exactly as in the engine.",
+   "why": "Rig.pose was an old port of engine/figure.js with no foot lock, stride, soft IK or two-hand grip, so the film had the left hand 37-43 cm off the handle and planted feet sliding 1.4-2.3 m.",
+   "check": "/opt/blender-dl/blender-4.5.16-linux-x64/blender -b -P blender/film_modular.py -- --film sword-mocap --check-motion",
+   "status": "kept",
+   "evidence": "Rig.drive() places empties and deform bones from the timeline's per-frame world bone transforms (one conversion, docs/TIMELINE-FORMAT.md 3); nothing is re-solved. Measured on the EVALUATED deform armature over all 192 frames of sword-mocap: bone error vs the engine 0.00 cm (before: feet 9-13 cm median, 44 max; left hand 35-41 median, 90 max). Left hand to grip, median: hero 42.7 -> 3.0 cm, foe 36.8 -> 1.8 cm (the engine's own numbers). Planted-foot slide over the film: hero 1.39 / 2.34 m -> 0.18 / 0.18 m, foe 1.80 / 1.69 -> 0.20 / 0.20 m. Still owed, and it is the ENGINE's: the left hand leaves the grip by up to 39 cm on a few frames of the widest cuts."
+  },
+  {
    "id": "character-look-v2",
    "said": "2026-11-30",
    "promise": "Mark comes back to a better-looking paper character in a real film frame: values that meet docs/LOOK-TARGET.md (1% luma under 10, median near 50, 95% above 195), the character large in the hero shot, a drawn sword in the hands, and before/after images that prove it.",
