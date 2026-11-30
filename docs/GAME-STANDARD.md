@@ -63,3 +63,26 @@ walk `35_01`, fall `90_16`, via https://raw.githubusercontent.com/una-dinosauria
 The raw BVH files are NOT committed (only the converted clips in `library/mocap/`). Not yet proved: a real Mixamo, Unreal or Quaternius export
 (left/right and rest-pose conventions are assumed from the names and verified only on CMU).
 
+
+## 6. The base body (A) on the Ronin, with (B) and (C) on it
+Files: `blender/character/base_body.py` (part `base_body`, registered in `part_registry.py`; `modular_builder.build` got a `bound` bind kind for parts that author their own vertex groups),
+`tools/base_body_atlas.py` (paints the maps), `assets/models/base/ronin_base/{diffuse.png,normal.png,atlas.json}`, recipes `ronin-basebody` and `ronin-folded-doll` (today's part-built Ronin with the same doll head, the comparison).
+- **A, the body:** one object, 5 lofted tubes (torso+pelvis, 2 arms, 2 legs; 12 facets around), 2,000 faces for the whole figure, one material, one UV atlas (1024 px), one weight set (each tube weighted to its own bones only). Diffuse = our paper sheets (`washi_natural`, `washi_bleached`, `washi_sumi` colours from `library/paper-materials`) with a per-facet tone and paper fibre; normal map = pleats, the crossed lapel with its cut edge, the sash band, stitched seams, hem and cuff rolls. The limbs overlap the torso (they are not welded): the weights, not geometry, close the joints.
+- **B, head:** the doll head, `doll_hair` and the oval face mask on the face socket (unchanged).
+- **C, board parts kept on their sockets:** upper sleeves, hanging sleeves (tamoto), collar, sash knot, hands, tabi, sword.
+- **D:** the same skeleton; it is driven by the CMU walk and by `film/fight-bench.json` through the normal film chain.
+Renders (270x480 and 480x860, all looked at; `output/` is not committed): `output/base/compare2.png` (turnaround, today's Ronin above, base body below), `output/gs-walk-compare.png` (retargeted walk), `output/gs-fight-compare.png` (fight-bench frames 150-330, 8 frames, face and hands in close-up), `output/base/bb2-sheet.png` (normal strength 0.5).
+`film/gs-walk-base.json`, `gs-walk-folded.json`, `gs-fight-base.json`, `gs-fight-folded.json` reproduce them (`tools/film.sh film/<f>.json --res 270x480 --samples 16 --skip-audit [--from 150 --to 330]`).
+Validator (`part_validator.py`): `ronin-basebody` 489/495. Fails: base body 42 cm from the `chest` socket centre (its limit is 35 cm: a whole-body part is measured like a torso), the doll hair tail self-intersection 1.70 (the existing doll hair, not new), and the FRONT silhouette at 4 poses is 3-8 pieces (arms hang clear of a straight torso; the folded sleeves used to bridge them).
+Magnets: not used on the body (it has no cuff to hold: the wrist and ankle covers are in the atlas). SNAP is used by the doll head and face mask as before; rivets/stitches would be needed only if a separate cuff or sleeve is added at the wrist.
+
+### Which wins where (seen in the renders, not measured beyond the numbers above)
+| | base body | part-built Ronin |
+|---|---|---|
+| joints in motion (walk, fight) | wins: no gaps at the knee, hip, elbow; legs bend as one skin | gaps and plate edges show at hakama hems and sleeves in a lunge |
+| mesh and cost | wins: 2,000 faces for the whole figure incl. head, one material | 1,990 faces but 76 objects and many materials |
+| folds and stitches | wins in detail per pixel, cheap to change (repaint the atlas) | real geometry folds: silhouette and shadows |
+| silhouette and volume (hakama flare, kimono wrap) | loses: a straight tube trouser, no robe skirt, forearm tubes read grey like gloves | wins: the pleated hakama and layered kimono carry the Ronin look |
+| recolour | atlas repaint (`--robe`, `--trousers`, ...) | one sheet name in a recipe |
+| normal map at strength 1.0 | too strong: pleats read as black/white stripes in side light; default now 0.5 | n/a |
+Verdict: use the base body under garments where the garment follows the body (sleeves, trousers, armour liners, a plain kimono) and keep a folded board part wherever the cloth must stand off the body (hakama flare, wide tamoto, skirt, collar). The next step is a robe-skirt board part on the body and wider trouser tubes.
