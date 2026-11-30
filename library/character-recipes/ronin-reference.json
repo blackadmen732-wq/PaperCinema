@@ -1,7 +1,7 @@
 {
   "id": "ronin-reference",
   "name": "Ronin (reference match)",
-  "note": "The locked quality target: built to match research/ref-origami-samurai-standing.jpg — pleated kasa, angular mask, ONE big diagonal kimono sheet (left over right) with a second sheet crossing under it, a standing stepped collar clear of the neck, wide two-tier sleeve bags with open mouths, a proud obi the sheets tuck under, a diagonal robe skirt, and TWO REAL knife-pleated hakama legs with a front split and a flared lower tier.",
+  "note": "The locked quality target: built to match research/ref-origami-samurai-standing.jpg \u2014 pleated kasa, angular mask, ONE big diagonal kimono sheet (left over right) with a second sheet crossing under it, a standing stepped collar clear of the neck, wide two-tier sleeve bags with open mouths, a proud obi the sheets tuck under, a diagonal robe skirt, and TWO REAL knife-pleated hakama legs with a front split and a flared lower tier. LOOK V2 (30 Nov): reshaped against ONE target, the hero crop of Mark's character board (research/look-board-character.webp), low-key: a wide triangle (flared hem, wide sleeve bags, a kataginu shoulder yoke), big diagonal crease_fold planes on every sheet, a red obi with a sash, the kasa pitched 15 degrees forward, and light only inside the sheets.",
   "proportion": "standard",
   "seed": 3,
   "glow": [
@@ -16,9 +16,12 @@
       "part": "kasa_wide",
       "scale": 1.0,
       "params": {
-        "radius": 0.45,
-        "rise": 0.3,
-        "ribs": 24
+        "radius": 0.42,
+        "rise": 0.27,
+        "ribs": 24,
+        "brim_lift": 0.115,
+        "pitch": 15.0,
+        "roll": -3.0
       }
     },
     {
@@ -35,7 +38,10 @@
     },
     {
       "part": "kimono_layered",
-      "scale": 1.0
+      "scale": 1.0,
+      "params": {
+        "fold": 0.013
+      }
     },
     {
       "part": "eri_crossed",
@@ -43,15 +49,27 @@
     },
     {
       "part": "obi_knot",
-      "scale": 1.0
+      "scale": 1.0,
+      "params": {
+        "sash": 0.34
+      }
     },
     {
       "part": "sleeve_upper_folded",
-      "scale": 1.0
+      "scale": 1.0,
+      "params": {
+        "spread": 1.22,
+        "fold": 0.022
+      }
     },
     {
       "part": "tamoto_wide",
-      "scale": 1.0
+      "scale": 1.0,
+      "params": {
+        "spread": 1.25,
+        "reach": 1.06,
+        "fold": 0.034
+      }
     },
     {
       "part": "forearm_folded",
@@ -63,15 +81,32 @@
     },
     {
       "part": "hakama_pleated",
-      "scale": 1.0
+      "scale": 1.0,
+      "params": {
+        "hem": 0.335,
+        "kick": 0.045,
+        "fold": 0.016
+      }
     },
     {
       "part": "hakama_shin_pleated",
+      "scale": 1.0,
+      "params": {
+        "hem": 0.335,
+        "kick": 0.045,
+        "fold": 0.016
+      }
+    },
+    {
+      "part": "kataginu",
       "scale": 1.0
     },
     {
       "part": "hakama_apron",
-      "scale": 1.0
+      "scale": 1.0,
+      "params": {
+        "fold": 0.012
+      }
     },
     {
       "part": "tabi_zori",

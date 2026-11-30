@@ -246,6 +246,66 @@ def creases(bm, *, inset=0.004, depth=-0.0022, share=1.0, rnd=None):
             f.material_index = 1
 
 
+def crease_fold(bm, direction, spacing, depth, *, phase=0.0, jitter=0.0, rnd=None, pin=None, push=None):
+    """Fold REAL creases into a sheet: cut it along parallel lines and zig-zag it between them.
+
+    This is where the character's fold detail comes from. Before it, the whole ronin was 654 faces: a
+    sleeve was six planes, so there was nothing for the fold darkening to darken (it moved pixels by
+    1.2 / 255, measured) and the body read as a column of smooth card. A material cannot draw a fold
+    that the mesh does not have.
+
+    The sheet is cut with bisect planes at each crease line, so there is a row of vertices exactly ON
+    every crease and nowhere else; then every vertex is pushed along its normal by a zig-zag of the
+    distance along `direction` - mountain, valley, mountain. Between two creases the zig-zag is
+    linear, so a flat facet stays a flat facet: big planes, straight creases, no noise, no smoothing.
+    Call it twice with two directions and the planes become the diagonal diamonds of a folded sheet.
+
+    direction  the creases are perpendicular to this (a diagonal gives diagonal folds)
+    spacing    metres between creases: 0.10-0.20 for a sleeve or a skirt gives 3-4 big planes
+    depth      how far a mountain stands proud of a valley, metres (half each way)
+    jitter     0..1 unevenness of the spacing, from the part's seeded stream: folds are asymmetric
+    pin        f(co) -> 0..1, how much a vertex may move: 0 at a seam that must stay shut
+    push       a fixed direction to fold along instead of the vertex normal (a flat panel)
+    """
+    d = Vector(direction).normalized()
+    vals = [v.co.dot(d) for v in bm.verts]
+    if not vals:
+        return bm
+    lo, hi = min(vals), max(vals)
+    rnd = rnd or random.Random(7)
+    knots, t = [], lo + spacing * (0.5 + phase)
+    while t < hi - spacing * 0.3:
+        knots.append(t)
+        t += spacing * (1.0 + jitter * (rnd.random() - 0.5) * 1.2)
+    for t in knots:
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-5,
+                               plane_co=d * t, plane_no=d)
+    bm.normal_update()
+    xs = [lo] + knots + [hi]
+    ys = [0.0] + [(1.0 if i % 2 == 0 else -1.0) for i in range(len(knots))] + [0.0]
+    pv = Vector(push).normalized() if push is not None else None
+    for v in bm.verts:
+        sv = v.co.dot(d)
+        w = 0.0
+        for i in range(len(xs) - 1):
+            if sv <= xs[i + 1] + 1e-9:
+                span = xs[i + 1] - xs[i]
+                w = ys[i] if span < 1e-9 else ys[i] + (ys[i + 1] - ys[i]) * (sv - xs[i]) / span
+                break
+        if pin is not None:
+            w *= max(0.0, min(1.0, pin(v.co)))
+        v.co += (pv if pv is not None else v.normal) * (depth * 0.5 * w)
+    bm.normal_update()
+    return bm
+
+
+def zpin(z0, z1):
+    """A `pin` for crease_fold: 0 at height z0, rising to 1 by z1 (either way up)."""
+    def f(co):
+        return (co.z - z0) / (z1 - z0) if abs(z1 - z0) > 1e-9 else 1.0
+    return f
+
+
 # =========================================================================== build context
 class PartCtx:
     """What a part builder is handed: the collection, the socket it hangs on, materials and a seeded stream."""
@@ -268,9 +328,23 @@ class PartCtx:
 
     # ---- materials: one family, world-scale fibre, every sheet from library/paper-materials/
     def mat(self, key, *, glow=None, color=None):
-        key = self.overrides.get(key, key)
+        # A recipe's `paper` block re-papers a character: a sheet name ("washi_natural": "card_indigo")
+        # or a sheet with its own colour ({"sheet": "washi_natural", "color": [r, g, b]}, linear RGB),
+        # which is how library/characters/*.json colours reach the Blender character.
+        ov = self.overrides.get(key, key)
+        if isinstance(ov, dict):
+            key, color = ov.get('sheet', key), (tuple(ov['color']) if color is None and ov.get('color') else color)
+        else:
+            key = ov
         return pm.PC_Washi_Master(key, scale=1.0, suffix=self.suffix,
                                   glow=(self.glow if glow is True else glow), color=color)
+
+    def lining(self, key='washi_bleached', k=0.5):
+        """The INSIDE face of a sheet, lit by the lantern. This is the look target's rule 3 - 'light lives
+        in cavities, not on sheets' - made literal: ctx.add(lining=...) puts this on the inner surface
+        only, so a sleeve mouth, the collar well and the underside of a hem glow warm while the outside
+        of the very same sheet stays cool, shaded paper."""
+        return self.mat(key, glow=(self.glow[0], self.glow[1] * k))
 
     def lit(self, k=1.0):
         """The inner-light response scaled down: big outer sheets take none (form first), sheets seen from
@@ -286,8 +360,14 @@ class PartCtx:
         return m
 
     # ---- geometry
-    def add(self, name, bm, mats, *, thickness=0.006, flat=True, rim_mat=True, to_camera=True):
-        """Turn a bmesh into a part object: thickness, hard facets, per-facet tone, a cut paper edge."""
+    def add(self, name, bm, mats, *, thickness=0.006, flat=True, rim_mat=True, to_camera=True, lining=None):
+        """Turn a bmesh into a part object: thickness, hard facets, per-facet tone, a cut paper edge.
+        `lining` is a material for the INSIDE surface only (see PartCtx.lining)."""
+        mats = list(mats)
+        if lining is not None:
+            while len(mats) < 2:
+                mats.append(mats[-1])
+            mats.append(lining)
         me = bpy.data.meshes.new(name + self.suffix)
         bm.normal_update()
         bm.to_mesh(me)
@@ -308,6 +388,8 @@ class PartCtx:
             mod.thickness_clamp = 1.0
             if rim_mat and len(me.materials) > 1:
                 mod.material_offset_rim = 1       # the cut edge of the sheet gets its own tone
+            if lining is not None:
+                mod.material_offset = 2           # the second (inner) surface: slot 0 -> slot 2, the lining
         ob['pc_part'] = name
         if not to_camera:          # a lantern inside the paper: it LIGHTS, it is never seen as a white box
             ob.visible_camera = False
@@ -325,7 +407,8 @@ class PartCtx:
 
 # =========================================================================== PARTS: head
 @part('kasa_wide', slot='hat', socket='head_top', bone='head', size=(0.85, 1.15), material='washi_hat',
-      ribs=22, radius=0.40, rise=0.255, brim_lift=0.075, rim_roll=0.013, tags=('reference',),
+      ribs=22, radius=0.40, rise=0.255, brim_lift=0.075, rim_roll=0.013, pitch=0.0, roll=0.0,
+      tags=('reference',),
       proportions=('slim', 'standard', 'broad'))
 def kasa_wide(ctx, P, rnd):
     """Wide pleated kasa: radial ribs from the apex, a folded brim break and a rolled rim (the reference hat)."""
@@ -344,17 +427,27 @@ def kasa_wide(ctx, P, rnd):
     skin_rings(rim, [poly_ring(n, R, zr + P['rim_roll'] * 0.5, flute=0.105, lift=0.016),
                      poly_ring(n, R + P['rim_roll'], zr, flute=0.02),
                      poly_ring(n, R, zr - P['rim_roll'] * 0.9, flute=0.105, lift=0.016)])
-    ctx.add('kasa_rim', rim, [ctx.mat('washi_shade'), ctx.mat('seam_shadow')], thickness=0.0028)
+    kasa_rim = ctx.add('kasa_rim', rim, [ctx.mat('washi_shade'), ctx.mat('seam_shadow')], thickness=0.0028)
     # the shadow under the brim, so the mask sits in a dark cave like the reference
     ring = bmesh.new()
     skin_rings(ring, [poly_ring(n, R * 0.26, zr + 0.075, flute=0.0),
                       poly_ring(n, R * 0.94, zr + 0.004, flute=0.08)])
-    ctx.add('kasa_under', ring, [ctx.mat('seam_shadow')], thickness=0.002, rim_mat=False)
+    under = ctx.add('kasa_under', ring, [ctx.mat('seam_shadow')], thickness=0.002, rim_mat=False)
+    # PITCHED FORWARD (look target, rule 4). A level kasa reads as a parasol and leaves the mask lit;
+    # tipped 12-18 degrees the brim drops over the brow, the face falls into its shadow, and the eye
+    # slits become the brightest thing on the figure. Turned about the socket, so it stays on the head.
+    if P.get('pitch') or P.get('roll'):
+        R3 = (Matrix.Translation(S) @ Matrix.Rotation(math.radians(P.get('pitch', 0.0)), 4, 'X')
+              @ Matrix.Rotation(math.radians(P.get('roll', 0.0)), 4, 'Y') @ Matrix.Translation(-S))
+        for ob in (kasa, kasa_rim, under):
+            ob.data.transform(R3)
+            pm.add_facet_attribute(ob, seed=rnd.randint(0, 9999))     # rest positions moved: re-bake
     return kasa
 
 
 @part('kasa_narrow', slot='hat', socket='head_top', bone='head', size=(0.85, 1.15), material='washi_hat',
-      ribs=16, radius=0.29, rise=0.235, brim_lift=0.085, rim_roll=0.011, proportions=('slim', 'standard'))
+      ribs=16, radius=0.29, rise=0.235, brim_lift=0.085, rim_roll=0.011, pitch=0.0, roll=0.0,
+      proportions=('slim', 'standard'))
 def kasa_narrow(ctx, P, rnd):
     """Narrow travelling kasa: fewer, deeper ribs and a tight rim — reads in a close-up without hiding the face."""
     return kasa_wide(ctx, P, rnd)
@@ -383,7 +476,7 @@ def hachigane(ctx, P, rnd):
 
 
 @part('mask_angular', slot='face', socket='face', bone='head', size=(0.9, 1.12), material='washi_natural',
-      length=0.205, width=0.134, ridge=0.046, slit=0.014, tags=('reference',),
+      length=0.205, width=0.134, ridge=0.046, slit=0.014, eye_z=-0.006, eye_glow=26.0, tags=('reference',),
       proportions=('slim', 'standard', 'broad'))
 def mask_angular(ctx, P, rnd):
     """Angular folded face: a nose ridge down the centre, flat cheek planes, a cut chin and two eye slits."""
@@ -406,17 +499,24 @@ def mask_angular(ctx, P, rnd):
          (4, 7, 12), (5, 13, 8), (10, 12, 14, 11), (11, 14, 13)]
     bm = shell(P3, F)
     creases(bm, inset=0.0035, depth=-0.0018, share=0.55, rnd=rnd)
-    face = ctx.add('face_mask', bm, [ctx.mat(P.get('material', 'washi_natural'), glow=True), ctx.mat('washi_shade')],
+    # NO GLOW ON THE MASK. It used to carry glow=True, so the whole face was a self-lit peach box whose
+    # only features were two crease lines, and the eye slits - the one thing meant to burn - were lost
+    # against it. The mask is plain shaded paper now; what lights the face is what leaks out of the eyes.
+    face = ctx.add('face_mask', bm, [ctx.mat(P.get('material', 'washi_natural')), ctx.mat('washi_shade')],
                    thickness=0.0075)
+    # The slits sat at mid + 0.052: on the FOREHEAD, level with the kasa brim, which is why no camera
+    # ever saw them. They are at eye height now (just under the brow fold, on the cheek plane).
+    ez = mid + P.get('eye_z', -0.006)
+    ey = -r * 0.93 - 0.004
     # eye slits: a cut through the sheet, the lantern burning out of it
     for sgn in (1, -1):
         ctx.add(f'eye_{"L" if sgn > 0 else "R"}',
-                box(sgn * w * 0.46, -r * 0.86, mid + 0.052, 0.062, 0.016, P['slit'],
-                    rot=(0, sgn * 0.26, sgn * -0.22)), [ctx.emit('eye', 26.0)], thickness=0.0)
+                box(sgn * w * 0.44, ey + 0.012, ez, 0.064, 0.020, P['slit'],
+                    rot=(0, sgn * 0.26, sgn * -0.30)), [ctx.emit('eye', P.get('eye_glow', 26.0))], thickness=0.0)
         # the cut: a dark slot behind the slit, so the eye is a HOLE in the sheet, not a painted mark
         ctx.add(f'eye_slot_{"L" if sgn > 0 else "R"}',
-                box(sgn * w * 0.46, -r * 0.58, mid + 0.052, 0.076, 0.030, P['slit'] * 2.4,
-                    rot=(0, sgn * 0.26, sgn * -0.22)), [ctx.mat('seam_shadow')], thickness=0.0)
+                box(sgn * w * 0.44, ey + 0.026, ez, 0.078, 0.030, P['slit'] * 2.4,
+                    rot=(0, sgn * 0.26, sgn * -0.30)), [ctx.mat('seam_shadow')], thickness=0.0)
         # a crease running from the eye slit down to the jaw, the way a folded mask is scored
         ctx.add(f'eye_crease_{"L" if sgn > 0 else "R"}',
                 box(sgn * w * 0.60, -r * 0.80, chin + 0.095, 0.010, 0.012, 0.115,
@@ -425,7 +525,8 @@ def mask_angular(ctx, P, rnd):
 
 
 @part('mask_long', slot='face', socket='face', bone='head', size=(0.9, 1.12), material='washi_bleached',
-      length=0.235, width=0.112, ridge=0.052, slit=0.012, proportions=('slim', 'standard'))
+      length=0.235, width=0.112, ridge=0.052, slit=0.012, eye_z=-0.006, eye_glow=26.0,
+      proportions=('slim', 'standard'))
 def mask_long(ctx, P, rnd):
     """A longer, narrower mask with a deeper nose ridge: the gaunt ronin read."""
     return mask_angular(ctx, P, rnd)
@@ -470,7 +571,7 @@ def neck_column(ctx, P, rnd):
     S = ctx.socket
     bm = bmesh.new()
     skin_rings(bm, [poly_ring(5, P['radius'] * 1.12, S.z - 0.06), poly_ring(5, P['radius'], S.z + 0.055)])
-    return ctx.add('neck', bm, [ctx.mat('washi_shade', glow=True), ctx.mat('seam_shadow')], thickness=0.005)
+    return ctx.add('neck', bm, [ctx.mat('washi_shade'), ctx.mat('seam_shadow')], thickness=0.005)
 
 
 # =========================================================================== the folded-sheet frame
@@ -599,7 +700,7 @@ def asset_part(name, *, slot, socket, file, height, bone=None, bones=None, rigid
             path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), path)
         bm = asset_bmesh(path, target_faces=P['target_faces'], scale=P['height'],
                          align=P['align'], socket=ctx.socket)
-        return ctx.add(name, bm, [ctx.mat(P.get('material', material), glow=ctx.lit(0.06)),
+        return ctx.add(name, bm, [ctx.mat(P.get('material', material)),
                                   ctx.mat('washi_shade')], thickness=0.008)
     return _built
 
@@ -814,6 +915,11 @@ def kimono_layered(ctx, P, rnd):
                     ue + Vector((0.045, 0, 0)), ue + Vector((-0.004, 0, 0))]
             ctx.add('kimono_seam', panel([tuple(p) for p in slot]), [ctx.mat('seam_shadow')],
                     thickness=0.0015, rim_mat=False)
+        # two big diagonal folds across each sheet, running WITH the lapel: the chest and the back yoke
+        # were one flat plane each, which is what read as 'slabs' from behind
+        tidy(bm)
+        crease_fold(bm, (sg * 0.62, 0.0, 1.0), 0.105, P.get('fold', 0.013), phase=0.15 if over else 0.4,
+                    jitter=0.5, rnd=rnd, pin=zpin(1.00, 1.10))
         ctx.add(f'kimono_{tag}', tidy(bm),
                 [ctx.mat(main if over else 'washi_bleached'), ctx.mat('washi_shade')],
                 thickness=0.010)
@@ -890,21 +996,25 @@ OBI_OUTLINE = [(-0.60, -1.0), (0.60, -1.0), (1.0, -0.42), (1.0, 0.42), (0.60, 1.
                (-1.0, 0.42), (-1.0, -0.42)]
 
 
-@part('obi_knot', slot='obi', socket='obi', bone='torso', size=(0.9, 1.1), material='washi_shade',
-      height=0.125, knot=0.085, cord=True, tags=('reference',), proportions=('slim', 'standard', 'broad'))
+@part('obi_knot', slot='obi', socket='obi', bone='torso', size=(0.9, 1.1), material='washi_red',
+      height=0.125, knot=0.085, cord=True, sash=0.0, tags=('reference',), proportions=('slim', 'standard', 'broad'))
 def obi_knot(ctx, P, rnd):
     """The sash: a wide flat band standing proud of the robe (the sheets tuck under it), a second diagonal pass over it, a folded knot with two tails, and a thin cord."""
     h = P['height']
     z0 = OBI_Z[0]
+    # RED. The look target is explicit: red is the ONLY saturated colour on the figure, and it lives on
+    # the obi, the cords and the sash. This was washi_shade with an indigo cord - no red anywhere.
+    red = P.get('material', 'washi_red')
+    red2 = P.get('material', 'washi_red_deep')
     bm = bmesh.new()
     skin_rings(bm, [outline_ring(OBI_OUTLINE, z0, OBI_HW, OBI_HD),
                     outline_ring(OBI_OUTLINE, z0 + h, OBI_HW, OBI_HD)])
-    band = ctx.add('obi', tidy(bm), [ctx.mat('washi_shade'), ctx.mat('seam_shadow')], thickness=0.012)
+    band = ctx.add('obi', tidy(bm), [ctx.mat(red2), ctx.mat('seam_shadow')], thickness=0.012)
     # the second pass of the strip: narrower and a full step proud, so the sash reads as stacked paper
     bm2 = bmesh.new()
     skin_rings(bm2, [outline_ring(OBI_OUTLINE, z0 + h * 0.24, OBI_HW + 0.013, OBI_HD + 0.013),
                      outline_ring(OBI_OUTLINE, z0 + h * 0.76, OBI_HW + 0.013, OBI_HD + 0.013)])
-    ctx.add('obi_wrap2', tidy(bm2), [ctx.mat('washi_natural'), ctx.mat('seam_shadow')], thickness=0.010)
+    ctx.add('obi_wrap2', tidy(bm2), [ctx.mat(red), ctx.mat('seam_shadow')], thickness=0.010)
     # the knot: a flat folded diamond on the front-left, with two tails folded out from under it
     k = P['knot']
     yk = -OBI_HD - 0.026
@@ -915,7 +1025,21 @@ def obi_knot(ctx, P, rnd):
          (xk - 0.030, yk + 0.002, zk - 0.004), (xk + 0.006, yk + 0.002, zk - 0.016),
          (xk - 0.040, yk - 0.004, zk - k * 1.75), (xk - 0.082, yk - 0.004, zk - k * 1.55)],
         [(0, 1, 2, 3), (4, 5, 6, 7)])),
-        [ctx.mat('washi_natural'), ctx.mat('seam_shadow')], thickness=0.008)
+        [ctx.mat(red), ctx.mat('seam_shadow')], thickness=0.008)
+    # the sash: two long tails of the same red strip falling from the knot down the left hip, each
+    # folded once on the diagonal - the one loose, asymmetric line on an otherwise symmetric figure
+    sl = P.get('sash', 0.0)
+    if sl:
+        xs0, ys0 = OBI_HW + 0.012, -OBI_HD * 0.45
+        for i, (dx, dy, ln, wd) in enumerate(((0.050, -0.030, sl, 0.052), (0.020, 0.040, sl * 0.72, 0.044))):
+            top = Vector((xs0, ys0 + dy * 0.3, zk + 0.01))
+            mid = top + Vector((dx * 0.55 + 0.030, dy * 0.6, -ln * 0.48))
+            end = top + Vector((dx + 0.015, dy, -ln))
+            wv = Vector((0.0, wd, 0.0))
+            pts = [tuple(top - wv * 0.4), tuple(top + wv * 0.4), tuple(mid + wv * 0.55), tuple(mid - wv * 0.55),
+                   tuple(end + wv * 0.25 + Vector((0, 0, 0.03))), tuple(end - wv * 0.5)]
+            ctx.add(f'obi_sash_{i}', tidy(shell(pts, [(0, 1, 2, 3), (3, 2, 4, 5)])),
+                    [ctx.mat(red), ctx.mat('washi_red_deep')], thickness=0.006)
     # the knot itself: the strip passed once round the sash — a keeper loop standing proud, slightly askew
     yo = -OBI_HD - 0.006
     lp = []
@@ -923,17 +1047,17 @@ def obi_knot(ctx, P, rnd):
         lp += [(xk + dx + lean, yo, z0 + h + 0.012), (xk + dx + lean, yo - 0.030, z0 + h + 0.004),
                (xk + dx - lean, yo - 0.030, z0 - 0.004), (xk + dx - lean, yo, z0 - 0.012)]
     ctx.add('obi_knot', tidy(shell(lp, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6)])),
-            [ctx.mat('washi_shade'), ctx.mat('seam_shadow')], thickness=0.010)
+            [ctx.mat(red2), ctx.mat('seam_shadow')], thickness=0.010)
     z0, z1 = OBI_Z[0] + 0.050, OBI_Z[0] + P['height'] + 0.030
     yk = OBI_HD + 0.016
     ctx.add('koshiita', tidy(shell([(-0.090, yk + 0.006, z0), (0.090, yk + 0.006, z0),
                                     (0.058, yk - 0.020, z1), (-0.058, yk - 0.020, z1)], [(0, 1, 2, 3)])),
-            [ctx.mat('card_indigo'), ctx.mat('seam_shadow')], thickness=0.012)
+            [ctx.mat('washi_shade'), ctx.mat('seam_shadow')], thickness=0.012)
     if P['cord']:
         cord = bmesh.new()
         skin_rings(cord, [outline_ring(OBI_OUTLINE, z0 + h * 0.44, OBI_HW + 0.022, OBI_HD + 0.022),
                           outline_ring(OBI_OUTLINE, z0 + h * 0.56, OBI_HW + 0.022, OBI_HD + 0.022)])
-        ctx.add('obi_cord', tidy(cord), [ctx.mat('card_indigo'), ctx.mat('seam_shadow')], thickness=0.008)
+        ctx.add('obi_cord', tidy(cord), [ctx.mat('card_charcoal'), ctx.mat('seam_shadow')], thickness=0.008)
     return band
 
 
@@ -941,12 +1065,12 @@ def obi_knot(ctx, P, rnd):
       height=0.095, knot=0.055, cord=False, proportions=('standard', 'broad'), tags=('armour',))
 def obi_plain(ctx, P, rnd):
     """A flat battle sash with a small knot and no cord: the armoured warrior's belt."""
-    return obi_knot(ctx, P, rnd)
+    return obi_knot(ctx, dict(P, material=P.get('material', 'card_charcoal')), rnd)
 
 
 # =========================================================================== PARTS: arms
 @part('sleeve_upper_folded', slot='sleeve_upper', socket=['shoulder.L', 'shoulder.R'], bone=None,
-      size=(0.9, 1.15), material='washi_natural', spread=1.0, step=0.016,
+      size=(0.9, 1.15), material='washi_natural', spread=1.0, step=0.016, fold=0.0,
       proportions=('slim', 'standard', 'broad'))
 def sleeve_upper_folded(ctx, P, rnd):
     """Upper sleeve: the top tier of the sleeve cone — six big planes fanning out from under the shoulder sheet, cut off on a diagonal so the hanging bag steps out from beneath it."""
@@ -956,13 +1080,19 @@ def sleeve_upper_folded(ctx, P, rnd):
     bot = sleeve_ring([c * (0.6 + 0.4 * P['spread']) for c in cut], S, sg, P['spread'], P['step'])
     bm = bmesh.new()
     skin_rings(bm, [top, bot], cap_first=True)
+    tidy(bm)
+    if P.get('fold', 0.0):
+        # big diagonal planes: the creases run down and back across the cone, pinned shut at the shoulder
+        crease_fold(bm, (sg * 0.55, 0.35, -1.0), 0.085 * (0.7 + 0.3 * P['spread']), P['fold'], phase=0.1,
+                    jitter=0.6, rnd=rnd, pin=zpin(S.z - 0.03, S.z - 0.10))
     return ctx.add(f'sleeve_upper_{"L" if sg > 0 else "R"}', tidy(bm),
                    [ctx.mat(P.get('material', 'washi_natural')), ctx.mat('washi_shade')],
-                   thickness=0.010)
+                   thickness=0.010, lining=ctx.lining('washi_shade', 0.35))
 
 
 @part('kote_narrow', slot='sleeve_upper', socket=['shoulder.L', 'shoulder.R'], bone=None, size=(0.9, 1.1),
-      material='card_indigo', spread=0.42, step=0.010, proportions=('standard', 'broad'), tags=('armour',))
+      material='card_indigo', spread=0.42, step=0.010, fold=0.0, proportions=('standard', 'broad'),
+      tags=('armour',))
 def kote_narrow(ctx, P, rnd):
     """A tight armoured sleeve: the same cone with almost no flare, so the shoulder plate reads instead."""
     return sleeve_upper_folded(ctx, P, rnd)
@@ -970,7 +1100,8 @@ def kote_narrow(ctx, P, rnd):
 
 @part('tamoto_wide', slot='sleeve_hanging', socket=['elbow.L', 'elbow.R'], rigid=False,
       bones=['lC', 'lSleeve'], skin='hang', size=(0.85, 1.2), material='washi_bleached',
-      spread=1.0, reach=1.0, cuff=0.07, tags=('reference',), proportions=('slim', 'standard', 'broad'))
+      spread=1.0, reach=1.0, cuff=0.07, fold=0.0, mouth_glow=0.55, tags=('reference',),
+      proportions=('slim', 'standard', 'broad'))
 def tamoto_wide(ctx, P, rnd):
     """The wide hanging sleeve as a SEPARATE folded bag: it flares out and down from under the upper sleeve to a big slanted OPEN mouth with a turned-back cuff and a low folded corner behind."""
     S0, sg = ctx.socket, ctx.side
@@ -984,9 +1115,20 @@ def tamoto_wide(ctx, P, rnd):
     c0 = sleeve_ring(reach - P['cuff'], S, sg, sp, 0.011)
     c1 = sleeve_ring(reach + 0.004, S, sg, sp, 0.011)
     skin_rings(bm, [c0, c1])
+    tidy(bm)
+    if P.get('fold', 0.0):
+        # 3-4 big diagonal planes per bag, in two crossing directions so they meet in diamonds, deeper
+        # toward the mouth and shut at the top where the bag disappears under the upper sleeve
+        ztop = max(p[2] for p in top)
+        pin = zpin(ztop - 0.01, ztop - 0.14)
+        crease_fold(bm, (sg * 0.50, 0.30, -1.0), 0.125 * reach, P['fold'], phase=0.0, jitter=0.7, rnd=rnd, pin=pin)
+        crease_fold(bm, (sg * -0.25, -0.75, -1.0), 0.170 * reach, P['fold'] * 0.75, phase=0.3, jitter=0.7,
+                    rnd=rnd, pin=pin)
+    # The OUTSIDE takes no light of its own any more (it carried glow=lit(0.10): the whole bag glowed
+    # pink). The INSIDE is the lantern-lit lining, so the open mouth is where the warm light is.
     ob = ctx.add(f'tamoto_{"L" if sg > 0 else "R"}', tidy(bm),
-                 [ctx.mat(P.get('material', 'washi_bleached'), glow=ctx.lit(0.10)), ctx.mat('washi_shade')],
-                 thickness=0.009)
+                 [ctx.mat(P.get('material', 'washi_bleached')), ctx.mat('washi_shade')],
+                 thickness=0.009, lining=ctx.lining('washi_bleached', P.get('mouth_glow', 0.55)))
     g = sleeve_point(1, reach * 0.9, S, sg, sp)
     ctx.add(f'tamoto_glow_{"L" if sg > 0 else "R"}',
             box(S.x + sg * 0.05 * sp, 0.0, g[2] + 0.05, 0.06 * sp + 0.02, 0.09 * sp + 0.03, 0.012),
@@ -996,7 +1138,8 @@ def tamoto_wide(ctx, P, rnd):
 
 @part('tamoto_narrow', slot='sleeve_hanging', socket=['elbow.L', 'elbow.R'], rigid=False,
       bones=['lE', 'lS', 'lT'], size=(0.85, 1.2), material='card_indigo',
-      spread=0.42, reach=0.66, cuff=0.045, proportions=('standard', 'broad'), tags=('armour',))
+      spread=0.42, reach=0.66, cuff=0.045, fold=0.0, mouth_glow=0.3, proportions=('standard', 'broad'),
+      tags=('armour',))
 def tamoto_narrow(ctx, P, rnd):
     """A short cut-down sleeve for fighting: the same folded bag, tight to the arm and ending above the wrist."""
     return tamoto_wide(ctx, dict(P, material='card_indigo'), rnd)
@@ -1066,12 +1209,98 @@ def hand_folded(ctx, P, rnd):
     pts += [th0, th1, th2, (x + sg * 0.030, -0.030, z - 0.050)]
     F += [(i, i + 1, i + 2, i + 3)]
     return ctx.add(f'hand_{"L" if sg > 0 else "R"}', shell(pts, F),
-                   [ctx.mat('washi_natural', glow=True), ctx.mat('washi_shade')], thickness=0.005)
+                   [ctx.mat('washi_natural'), ctx.mat('washi_shade')], thickness=0.005)
+
+
+# The sword handle's direction in a hand's own frame. engine/figure.js GRIP_AXIS is (0, -0.707, 0.707)
+# in three.js; T() maps that to Blender (0, -0.707, -0.707): forward and down out of the wrist.
+GRIP_AXIS = (0.0, -0.7071, -0.7071)
+
+
+@part('hand_fist', slot='hand', socket=['hand.L', 'hand.R'], bone=None, size=(0.9, 1.15),
+      material='washi_natural', radius=0.033, width=0.088, proportions=('slim', 'standard', 'broad'),
+      tags=('grip',))
+def hand_fist(ctx, P, rnd):
+    """A CLOSED fist round the sword handle: four fingers folded into one hexagonal tube about the grip axis, the back of the hand a flat plate, the thumb laid over the top."""
+    S, sg = ctx.socket, ctx.side
+    a = Vector(GRIP_AXIS).normalized()
+    u = Vector((1.0, 0.0, 0.0))
+    v = a.cross(u).normalized()                       # up-and-forward, across the handle
+    r, w = P['radius'], P['width']
+    c = Vector((S.x, S.y, S.z - 0.008))
+    # the tube: six planes round the handle. The knuckle side (outboard, away from the body) stands
+    # proud, the palm side sits tight; both ends are open, so the tsuka passes straight through.
+    rings = []
+    for end in (-0.5, 0.5):
+        ring = []
+        for i in range(6):
+            t = math.pi / 6 + i * math.pi / 3
+            rr = r * (1.22 if math.cos(t) * sg > 0.3 else 1.0)
+            ring.append(tuple(c + a * (w * end) + u * (rr * math.cos(t)) + v * (rr * math.sin(t))))
+        rings.append(ring)
+    bm = bmesh.new()
+    skin_rings(bm, rings)
+    # the back of the hand: one plate from the wrist down onto the knuckles
+    wz = Vector((S.x, S.y + 0.004, S.z + 0.045))
+    k0 = c + u * (sg * r * 1.25) - a * (w * 0.46) + v * (r * 0.55)
+    k1 = c + u * (sg * r * 1.25) + a * (w * 0.46) + v * (r * 0.55)
+    join(bm, shell([tuple(wz + Vector((sg * 0.022, -0.024, 0))), tuple(wz + Vector((sg * 0.022, 0.026, 0))),
+                    tuple(k0), tuple(k1)], [(0, 1, 2, 3)]))
+    # the thumb: a blade over the top of the handle, pointing at the guard
+    t0 = c + v * (r * 1.12) - a * (w * 0.30) - u * (sg * 0.012)
+    join(bm, shell([tuple(t0 - u * 0.012), tuple(t0 + u * 0.012), tuple(t0 + a * (w * 0.62) + u * 0.008 + v * 0.004),
+                    tuple(t0 + a * (w * 0.62) - u * 0.008 + v * 0.004)], [(0, 1, 2, 3)]))
+    # the wrist: a short cuff up into the forearm sleeve, so the fist is attached to something
+    join(bm, box(S.x, S.y + 0.002, S.z + 0.040, 0.046, 0.052, 0.050))
+    return ctx.add(f'fist_{"L" if sg > 0 else "R"}', tidy(bm),
+                   [ctx.mat(P.get('material', 'washi_natural')), ctx.mat('washi_shade')], thickness=0.006)
+
+
+@part('kataginu', slot='armor', socket='chest', bone='upper', size=(0.9, 1.15), layer=58,
+      material='washi_natural', reach=0.105, drop=0.105, tail=0.26, proportions=('slim', 'standard', 'broad'),
+      tags=('reference', 'yoke'))
+def kataginu(ctx, P, rnd):
+    """The shoulder yoke: two stiff folded wings standing out past the shoulders and a pointed back panel. It is what turns the column of a kimono into the wide triangle of a samurai."""
+    sh = 0.268
+    main = P.get('material', 'washi_natural')
+    made = None
+    Bz = 1.452
+    for sg in (1, -1):
+        N = (sg * 0.078, 0.004, 1.478)                           # ridge, at the neck
+        A = (sg * 0.074, -0.094, 1.448)                          # front of the neck
+        Bk = (sg * 0.070, 0.110, Bz)                             # back of the neck
+        Pt = (sg * (sh + P['reach']), -0.006, 1.412)             # the wing tip, out past the shoulder
+        F = (sg * (sh - 0.040), -0.150, 1.412 - P['drop'])       # the front point, hanging over the chest
+        K = (sg * (sh - 0.030), 0.158, 1.412 - P['drop'] * 1.1)  # the back point
+        M = (sg * (sh * 0.62), -0.010, 1.452)                    # a fold along the ridge
+        bm = shell([N, A, Bk, Pt, F, K, M],
+                   [(0, 1, 4), (0, 4, 6), (6, 4, 3), (0, 6, 5), (6, 3, 5), (0, 5, 2)])
+        made = ctx.add(f'kataginu_{"L" if sg > 0 else "R"}', tidy(bm),
+                       [ctx.mat(main), ctx.mat('washi_shade')], thickness=0.009,
+                       lining=ctx.lining('washi_shade', 0.18))
+    # the back panel: a long folded point down the spine, proud of the kimono's back seam
+    tz = 1.412 - P['tail']
+    bm = shell([(0.070, 0.112, Bz), (-0.070, 0.112, Bz), (0.238, 0.160, 1.412 - P['drop'] * 1.1),
+                (-0.238, 0.160, 1.412 - P['drop'] * 1.1), (0.0, 0.176, tz), (0.0, 0.150, 1.40)],
+               [(0, 5, 2), (5, 4, 2), (1, 3, 5), (5, 3, 4), (0, 1, 5)])
+    ctx.add('kataginu_back', tidy(bm), [ctx.mat(main), ctx.mat('washi_shade')], thickness=0.009)
+    return made
 
 
 # =========================================================================== PARTS: legs
+def _leg_folds(bm, sg, P, rnd):
+    """Diagonal fold planes across a hakama leg, on top of its vertical knife pleats. World-aligned, with
+    the same spacing and phase for thigh and shin, so a crease that leaves one sheet arrives on the next.
+    The waist stays shut (it is under the obi)."""
+    if not P.get('fold', 0.0):
+        return
+    r2 = random.Random(1009 + (1 if sg > 0 else 2))          # its own stream: thigh and shin must agree
+    crease_fold(bm, (sg * 0.50, 0.22, 1.0), 0.20, P['fold'], phase=0.20, jitter=0.5, rnd=r2,
+                pin=zpin(LEG_TOP - 0.02, LEG_TOP - 0.20))
+
+
 @part('hakama_pleated', slot='thigh', socket=['hip.L', 'hip.R'], rigid=False, bones=['lthigh', 'lshin', 'hips'],
-      size=(0.85, 1.2), material='washi_natural', pleats=3, pleat=0.22, hem=0.268, split=0.046, kick=0.028,
+      size=(0.85, 1.2), material='washi_natural', pleats=3, pleat=0.22, hem=0.268, split=0.046, kick=0.028, fold=0.0,
       tags=('reference', 'legs'), proportions=('slim', 'standard', 'broad'))
 def hakama_pleated(ctx, P, rnd):
     """A REAL hakama leg, upper half: knife pleats fanning from the waist, an open front split against the other leg, cut off on a diagonal a full step proud of the shin sheet below."""
@@ -1081,6 +1310,8 @@ def hakama_pleated(ctx, P, rnd):
              leg_ring(0.30, sg, P, extra=0.014, zfn=lambda u, v: 0.335 - 0.06 * min(max(u, 0.0), 1.0))]
     bm = bmesh.new()
     skin_rings(bm, rings)
+    tidy(bm)
+    _leg_folds(bm, sg, P, rnd)
     return ctx.add(f'hakama_thigh_{"L" if sg > 0 else "R"}', tidy(bm),
                    [ctx.mat(P.get('material', 'washi_natural')), ctx.mat('washi_shade')],
                    thickness=0.009)
@@ -1088,7 +1319,7 @@ def hakama_pleated(ctx, P, rnd):
 
 @part('hakama_shin_pleated', slot='shin', socket=['knee.L', 'knee.R'], rigid=False, bones=['lthigh', 'lshin', 'hips'],
       size=(0.85, 1.2), material='washi_natural', pleats=3, pleat=0.22, hem=0.268, split=0.046, kick=0.028,
-      hem_tilt=0.022, tags=('reference', 'legs'), proportions=('slim', 'standard', 'broad'))
+      hem_tilt=0.022, fold=0.0, hem_glow=0.25, tags=('reference', 'legs'), proportions=('slim', 'standard', 'broad'))
 def hakama_shin_pleated(ctx, P, rnd):
     """The hakama leg below the knee: the same pleats running on, kicking out at the hem, which ends in a distinct turned-up hem band."""
     S, sg = ctx.socket, ctx.side
@@ -1096,30 +1327,32 @@ def hakama_shin_pleated(ctx, P, rnd):
     rings = [leg_ring(0.385, sg, P), leg_ring(0.215, sg, P), leg_ring(LEG_HEM, sg, P, zfn=tilt)]
     bm = bmesh.new()
     skin_rings(bm, rings)
+    tidy(bm)
+    _leg_folds(bm, sg, P, rnd)
     return ctx.add(f'hakama_shin_{"L" if sg > 0 else "R"}', tidy(bm),
-                   [ctx.mat(P.get('material', 'washi_bleached'), glow=ctx.lit(0.08)), ctx.mat('washi_shade')],
-                   thickness=0.009)
+                   [ctx.mat(P.get('material', 'washi_bleached')), ctx.mat('washi_shade')],
+                   thickness=0.009, lining=ctx.lining('washi_shade', P.get('hem_glow', 0.25)))
 
 
 @part('hakama_plain', slot='thigh', socket=['hip.L', 'hip.R'], rigid=False, bones=['lthigh', 'lshin', 'hips'],
       size=(0.85, 1.2), material='card_indigo', pleats=2, pleat=0.09, hem=0.215, split=0.040, kick=0.0,
-      proportions=('standard', 'broad'), tags=('armour', 'legs'))
+      fold=0.0, proportions=('standard', 'broad'), tags=('armour', 'legs'))
 def hakama_plain(ctx, P, rnd):
     """A plainer, narrower leg of dark card with two shallow pleats: for armour, where deep pleats would fight the plates."""
-    return hakama_pleated(ctx, dict(P, material='card_indigo'), rnd)
+    return hakama_pleated(ctx, dict(P, material=P.get('material', 'card_indigo')), rnd)
 
 
 @part('hakama_shin_plain', slot='shin', socket=['knee.L', 'knee.R'], rigid=False, bones=['lthigh', 'lshin', 'hips'],
       size=(0.85, 1.2), material='card_indigo', pleats=2, pleat=0.09, hem=0.215, split=0.040, kick=0.0,
-      hem_tilt=0.010, proportions=('standard', 'broad'), tags=('armour', 'legs'))
+      hem_tilt=0.010, fold=0.0, hem_glow=0.15, proportions=('standard', 'broad'), tags=('armour', 'legs'))
 def hakama_shin_plain(ctx, P, rnd):
     """The plain leg below the knee: straight to the boot, a hem band but no flare."""
-    return hakama_shin_pleated(ctx, dict(P, material='card_indigo'), rnd)
+    return hakama_shin_pleated(ctx, dict(P, material=P.get('material', 'card_indigo')), rnd)
 
 
 @part('hakama_apron', slot='armor', socket='obi', bone='hakama', bones=['lthigh', 'rthigh', 'hips'],
       rigid=False, size=(0.9, 1.15), layer=52,
-      material='washi_natural', drop=0.24, width=0.135, tags=('reference', 'legs'),
+      material='washi_natural', drop=0.24, width=0.135, fold=0.0, tags=('reference', 'legs'),
       proportions=('slim', 'standard', 'broad'))
 def hakama_apron(ctx, P, rnd):
     """The robe skirt below the obi: one sheet hanging over the leg tops, cut on the SAME diagonal as the lapel so the wrap reads through the belt; a back panel and the stiff koshiita board behind."""
@@ -1132,15 +1365,23 @@ def hakama_apron(ctx, P, rnd):
     zm = zr + (zl - zr) * (xm + w * 1.08) / (w * 2.12)
     pts = [(w, yT, zt), (xm, yT - 0.004, zt), (-w, yT, zt),
            (-w * 1.08, yB + 0.012, zr), (xm, yB - 0.016, zm), (w * 1.04, yB + 0.030, zl)]
-    ob = ctx.add('hakama_apron_front', tidy(shell(pts, [(0, 1, 4, 5), (1, 2, 3, 4)])),
+    fb = tidy(shell(pts, [(0, 1, 4, 5), (1, 2, 3, 4)]))
+    if P.get('fold', 0.0):
+        crease_fold(fb, (0.75, 0.0, 1.0), 0.085, P['fold'], phase=0.2, jitter=0.6, rnd=rnd,
+                    pin=zpin(zt - 0.01, zt - 0.07), push=(0, -1, 0))
+    ob = ctx.add('hakama_apron_front', fb,
                  [ctx.mat(P.get('material', 'washi_bleached')), ctx.mat('washi_shade')],
                  thickness=0.010)
     # back: a plain trapezoid sheet over the back of the legs, with the koshiita board lapped over the obi
     yT, yB = OBI_HD - 0.012, 0.158
     bz = zt - drop * 0.62
-    ctx.add('hakama_apron_back', tidy(shell([(-w * 0.85, yT, zt), (0, yT + 0.006, zt), (w * 0.85, yT, zt),
-                                             (w * 1.05, yB, bz), (0, yB + 0.014, bz - 0.02),
-                                             (-w * 1.05, yB, bz)], [(0, 1, 4, 5), (1, 2, 3, 4)])),
+    bb = tidy(shell([(-w * 0.85, yT, zt), (0, yT + 0.006, zt), (w * 0.85, yT, zt),
+                     (w * 1.05, yB, bz), (0, yB + 0.014, bz - 0.02),
+                     (-w * 1.05, yB, bz)], [(0, 1, 4, 5), (1, 2, 3, 4)]))
+    if P.get('fold', 0.0):
+        crease_fold(bb, (-0.75, 0.0, 1.0), 0.075, P['fold'], phase=0.1, jitter=0.6, rnd=rnd,
+                    pin=zpin(zt - 0.01, zt - 0.06), push=(0, 1, 0))
+    ctx.add('hakama_apron_back', bb,
             [ctx.mat('washi_shade'), ctx.mat('seam_shadow')], thickness=0.009)
     return ob
 
@@ -1221,7 +1462,8 @@ def do_plates(ctx, P, rnd):
 
 
 @part('katana_sheathed', slot='accessory', socket=['hip_side.L', 'hip_side.R'], bone='torso', size=(0.9, 1.1),
-      material='card_indigo', length=0.80, tilt=-14.0, swing=13.0, tsuka=0.22, proportions=('slim', 'standard', 'broad'))
+      material='card_charcoal', length=0.80, tilt=-14.0, swing=13.0, tsuka=0.22, drawn=False,
+      proportions=('slim', 'standard', 'broad'))
 def katana_sheathed(ctx, P, rnd):
     """The sword at the hip: a folded paper saya and tsuka in one line, mouth at the obi, tip low behind."""
     S, sg = ctx.socket, ctx.side
@@ -1229,12 +1471,24 @@ def katana_sheathed(ctx, P, rnd):
     tilt = (Matrix.Rotation(math.radians(P['tilt']), 3, 'X')
             @ Matrix.Rotation(math.radians(P['swing'] * sg), 3, 'Z'))
     last = None
-    for nm, y0, y1, w, key in (('saya', 0.0, P['length'], 0.030, 'card_indigo'),
+    # DRAWN: when the fighter has the sword in the hands, the hilt and guard are NOT also on the hip.
+    # Every fight so far showed two swords per fighter - the drawn one and this one. The scabbard stays.
+    drawn = bool(P.get('drawn'))
+    for nm, y0, y1, w, key in (('saya', 0.0, P['length'], 0.030, 'card_charcoal'),
                                ('tsuka', -P['tsuka'], 0.0, 0.036, 'washi_shade')):
+        if drawn and nm == 'tsuka':
+            continue
         bm = box(0, (y0 + y1) / 2, 0, w, y1 - y0, w * 0.82)
         bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=tilt)
         bmesh.ops.translate(bm, vec=mouth, verts=bm.verts)
         last = ctx.add(nm, bm, [ctx.mat(key), ctx.mat('seam_shadow')], thickness=0.004)
+    # the sageo: a red cord bound round the scabbard a hand below its mouth (red lives on the cords)
+    bm = box(0, 0.115, 0, 0.040, 0.034, 0.034)
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=tilt)
+    bmesh.ops.translate(bm, vec=mouth, verts=bm.verts)
+    ctx.add('sageo', bm, [ctx.mat('washi_red'), ctx.mat('seam_shadow')], thickness=0.003)
+    if drawn:
+        return last
     bm = box(0, 0, 0, 0.082, 0.010, 0.082)
     bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=tilt)
     bmesh.ops.translate(bm, vec=mouth, verts=bm.verts)
@@ -1251,11 +1505,11 @@ def tassels(ctx, P, rnd):
     for k in range(int(P['count'])):
         x = 0.040 + k * 0.058
         ctx.add(f'tassel_cord_{k}', box(x, -OBI_HD - 0.046, hz + 0.02 - k * 0.02, 0.005, 0.006, 0.085),
-                [ctx.mat('card_indigo'), ctx.mat('seam_shadow')], thickness=0.0)
+                [ctx.mat('washi_red'), ctx.mat('seam_shadow')], thickness=0.0)
         bm = bmesh.new()
         skin_rings(bm, [poly_ring(5, 0.020, hz - 0.030 - k * 0.02, cx=x, cy=-OBI_HD - 0.046),
                         poly_ring(5, 0.006, hz - 0.115 - k * 0.02, cx=x, cy=-OBI_HD - 0.046)], cap_first=True)
-        last = ctx.add(f'tassel_{k}', bm, [ctx.mat('washi_natural', glow=True), ctx.mat('washi_shade')],
+        last = ctx.add(f'tassel_{k}', bm, [ctx.mat('washi_red'), ctx.mat('washi_shade')],
                        thickness=0.004)
     return last
 
