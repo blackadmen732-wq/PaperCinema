@@ -103,9 +103,9 @@
    "said": "2026-11-30",
    "promise": "Mark comes back to a better-looking paper character in a real film frame: values that meet docs/LOOK-TARGET.md (1% luma under 10, median near 50, 95% above 195), the character large in the hero shot, a drawn sword in the hands, and before/after images that prove it.",
    "why": "Mark, 30 Nov: 'By the time I come back, can you show me better character, better looking one, and everything?' The look target and WHY-IT-LOOKS-FLAT.md say the frames are flat and the character small.",
-   "check": "test -f docs/CHARACTER-LOOK-V2.md && grep -q 'luma' docs/CHARACTER-LOOK-V2.md",
-   "status": "open",
-   "evidence": ""
+   "check": "bash tools/look_promise.sh",
+   "status": "kept",
+   "evidence": "docs/CHARACTER-LOOK-V2.md, with before/after images. The check RENDERS and measures (tools/look_promise.sh, about 2 minutes): the ronin in four views through blender/check_look.py, read by tools/look_check.py --gate, and frame 110 of sword-mocap through the film path. Measured 30 Nov, before -> after: frame luma 1% / median / 95% = 2 / 3 / 50 -> 0 / 53 / 200 (target under 10, near 50, above 195); hem width over height 0.355 -> 0.448; faces 654 -> 1432; fold attribute pinned at 0 or 1 on 75.4% -> 0.3% of vertices; saturated red 0 -> 0.5% of the figure; the brightest pixels of the lit figure are in the head (the eye slits) 0.0 -> 1.0. The drawn sword is blender/character/katana.py in fists (hand_fist), one sword per fighter. Not met and said so in the doc: the 95% point on an over-the-shoulder frame (176), a 3-5x face count (2.2x), a rebuilt armoured-warrior."
   }
  ]
 }

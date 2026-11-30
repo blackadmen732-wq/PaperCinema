@@ -436,13 +436,18 @@ def kasa_wide(ctx, P, rnd):
     skin_rings(ring, [poly_ring(n, R * 0.26, zr + min(0.075, max(0.02, 0.150 - P['brim_lift'])), flute=0.0),
                       poly_ring(n, R * 0.94, zr + 0.004, flute=0.08)])
     under = ctx.add('kasa_under', ring, [ctx.mat('seam_shadow')], thickness=0.002, rim_mat=False)
+    # the pad (the ring a kasa actually sits on): without it a lifted, pitched hat floats clear of the
+    # head, and from the front the figure falls into separate pieces (part_validator: silhouette)
+    pad = bmesh.new()
+    skin_rings(pad, [poly_ring(6, 0.072, S.z + 0.085), poly_ring(6, 0.060, zr + 0.060)])
+    pad = ctx.add('kasa_pad', pad, [ctx.mat('seam_shadow')], thickness=0.004, rim_mat=False)
     # PITCHED FORWARD (look target, rule 4). A level kasa reads as a parasol and leaves the mask lit;
     # tipped 12-18 degrees the brim drops over the brow, the face falls into its shadow, and the eye
     # slits become the brightest thing on the figure. Turned about the socket, so it stays on the head.
     if P.get('pitch') or P.get('roll'):
         R3 = (Matrix.Translation(S) @ Matrix.Rotation(math.radians(P.get('pitch', 0.0)), 4, 'X')
               @ Matrix.Rotation(math.radians(P.get('roll', 0.0)), 4, 'Y') @ Matrix.Translation(-S))
-        for ob in (kasa, kasa_rim, under):
+        for ob in (kasa, kasa_rim, under, pad):
             ob.data.transform(R3)
             pm.add_facet_attribute(ob, seed=rnd.randint(0, 9999))     # rest positions moved: re-bake
     return kasa

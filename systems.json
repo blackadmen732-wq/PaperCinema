@@ -707,6 +707,25 @@
    "status_note": "🧪 v1"
   },
   {
+   "id": "LOOK",
+   "name": "Character look (stage, rims, grade, katana)",
+   "does": "What a paper character is SHOT under, used by `film_modular.py` by default: `look.stage()` (mist horizon, dark floor, one moon; only when there is no set), `look.rims()` (warm, cool and a low fill per actor on a pivot that follows the actor and stays turned away from the camera; crimson for a demonic actor), `look.grade()` (bloom, vignette, black and white point); `katana.build()` (ridge, curve, point, an edge of light); `hero_still.py` for a posed still. `check_look.py` + `tools/look_check.py` render four views and read shape, red, cavity light and the eye glow off the pixels",
+   "files": [
+    "blender/character/look.py",
+    "blender/character/katana.py",
+    "blender/character/hero_still.py",
+    "blender/check_look.py",
+    "tools/look_check.py",
+    "tools/look_promise.sh"
+   ],
+   "guide": [
+    "docs/CHARACTER-LOOK-V2.md"
+   ],
+   "command": "bash tools/look_promise.sh",
+   "status": "test",
+   "status_note": "🧪 v1"
+  },
+  {
    "id": "CHARFACTORY",
    "name": "Modular origami character factory",
    "does": "A character = one JSON recipe in `library/character-recipes/`: parts picked from a registry of folded paper pieces (kasa wide/narrow, hachigane, angular/long face masks with eye slits, hair and topknot, layered or plain kimono body with shoulder-to-sternum planes, crossed left-over-right lapels, obi with knot and cord, upper and hanging sleeves as separate folded bags, forearm and kote, folded-finger hands, TWO real pleated hakama legs, tabi+zori or war boots, sode and do lamellar plates, sheathed katana, tassels), each snapped to a socket on the shared humanoid rig (the same joint names as `engine/figure.js` and `rig_trellis.py`, so `library/poses.json` drives it), scaled inside an approved range, dressed from one washi material family with world-scale fibre, rigid parts parented to a bone and flexible ones skinned across 2-3 bones. A second character is made by swapping parts in the recipe only. `part_validator.py` gates the library: material, scale, fibre, pivot, socket, self-intersection, solidify spikes, joint gaps across a five-pose sweep and silhouette readability",

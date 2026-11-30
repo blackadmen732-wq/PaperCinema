@@ -120,7 +120,7 @@ def stage(scene, *, mist=MIST, horizon=2.0, sky=0.010, band=0.42, floor=(0.022, 
 
 
 # --------------------------------------------------------------------------- rims
-def rims(scene, rig, name, cam=None, *, demonic=False, warm=90.0, cool=90.0, kick=0.0, coll=None):
+def rims(scene, rig, name, cam=None, *, demonic=False, warm=90.0, cool=90.0, kick=38.0, coll=None):
     """Two rim lights on one actor: warm (amber, or crimson for a demon) behind one shoulder, cool
     behind the other.
 
@@ -144,7 +144,9 @@ def rims(scene, rig, name, cam=None, *, demonic=False, warm=90.0, cool=90.0, kic
     specs = [('warm', (1.55, 2.3, 2.25), warm, 0.9, CRIMSON if demonic else AMBER),
              ('cool', (-1.9, 1.9, 1.55), cool, 1.1, COOL)]
     if kick:
-        specs.append(('kick', (-2.4, -1.6, 0.5), kick, 1.6, AMBER if not demonic else CRIMSON))
+        # a low cool fill from the camera's side, so a figure with its back to the lens (an over-the-
+        # shoulder shot) is a dark SHAPE with planes in it and not a black hole in the frame
+        specs.append(('kick', (-2.2, -2.6, 0.7), kick, 2.2, COOL))
     for role, off, energy, size, col in specs:
         L = bpy.data.lights.new(f'PC_rim_{role}_{name}', 'AREA')
         L.energy, L.size, L.color = energy, size, col
@@ -175,7 +177,7 @@ def _setp(node, name, value):
             pass
 
 
-def grade(scene, bloom=0.6, vignette=0.4, *, black=0.012, white=0.64, contrast='AgX - Medium High Contrast',
+def grade(scene, bloom=0.6, vignette=0.4, *, black=0.012, white=0.61, contrast='AgX - Medium High Contrast',
           exposure=0.0, grain=0.0):
     """Bloom, a black point, a white point, a vignette.
 

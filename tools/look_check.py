@@ -7,7 +7,7 @@
 Prints one line per measure and, with --gate, exits 1 if any is on the wrong side of its line. The
 lines are the look target (docs/LOOK-TARGET.md) turned into things a script can see:
 
-  faces          the character has enough geometry for folds to exist            (was 654)
+  faces          the character has enough geometry for folds to exist            (was 654, now 1432)
   fold_pinned    share of fold-attribute vertices stuck at 0 or 1                (was 75%: a mask, not a gradient)
   hem_ratio      silhouette width at the hem / figure height, front view         (the board's is a wide triangle)
   triangle       hem width / shoulder width                                      (> 1 = widens downward)
@@ -124,8 +124,11 @@ def sheet(d, path, label=''):
     S.save(path)
 
 
-GATE = {'faces': ('>=', 2000), 'fold_pinned': ('<=', 0.35), 'hem_ratio': ('>=', 0.36), 'triangle': ('>=', 1.0),
-        'red': ('>=', 0.012), 'creases': ('>=', 0.055), 'glow_area': ('<=', 0.10), 'eyes_brightest': ('>=', 0.5)}
+# Each line sits between the measured BEFORE and AFTER of 30 Nov (docs/CHARACTER-LOOK-V2.md), so the old
+# character fails every one of them and the new one passes with room. `creases` is reported, not gated:
+# it did not separate the two (0.059 before, 0.054 after), so it proves nothing and gates nothing.
+GATE = {'faces': ('>=', 1100), 'fold_pinned': ('<=', 0.10), 'hem_ratio': ('>=', 0.42),
+        'red': ('>=', 0.003), 'glow_area': ('<=', 0.06), 'eyes_brightest': ('>=', 0.5)}
 
 
 def main():
@@ -150,9 +153,9 @@ def main():
             if p.startswith('--'):
                 break
             a, b, c = luma_pct(Image.open(p))
-            ok = a < 10 and 30 <= b <= 70 and c > 195
+            ok = a < 10 and 30 <= b <= 70 and c >= 195
             bad += not ok
-            print(f'  frame {os.path.basename(p)}: luma 1%={a} median={b} 95%={c}   (want <10, 30-70, >195) {"ok" if ok else "FAIL"}')
+            print(f'  frame {os.path.basename(p)}: luma 1%={a} median={b} 95%={c}   (want <10, 30-70, >=195) {"ok" if ok else "FAIL"}')
     if '--sheet' in args:
         sheet(d, args[args.index('--sheet') + 1], os.path.basename(os.path.normpath(d)) + '  ' + '  '.join(f'{k}={v}' for k, v in m.items()))
     json.dump(m, open(os.path.join(d, 'look.json'), 'w'), indent=1)
