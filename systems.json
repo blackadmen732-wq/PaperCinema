@@ -513,9 +513,10 @@
   {
    "id": "WORKER",
    "name": "Free agent worker",
-   "does": "Runs the free NVIDIA models in a tool loop (read/write/patch/search/run/look) so they do multi-step work at no usage cost; path-sandboxed, command allow-list, protected files",
+   "does": "Runs the free NVIDIA models in a tool loop (read/write/patch/search/run/look) so they do multi-step work at no usage cost. Commands run one at a time WITHOUT a shell: read-only tools, `node`/`python3` on a script file in the repo, `git` reads only, `find` without delete/exec; no installs; files change only through write/patch, which refuse AGENTS.md, .git/ and credentials (rules in `check_cmd`, tested by `tools/test_worker_safety.py`)",
    "files": [
-    "tools/worker.py"
+    "tools/worker.py",
+    "tools/test_worker_safety.py"
    ],
    "guide": [
     "docs/COST.md"
