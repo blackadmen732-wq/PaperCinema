@@ -75,8 +75,9 @@ def gather(rig, built, spec, skin_object):
                     except RuntimeError:
                         pass
         # the cord ring of this side: fitted to the gathered cloth at the cord
-        ring_r = max((math.hypot((M @ v.co).x - S.x, (M @ v.co).y - S.y) for v in ob.data.vertices
-                      if abs((M @ v.co).z - zc) < 0.012), default=0.07)
+        rad = sorted(math.hypot((M @ v.co).x - S.x, (M @ v.co).y - S.y) for v in ob.data.vertices
+                     if abs((M @ v.co).z - zc) < 0.03)
+        ring_r = rad[int(len(rad) * 0.6)] if rad else 0.07          # the cloth's typical radius there, not a stray flap
         for r_ in built:
             if r_.get('pc_recipe') == 'tasuki_ring' and str(r_.get('pc_socket', '')).endswith(sock[-1]):
                 for v in r_.data.vertices:
