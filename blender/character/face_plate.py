@@ -307,7 +307,7 @@ def structured_grid(e, mount, aspect, poly):
     last = rows[-1]
     for j in range(n - 1):
         fo.append((last[j], apex, last[j + 1]))
-    return vo, fo, on_edge
+    return vo, fo, on_edge, rows
 
 
 def _insert_on_outline(poly, pt, tol=0.02):
@@ -326,6 +326,79 @@ def _insert_on_outline(poly, pt, tol=0.02):
     if best > tol or t < 1e-4 or t > 1 - 1e-4:
         return poly
     return poly[:i + 1] + [tuple(pt)] + poly[i + 1:]
+
+
+def _shell_at(sk, z):
+    """The shell's ring (rx, ry, cy) at height z, interpolated like doll_wear.surf."""
+    rings = sorted([tuple(r[:4]) for r in sk['rings']], key=lambda r: r[0])
+    zs = [r[0] for r in rings]
+    if z <= zs[0]:
+        return rings[0][1:]
+    if z >= zs[-1]:
+        ap = sk['apex']
+        k = min(1.0, (z - zs[-1]) / max(ap[2] - zs[-1], 1e-4))
+        return rings[-1][1] * (1 - k) + 1e-4, rings[-1][2] * (1 - k) + 1e-4, rings[-1][3] + (ap[1] - rings[-1][3]) * k
+    i = next(j for j in range(len(rings) - 1) if zs[j + 1] >= z)
+    a, b = rings[i], rings[i + 1]
+    u = (z - a[0]) / max(b[0] - a[0], 1e-6)
+    return tuple(a[k] + (b[k] - a[k]) * u for k in (1, 2, 3))
+
+
+def _wrap_sides(bm, uvl, out, vo, rows, sk, yc, aspect, fit):
+    """THE MASK WRAPS THE FACE (Mark, 30 Nov: "the face itself should cover the whole thing"). From each side edge of the
+    board's face, rows of sheet run on round the shell, along its own surface, to a seam behind the cheekbone (100 deg from
+    the front by default); below the cheek the seam slopes in to the chin, so under the jaw the mask meets the shell at
+    the jaw line. The extension carries the paper colour (its UVs are its row's edge UV) and comes down onto the
+    shell, so in profile you see the mask's curved side, never a flat edge. Same geometry for every expression."""
+    seam = float(fit.get('seam_deg', 100.0))
+    K = int(fit.get('wrap_steps', 4))
+    seam_off = float(fit.get('seam_off', 0.004))
+    n = len(rows[0])
+    ytop = vo[rows[0][0]].y * 2.0 / aspect
+    chains = []
+    uv_of = {}
+    for lp_face in bm.faces:
+        for lp in lp_face.loops:
+            uv_of[lp.vert] = tuple(lp[uvl].uv)
+    for row in rows:
+        yn = vo[row[0]].y * 2.0 / aspect
+        t_row = (yn - ytop) / max(yc - ytop, 1e-6)
+        w = 1.0 if t_row < 0.55 else max(0.15, 1.0 - 0.85 * smooth((t_row - 0.55) / 0.45))
+        pair = []
+        for col in (0, n - 1):
+            v = out[row[col]]
+            z = v.co.z
+            rx, ry, cy = _shell_at(sk, z)
+            th0 = math.atan2(v.co.x / rx, (cy - v.co.y) / ry)
+            sgn = 1.0 if th0 >= 0 else -1.0
+            a0 = abs(math.degrees(th0))
+            a1 = a0 + max(0.0, seam - a0) * w
+            nrm = Vector((math.sin(th0) / rx, -math.cos(th0) / ry, 0.0)).normalized()
+            ps = Vector((rx * math.sin(th0), cy - ry * math.cos(th0), z))
+            off0 = max(0.003, (v.co - ps).dot(nrm))
+            chain = [v]
+            for k in range(1, K + 1):
+                t = k / K
+                a = math.radians(sgn * (a0 + (a1 - a0) * t))
+                rx2, ry2, cy2 = rx, ry, cy
+                n2 = Vector((math.sin(a) / rx2, -math.cos(a) / ry2, 0.0)).normalized()
+                pt = Vector((rx2 * math.sin(a), cy2 - ry2 * math.cos(a), z)) + n2 * (off0 * (1 - t) + seam_off * t)
+                nv = bm.verts.new(pt)
+                uv_of[nv] = uv_of[v]
+                chain.append(nv)
+            pair.append(chain)
+        chains.append(pair)
+    for r in range(len(rows) - 1):
+        for side in (0, 1):
+            A, B = chains[r][side], chains[r + 1][side]
+            for k in range(K):
+                for tri in ((A[k], A[k + 1], B[k + 1]), (A[k], B[k + 1], B[k])):
+                    try:
+                        f = bm.faces.new(tri)
+                    except ValueError:
+                        continue
+                    for lp in f.loops:
+                        lp[uvl].uv = uv_of[lp.vert]
 
 
 def plate_bmesh(face_id, head, fit=None, extra_relief=None):
@@ -398,8 +471,9 @@ def plate_bmesh(face_id, head, fit=None, extra_relief=None):
         for i in range(len(idx)):
             edges.append((idx[i], idx[(i + 1) % len(idx)]))
         return idx
+    grid_rows = None
     if e['kind'] == 'full' and not holes:
-        vo, fo, on_edge = structured_grid(e, mount, aspect, poly)
+        vo, fo, on_edge, grid_rows = structured_grid(e, mount, aspect, poly)
     else:
         f_out = ring(poly)
         f_holes = [ring(h, 0.25) for h in holes]
@@ -415,17 +489,24 @@ def plate_bmesh(face_id, head, fit=None, extra_relief=None):
     bm = bmesh.new()
     uvl = bm.loops.layers.uv.new('UVMap')
     s = e.get('tex_square', 1.0)
+    wrap = bool(head.get('socket')) and grid_rows is not None and bool(fit.get('wrap', True))
+    side_ids = {r[0] for r in grid_rows} | {r[-1] for r in grid_rows} if wrap else set()
     out = []
     for vi_, v in enumerate(vo):
         xn = v.x * 2.0
         yn = v.y * 2.0 / aspect
         X = wx(xn)
         Zp = wz(yn)
-        fy = front_y(head['bvh'], X, min(Zp, head['top'] - 0.004))
+        if head.get('socket'):                          # a doll shell: its own smooth surface, not its facet chords (no saw-tooth edge)
+            rx_, ry_, cy_ = _shell_at(head['socket'], Zp)
+            fy = cy_ - ry_ * math.sqrt(max(0.0, 1.0 - min(0.97, abs(X) / rx_) ** 2))
+        else:
+            fy = front_y(head['bvh'], X, min(Zp, head['top'] - 0.004))
         if fy is None:
             fy = 0.0
         Y = fy - lift - height(e, rel, xn, yn) * W
-        if on_edge[vi_]:
+        top_row = set(grid_rows[0]) if grid_rows else set()
+        if on_edge[vi_] and not (vi_ in side_ids and vi_ not in top_row):     # a wrapped side edge is no edge: it runs on round the head
             Y -= float(fit.get('rim', 0.016)) * W                  # a turned-up paper rim: the edge catches light and casts a line
             if tuck and yn <= yb + 0.02:                           # under the hair: the edge and the temple tabs go behind the shell
                 Y = fy + tuck
@@ -448,9 +529,12 @@ def plate_bmesh(face_id, head, fit=None, extra_relief=None):
         for lp, vi in zip(f.loops, tri):
             xn, yn = vo[vi].x * 2.0, vo[vi].y * 2.0 / aspect
             lp[uvl].uv = (0.5 + xn * 0.5 / s, 1.0 - (0.5 + (yn - 0.5) * aspect / s))
+    if wrap:
+        _wrap_sides(bm, uvl, out, vo, grid_rows, head['socket'], yc, aspect, fit)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    for f in bm.faces:
-        if f.normal.y > 0:              # the plate faces the viewer (-Y)
+    front = [f for f in bm.faces if abs(f.normal.x) < 0.6]
+    if front and sum(f.normal.y for f in front) > 0:             # the whole sheet faces out: the front looks toward -Y
+        for f in bm.faces:
             f.normal_flip()
     lmk = {k: [round(wx(v[0]), 5), round(wz(v[1]), 5)] for k, v in mount.items()}
     info = dict(face=face_id, skin_width=head['width'], width=W, height=H, cx=cx, chin=wz(yc), eye_z=wz(landmarks(e).get('eye', yb + 0.07)),
@@ -508,6 +592,9 @@ def build_part(ctx, P, rnd):
     if not getattr(ctx, '_face_prepared', False):
         ctx._face_prepared = True
         blank_head_paint(ctx)
+    if head.get('socket') and not getattr(ctx, '_shell_tinted', False):
+        ctx._shell_tinted = True
+        tint_shell(ctx)                                  # the shell is a slightly darker inner paper: the mask reads against it
     if not head.get('socket') and not getattr(ctx, '_face_recessed', False):
         ctx._face_recessed = True
         recess_head(ctx, faces()[face_id], info)       # a generated head is recessed and darkened behind the plate; a doll head's socket already is
@@ -733,3 +820,31 @@ def visible_masks(ch, frame):
     bpy.context.scene.frame_set(frame)
     dg = bpy.context.evaluated_depsgraph_get()
     return [k for k, o in faceplates(ch).items() if not o.evaluated_get(dg).hide_render]
+
+
+def tint_shell(ctx, shade=0.88):
+    """A darker copy of the doll shell's skin sheet (and its ears), so the wrapped mask separates from the shell at its seam."""
+    from part_registry import PARTS
+    for o in ctx.objects:
+        if PARTS.get(o.get('pc_recipe', ''), {}).get('slot') != 'head':
+            continue
+        me = o.data
+        for i, m in enumerate(list(me.materials)):
+            if not m or 'seam' in m.name.lower() or not any(k in m.name.lower() for k in SKIN_WORDS):
+                continue
+            c = m.copy()
+            c.name = m.name + '_shell'
+            p = next((n for n in c.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+            if p is not None and not p.inputs['Base Color'].links:
+                b = p.inputs['Base Color'].default_value
+                p.inputs['Base Color'].default_value = (b[0] * shade, b[1] * shade * 0.97, b[2] * shade * 0.93, 1.0)
+            elif p is not None:
+                mix = c.node_tree.nodes.new('ShaderNodeMix')
+                mix.data_type = 'RGBA'
+                mix.blend_type = 'MULTIPLY'
+                mix.inputs[0].default_value = 1.0
+                mix.inputs[7].default_value = (shade, shade * 0.97, shade * 0.93, 1.0)
+                src = p.inputs['Base Color'].links[0].from_socket
+                c.node_tree.links.new(src, mix.inputs[6])
+                c.node_tree.links.new(mix.outputs[2], p.inputs['Base Color'])
+            me.materials[i] = c
