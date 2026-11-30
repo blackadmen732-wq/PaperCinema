@@ -6,7 +6,13 @@
 //   node tools/gen3d.mjs segment <model.glb>         --out assets/models/parts/<name>/
 //   node tools/gen3d.mjs whoami                      # is a key reaching the service?
 //
+//   node tools/gen3d.mjs balance                     # credits left (Tripo: 1 credit = $0.01)
+//
 //   --service tripo|meshy   (default tripo)   --quality standard|detailed   --wait 900
+//   --model <id>  Tripo geometry model: v3.1-20260211 (H series, default) or a P series model,
+//                 P1-20260311 (low poly, 50-20,000 faces) / P2-20260801, whose few large flat
+//                 faces suit folded paper better than decimating a smooth H mesh
+//   --faces N     face limit    --no-texture   geometry only (cheaper; paper is re-textured anyway)
 //
 // Why this file is vendor-agnostic. The thing worth owning is the skeleton, the timeline and the
 // fight; the geometry is a commodity and the vendor for it will change. Everything downstream takes
@@ -19,6 +25,15 @@
 // has not been added for that host yet — ask for it with the secure form, never in chat.
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+
+// Node's built-in fetch ignores HTTPS_PROXY unless NODE_USE_ENV_PROXY=1 (Node >= 22.21). Without the
+// proxy the key is never injected and the service answers "Invalid API key", so run again with it.
+if ((process.env.HTTPS_PROXY || process.env.https_proxy) && !process.env.NODE_USE_ENV_PROXY) {
+  const r = spawnSync(process.execPath, ['--no-warnings', ...process.argv.slice(1)],
+    { stdio: 'inherit', env: { ...process.env, NODE_USE_ENV_PROXY: '1' } });
+  process.exit(r.status ?? 1);
+}
 
 const ROOT = path.resolve(new URL('..', import.meta.url).pathname);
 const args = process.argv.slice(2);
@@ -30,28 +45,39 @@ const SERVICE = opt('service', 'tripo');
 const QUALITY = opt('quality', 'detailed');
 const WAIT_S = Number(opt('wait', 900));
 const OUT = opt('out');
+const MODEL = opt('model', 'v3.1-20260211');
+const FACES = opt('faces');
+const TEXTURE = !args.includes('--no-texture');
 
 // ---------------------------------------------------------------- the services
 // Each backend says only: where to post, what to post, how to read a status, and where the file is.
 const BACKENDS = {
   tripo: {
     host: 'openapi.tripo3d.ai',
+    // Paths checked against https://developers.tripo3d.ai/llms.txt on 30 Nov 2026:
+    // POST /v3/files (multipart, field "file") -> file_token; POST /v3/generation/{text,image}-to-model
+    // ({prompt} or {input: file_token}); GET /v3/tasks/{id}; POST /v3/mesh/segment ({input});
+    // GET /v3/account/balance. Every reply is {code, data}; a task's file is output.model_url.
     // $20/mo Pro is the cheapest plan whose output may be sold; the free tier is non-commercial,
     // which AGENTS.md rule 6 rules out for anything in this project.
     create: (kind, body) => ({
       url: `https://openapi.tripo3d.ai/v3/generation/${kind === 'image' ? 'image-to-model' : 'text-to-model'}`,
-      body: { model: 'v3.1-20260211', texture: true, pbr: true, texture_quality: QUALITY, ...body },
+      body: {
+        model: MODEL, texture: TEXTURE, ...(TEXTURE ? { pbr: true, texture_quality: QUALITY } : {}),
+        ...(FACES ? { face_limit: Number(FACES) } : {}), ...body,
+      },
     }),
-    segment: (fileUrl) => ({
-      url: 'https://openapi.tripo3d.ai/v3/processing/segmentation',
-      body: { model_url: fileUrl, mode: 'semantic' },
-    }),
+    upload: 'https://openapi.tripo3d.ai/v3/files',
+    segment: (input) => ({ url: 'https://openapi.tripo3d.ai/v3/mesh/segment', body: { input } }),
     taskId: (j) => j?.data?.task_id ?? j?.task_id,
-    status: (id) => `https://openapi.tripo3d.ai/v3/task/${id}`,
+    status: (id) => `https://openapi.tripo3d.ai/v3/tasks/${encodeURIComponent(id)}`,
+    balance: 'https://openapi.tripo3d.ai/v3/account/balance',
     read: (j) => {
       const d = j?.data ?? j;
-      return { state: d?.status, progress: d?.progress ?? 0,
-               files: [d?.output?.pbr_model, d?.output?.model, ...(d?.output?.parts ?? [])].filter(Boolean) };
+      const o = d?.output ?? {};
+      const parts = Array.isArray(o.parts) ? o.parts.map((x) => (typeof x === 'string' ? x : x?.model_url ?? x?.url)) : [];
+      return { state: d?.status, progress: d?.progress ?? 0, credits: d?.credits_consumed,
+               files: [o.model_url, o.pbr_model, o.model, ...parts].filter(Boolean) };
     },
   },
   meshy: {
@@ -73,7 +99,7 @@ const BACKENDS = {
 const B = BACKENDS[SERVICE];
 if (!B) { console.error(`unknown --service ${SERVICE}. known: ${Object.keys(BACKENDS).join(', ')}`); process.exit(2); }
 
-const DONE = /^(SUCCESS|succeeded|completed|done)$/i;
+const DONE = /^(success|succeeded|completed|done)$/i;
 const FAILED = /^(FAILED|failed|cancelled|expired|banned|unknown)$/i;
 
 async function call(url, init = {}) {
@@ -91,10 +117,12 @@ async function call(url, init = {}) {
   let j = null;
   try { j = JSON.parse(text); } catch { /* not json */ }
   if (r.status === 401 || r.status === 403) {
-    throw new Error(`${B.host} refused the request (${r.status}). No credential is reaching it yet — `
-      + 'the key goes in through the environment\'s secure form, for this host, and is never put in a file.');
+    const said = j?.message ? ` It said: "${j.message}"` : '';
+    throw new Error(`${B.host} refused the request (${r.status}).${said} If it is about the key, add it through `
+      + 'the environment\'s secure form for this host (never in a file); if it names an endpoint, the path is wrong.');
   }
   if (!r.ok) throw new Error(`${url} -> ${r.status}: ${text.slice(0, 300)}`);
+  if (j && typeof j.code === 'number' && j.code !== 0) throw new Error(`${url} -> code ${j.code}: ${j.message ?? text.slice(0, 300)}`);
   return j ?? text;
 }
 
@@ -103,9 +131,9 @@ async function poll(id, kind) {
   let last = -1;
   while (Date.now() < until) {
     const j = await call(B.status(id, kind));
-    const { state, progress, files } = B.read(j);
+    const { state, progress, files, credits } = B.read(j);
     if (progress !== last) { process.stdout.write(`\r  ${state ?? '…'}  ${progress}%   `); last = progress; }
-    if (DONE.test(state ?? '')) { console.log(); return files; }
+    if (DONE.test(state ?? '')) { console.log(credits != null ? `\n  done: ${credits} credits used` : ''); return files; }
     if (FAILED.test(state ?? '')) throw new Error(`\n  task ${id} ended as ${state}`);
     await new Promise((r) => setTimeout(r, 5000));
   }
@@ -121,17 +149,28 @@ async function download(url, dest) {
   console.log(`  wrote ${path.relative(ROOT, dest)}  (${kb} KB)`);
 }
 
+async function upload(p) {
+  if (!B.upload) throw new Error(`${SERVICE}: no upload endpoint wired`);
+  const form = new FormData();
+  form.append('file', new Blob([fs.readFileSync(p)]), path.basename(p));
+  const r = await fetch(B.upload, { method: 'POST', body: form, headers: { Authorization: 'Bearer PROXY_INJECTED' } });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || (j && j.code !== 0)) throw new Error(`upload ${path.basename(p)} -> ${r.status}: ${j?.message ?? ''}`);
+  const tok = j?.data?.file_token;
+  if (!tok) throw new Error(`upload gave no file_token: ${JSON.stringify(j).slice(0, 200)}`);
+  return tok;
+}
+
 // ---------------------------------------------------------------- commands
-if (cmd === 'whoami') {
+if (cmd === 'whoami' || cmd === 'balance') {
+  if (!B.balance) { console.log(`  ${SERVICE}: no balance endpoint wired; cannot check the key without spending`); process.exit(2); }
   try {
-    await call(B.status('probe-nonexistent-task', 'text'));
-    console.log(`  ${SERVICE}: a credential is reaching ${B.host}`);
-  } catch (e) {
-    const m = String(e.message);
-    if (/refused the request/.test(m)) { console.log(`  ${SERVICE}: ${m}`); process.exit(1); }
-    console.log(`  ${SERVICE}: reached ${B.host} (it answered: ${m.slice(0, 120)})`);
-  }
-  process.exit(0);
+    const j = await call(B.balance);
+    const d = j?.data ?? j;
+    console.log(`  ${SERVICE}: the key works. Balance ${d?.balance} credits ($${(Number(d?.balance) * 0.01).toFixed(2)}),`
+      + ` frozen ${d?.frozen ?? 0} for tasks still running.`);
+    process.exit(0);
+  } catch (e) { console.log(`  ${SERVICE}: ${e.message}`); process.exit(1); }
 }
 
 if (!cmd || !subject || !OUT) {
@@ -144,9 +183,12 @@ if (cmd === 'text' || cmd === 'image') {
   if (cmd === 'image') {
     const p = path.isAbsolute(subject) ? subject : path.join(ROOT, subject);
     if (!fs.existsSync(p)) { console.error(`no such reference image: ${subject}`); process.exit(2); }
-    const ext = path.extname(p).slice(1).toLowerCase();
-    const mime = ext === 'jpg' ? 'jpeg' : ext;
-    body = { file: { type: mime, data: fs.readFileSync(p).toString('base64') } };
+    if (SERVICE === 'tripo') {
+      body = { input: await upload(p) };            // POST /v3/files first; generation takes the token
+    } else {
+      const ext = path.extname(p).slice(1).toLowerCase();
+      body = { image_url: `data:image/${ext === 'jpg' ? 'jpeg' : ext};base64,${fs.readFileSync(p).toString('base64')}` };
+    }
   } else {
     body = { prompt: subject };
   }
@@ -166,7 +208,9 @@ if (cmd === 'text' || cmd === 'image') {
 } else if (cmd === 'segment') {
   // One character generated once, then cut into parts, is the ONLY way sixteen parts end up in the
   // same style. Sixteen separate generations give sixteen different characters.
-  const { url, body } = B.segment(subject);
+  const local = path.isAbsolute(subject) ? subject : path.join(ROOT, subject);
+  const input = fs.existsSync(local) ? await upload(local) : subject;   // a task id or a URL also work
+  const { url, body } = B.segment(input);
   const j = await call(url, { method: 'POST', body: JSON.stringify(body) });
   const id = B.taskId(j);
   console.log(`  segmentation task ${id}`);

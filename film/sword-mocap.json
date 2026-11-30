@@ -32,9 +32,14 @@
    ]
   }
  },
+ "cameraOpts": { "solver": 2 },
  "camera": [
-  { "t": 0, "rig": "frame", "subjects": ["hero", "foe"], "size": "full", "angle": 55, "elev": 3, "fov": 34, "feel": "dolly" },
-  { "t": 4.0, "rig": "frame", "subjects": ["hero", "foe"], "size": "medium", "angle": 38, "elev": 2, "fov": 32, "feel": "handheld" }
+  { "t": 0, "rig": "compose", "subjects": ["hero"], "basis": "target", "target": "foe", "az0": 157, "az1": 150, "elev": 3,
+    "size0": 0.56, "size1": 0.62, "screen": [0.64, 0.5], "fov": 34, "feel": "dolly", "guard": false,
+    "note": "over the hero's shoulder, raking down the duel line: the hero fills the frame, the foe faces us beyond" },
+  { "t": 4.0, "cut": true, "rig": "compose", "subjects": ["foe"], "basis": "target", "target": "hero", "az0": 205, "az1": 212, "elev": 2,
+    "size0": 0.6, "size1": 0.56, "screen": [0.36, 0.5], "fov": 32, "feel": "handheld", "guard": false,
+    "note": "the reverse, from the same side of the line: now the hero's attack comes toward the lens" }
  ],
  "sounds": [{ "id": "wind-bed", "query": "wind ambience", "t": 0, "len": 8, "gain": 0.3, "min": 8, "max": 300, "bed": true }],
  "autoSounds": { "whoosh": { "sfx": ["whoosh-a", "whoosh-b", "whoosh-c"], "on": 9, "rearm": 6 }, "clash": { "sfx": "clash-steel", "light": "clash-light" } }

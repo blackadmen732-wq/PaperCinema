@@ -97,3 +97,11 @@ blender -b -P blender/check_sight.py -- --film <f> --set output/sets/<s>.blend
 Blocked by the set, off-frame, or too small to read. **CRITICAL on a contact frame** — the shot exists
 for that frame. Make the ray walk *through* anything that does not render, or it reports a dust
 emitter as an obstruction and stops being read.
+
+## The default light is a stage, rims and a grade (30 Nov)
+
+`blender/character/look.py`, called by `film_modular.py` unless `--light` is passed: `stage()` (mist
+horizon, dark floor, a moon - only without a set), `rims()` (warm, cool and a low fill per actor,
+always behind the actor from the camera; crimson for a demonic actor), `grade()` (bloom, vignette,
+black and white point). Frame 110 of sword-mocap went luma 2 / 3 / 50 to 0 / 53 / 200.
+`bash tools/look_promise.sh` renders and proves it. Numbers and dead ends: `docs/CHARACTER-LOOK-V2.md`.

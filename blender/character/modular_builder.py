@@ -69,6 +69,8 @@ class Rig:
     def __init__(self, coll, name='PC'):
         self.coll = coll
         self.J = {}
+        self.jorder, self.jparent, self.rest_local = [], {}, {}
+        self.thigh_len = 0.46                      # thigh joint to shin joint at rest (figure.js L1)
         self.name = name
         self._build_joints()
         self._build_armature()
@@ -82,6 +84,9 @@ class Rig:
             e.parent = self.J[parent]
         e.location = T(*local_three)
         self.J[n] = e
+        self.jorder.append(n)                      # parent-first, because a joint is made after its parent
+        self.jparent[n] = parent
+        self.rest_local[n] = T(*local_three)
         return e
 
     def _build_joints(self):
@@ -206,6 +211,19 @@ class Rig:
         self.sync_bones()
         return p
 
+    @staticmethod
+    def _sleeve_quat(pq, rootq, sway, lat):
+        """The sleeve bone's LOCAL rotation, from the forearm's world rotation and the root's.
+
+        Pure arithmetic on purpose: both pose paths call it (pose() for stills, drive() for films),
+        so a sleeve hangs the same way in a turnaround and in a rendered frame."""
+        down = Vector((0.0, 0.0, -1.0))
+        up = (pq @ down).z                                  # +1 forearm overhead, -1 hanging
+        rise = max(0.0, min(1.0, up))
+        d = rootq @ Vector((sway * 0.4 + 2.2 * rise * lat, 0.0, -1.0))
+        q = down.rotation_difference((pq.inverted() @ d).normalized())
+        return q.slerp(Quaternion(), 0.2 * (1.0 - rise))
+
     def _hang_sleeves(self, p):
         """Aim each sleeve bone at the ground, pushed outward as the arm rises.
 
@@ -220,17 +238,88 @@ class Rig:
         toward the forearm - which is what tips the hem over the face - fades out as the arm lifts."""
         sway = p.get('sway', 0.0)
         rootq = self.J['root'].matrix_world.to_quaternion()
-        down = Vector((0.0, 0.0, -1.0))
         for s, lat in (('r', -1.0), ('l', 1.0)):
             e = self.J[s + 'Sleeve']
             e.rotation_euler = (0.0, 0.0, 0.0)
             bpy.context.view_layer.update()
             pq = e.parent.matrix_world.to_quaternion()
-            up = (pq @ down).z                              # +1 forearm overhead, -1 hanging
-            rise = max(0.0, min(1.0, up))
-            d = rootq @ Vector((sway * 0.4 + 2.2 * rise * lat, 0.0, -1.0))
-            q = down.rotation_difference((pq.inverted() @ d).normalized())
-            e.rotation_euler = q.slerp(Quaternion(), 0.2 * (1.0 - rise)).to_euler('YZX')
+            e.rotation_euler = self._sleeve_quat(pq, rootq, sway, lat).to_euler('YZX')
+
+    # ---- THE FILM PATH: replay the engine's own skeleton instead of solving a second one
+    def drive(self, world, sway=0.0):
+        """Put the whole rig where the canonical timeline says the engine's skeleton was.
+
+        `world` is {joint: (location, quaternion)} in BLENDER world space for the 23 timeline bones
+        (TIMELINE_BONE maps the names; film_modular.py does the one coordinate conversion).
+
+        Why this exists. pose() above is a port of engine/figure.js made when the engine was simpler,
+        and the engine moved on: foot lock (`_feet`), stride and phase, soft IK with limb stretch, the
+        left hand solved onto the sword grip. None of that is in pose(), so a film rendered through it
+        had the left hand 37-43 cm off the handle and "planted" feet sliding 1.6-2.3 m, while the
+        engine's own skeleton held 1.8-3 cm and ~0.2 m. Porting each new solver a second time is how
+        the two drifted; the timeline already carries every bone's world transform for every frame
+        (docs/TIMELINE-FORMAT.md 5), so the film path replays those and solves nothing.
+
+        It also touches no depsgraph: empties AND deform bones are set by arithmetic, so it is safe to
+        call for every frame of a film, and key() can then key both. (pose() -> sync_bones() sets the
+        bones through view_layer.update() and nothing ever keyed them: in any multi-frame render the
+        rigid parts moved and every skinned part - kimono, hakama, sleeves - stayed frozen.)"""
+        W = {}
+        for j in self.jorder:
+            if j.endswith('Sleeve'):
+                s = j[0]
+                q = self._sleeve_quat(world[s + 'T'][1], world['root'][1], sway, -1.0 if s == 'r' else 1.0)
+                W[j] = W[s + 'T'] @ Matrix.Translation(self.rest_local[j]) @ q.to_matrix().to_4x4()
+                continue
+            loc, rot = world[j]
+            sc = 1.0
+            if j[1:] in ('thigh', 'shin', 'foot'):
+                # the engine stretches a leg (<= ~1.5%) to keep the foot on its mark under soft IK;
+                # it does that by scaling the thigh, which its children inherit
+                sc = (world[j[0] + 'shin'][0] - world[j[0] + 'thigh'][0]).length / self.thigh_len
+            W[j] = Matrix.LocRotScale(loc, rot, Vector((sc, sc, sc)))
+        for j in self.jorder:
+            e = self.J[j]
+            par = self.jparent[j]
+            loc, rot, scl = (W[par].inverted() @ W[j] if par else W[j]).decompose()
+            e.location = loc
+            e.rotation_euler = rot.to_euler('YZX', e.rotation_euler)   # nearest to the last frame's: no 2-pi jumps
+            e.scale = scl
+        M = {}
+        for b in self.order:
+            M[b] = W[b] @ Matrix.Translation(-Vector(reg.REST[b])) @ self.rest_bone[b]
+            par = reg.PARENT.get(b)
+            base = M[par] @ self.rest_bone[par].inverted() @ self.rest_bone[b] if par else self.rest_bone[b]
+            pb = self.rig.pose.bones[b]
+            last = pb.rotation_quaternion.copy()
+            pb.matrix_basis = base.inverted() @ M[b]
+            if pb.rotation_quaternion.dot(last) < 0.0:                 # q and -q are one rotation; keep the
+                pb.rotation_quaternion.negate()                        # sign steady so nothing spins between keys
+        return W
+
+    def key(self, frame):
+        """Keyframe the WHOLE rig at `frame`: the empties (rigid parts hang off them) and the deform
+        bones (skinned parts follow those). Keying only the empties is the frozen-body bug."""
+        for e in self.J.values():
+            for path in ('location', 'rotation_euler', 'scale'):
+                e.keyframe_insert(path, frame=frame)
+        for b in self.order:
+            pb = self.rig.pose.bones[b]
+            for path in ('location', 'rotation_quaternion', 'scale'):
+                pb.keyframe_insert(path, frame=frame)
+
+    def clear_keys(self):
+        for ob in list(self.J.values()) + [self.rig]:
+            ob.animation_data_clear()
+
+
+# engine/figure.js joint (the name the timeline exports it under) for each rig joint
+TIMELINE_BONE = {'root': 'root', 'hips': 'hips', 'torso': 'waist', 'upper': 'chest', 'neck': 'neck', 'head': 'head',
+                 'hakama': 'hakama',
+                 'rC': 'clavicle.R', 'rS': 'shoulder.R', 'rE': 'elbow.R', 'rT': 'twist.R', 'rH': 'hand.R',
+                 'lC': 'clavicle.L', 'lS': 'shoulder.L', 'lE': 'elbow.L', 'lT': 'twist.L', 'lH': 'hand.L',
+                 'rthigh': 'thigh.R', 'rshin': 'shin.R', 'rfoot': 'foot.R',
+                 'lthigh': 'thigh.L', 'lshin': 'shin.L', 'lfoot': 'foot.L'}
 
 
 # =========================================================================== binding

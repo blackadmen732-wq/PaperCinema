@@ -1,0 +1,28 @@
+{
+  "label": "Vermilion-dyed washi (obi, cords, sash)",
+  "paper_type": "washi-kozo",
+  "color": [
+    0.5,
+    0.035,
+    0.028
+  ],
+  "translucent_color": [
+    0.85,
+    0.12,
+    0.06
+  ],
+  "fibre_density": 1.0,
+  "fibre_direction": "lengthwise",
+  "fibre_strength": 0.17,
+  "roughness": 0.82,
+  "sheen": 0.26,
+  "thickness_mm": 0.45,
+  "fold_darkening": 0.38,
+  "edge_wear": 0.1,
+  "translucency": 0.12,
+  "inner_light": 0.3,
+  "facet_variation": 0.1,
+  "shimi": null,
+  "note": "The ONE saturated colour on a figure (docs/LOOK-TARGET.md rule 6): obi, cords, sash, tassels. Never a whole robe.",
+  "id": "washi_red"
+}

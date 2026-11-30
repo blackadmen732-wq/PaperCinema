@@ -1,0 +1,93 @@
+{
+  "id": "kojiro",
+  "name": "Sasaki Kojiro (film hero)",
+  "extends": "ronin-reference.json",
+  "note": "library/characters/kojiro.json carried onto the paper character: cream robe, dark red hakama, a red haori (worn here as the kataginu shoulder yoke), a dark obi. ONE DELIBERATE DIFFERENCE, for Mark to confirm: that file says kasa: false, but the look target (docs/LOOK-TARGET.md rule 4, the hero of the character board) is a kasa pitched over the face, so the kasa is kept. To follow the character file instead, add \"drop\": [\"hat\"].",
+  "paper": {
+    "kojiro_hakama": {
+      "sheet": "washi_natural",
+      "color": [
+        0.107,
+        0.016,
+        0.0144
+      ]
+    },
+    "kojiro_hakama_lo": {
+      "sheet": "washi_natural",
+      "color": [
+        0.0685,
+        0.011,
+        0.0097
+      ]
+    },
+    "kojiro_haori": {
+      "sheet": "washi_red",
+      "color": [
+        0.3325,
+        0.0232,
+        0.0185
+      ]
+    },
+    "kojiro_obi": {
+      "sheet": "card_charcoal",
+      "color": [
+        0.0232,
+        0.0123,
+        0.0103
+      ]
+    },
+    "kojiro_robe": {
+      "sheet": "washi_natural",
+      "color": [
+        0.7769,
+        0.7122,
+        0.5926
+      ]
+    }
+  },
+  "swap": [
+    {
+      "part": "kimono_layered",
+      "scale": 1.0,
+      "params": {
+        "fold": 0.013,
+        "material": "kojiro_robe"
+      }
+    },
+    {
+      "part": "obi_knot",
+      "scale": 1.0,
+      "params": {
+        "material": "kojiro_obi",
+        "sash": 0.0
+      }
+    },
+    {
+      "part": "hakama_pleated",
+      "scale": 1.0,
+      "params": {
+        "hem": 0.335,
+        "kick": 0.045,
+        "fold": 0.016,
+        "material": "kojiro_hakama"
+      }
+    },
+    {
+      "part": "hakama_shin_pleated",
+      "scale": 1.0,
+      "params": {
+        "hem": 0.335,
+        "kick": 0.045,
+        "fold": 0.016,
+        "material": "kojiro_hakama_lo"
+      }
+    },
+    {
+      "part": "kataginu",
+      "scale": 1.0,
+      "params": {
+        "material": "kojiro_haori"
+      }
+    }
+  ]
+}

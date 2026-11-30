@@ -52,6 +52,60 @@
    "check": "grep -q 'makeGroundMarks' engine/groundfx.js && grep -q 'MARKS?.update' engine/motion.js",
    "status": "kept",
    "evidence": "makeGroundMarks() listens for land and skid; dash-test makes 2 marks (1 land, 1 skid). Dashes already had a wake line."
+  },
+  {
+   "id": "gen3d-real-tripo-api",
+   "said": "2026-11-30",
+   "promise": "tools/gen3d.mjs talks to Tripo's real v3 API (tasks, upload, segment, balance) and reaches it through the proxy, so no credits are wasted on a tool that cannot see its own results.",
+   "why": "Mark added a Tripo key on 30 Nov; the tool asked /v3/task/ (no such endpoint), sent images inline, and Node's fetch bypassed the proxy that injects the key.",
+   "check": "grep -q '/v3/tasks/' tools/gen3d.mjs && grep -q 'v3/mesh/segment' tools/gen3d.mjs && grep -q 'NODE_USE_ENV_PROXY' tools/gen3d.mjs",
+   "status": "kept",
+   "evidence": "node tools/gen3d.mjs balance -> 'the key works. Balance 15 credits ($0.15)' on 30 Nov."
+  },
+  {
+   "id": "no-channel-parked-on-a-limit",
+   "said": "2026-11-30",
+   "promise": "No pose channel sits parked on its joint limit: the head and neck of the recorded sword clips move like a head, not a clamp.",
+   "why": "Every key of sword-a/b/c had hx = -0.6 and nx = -0.5, exactly the clamp values: the head thrown back 63 degrees for 85-89% of sword-mocap, the kasa standing behind it like a shield. tools/mocap_cmu.py put the 'nose' landmark on the CROWN of the head (the tip of CMU's head bone, which points up), so the face the solver built looked at the sky; the clamp hid it and `no-joint-past-limit` stayed green, because pinned is not past.",
+   "check": "node tools/promises.mjs --check-pinned",
+   "status": "kept",
+   "evidence": "Fixed at the root, not by clamping harder: the face landmarks are now built from the head bone's own ORIENTATION (ears on its side axis, nose on its forward axis, dropped by the same 0.25 rad the solver takes back out). The three clips were regenerated; every channel except the five head/neck ones is bit-identical (max change 0.0). hx: -0.6 on 100% of keys -> ranges -0.13..0.23 / -0.15..0.29 / -0.09..0.25. In the film: hx and nx pinned 89% (hero) and 85% (foe) of frames -> 0%; hz pinned 33% -> under 30%. The check reads the clips AND every timeline and fails when any channel is within a milliradian of a limit for more than 30% of frames."
+  },
+  {
+   "id": "body-never-freezes",
+   "said": "2026-11-30",
+   "promise": "In a multi-frame render the whole character moves: a frame rendered inside a range is the same frame rendered alone, to the millimetre, on every part.",
+   "why": "blender/film_modular.py keyed only the joint empties; the deform bones were set once and never keyed, so across a range the rigid parts moved and the skinned kimono, hakama and sleeves stayed frozen. Review never saw it because tools/shotsheet.sh renders single frames.",
+   "check": "/opt/blender-dl/blender-4.5.16-linux-x64/blender -b -P blender/film_modular.py -- --film sword-mocap --check-motion",
+   "status": "kept",
+   "evidence": "Rig.key() keys the empties AND the 25 deform bones; blender/check_motion.py (FREEZE) bakes a frame alone and inside a range Blender steps through, and compares every deformed vertex. Before (base code, frames 48/60/72): skinned body up to 35.8 cm off, sleeves up to 80.4 cm. After (frames 17/60/184): 0.00 cm rigid, 0.00 cm skinned. The check was proved to fail: with the bone keys removed it reports 28-41 cm and 'the skin travels 0.0 cm'. Needs output/sword-mocap.timeline.json (node tools/timeline.mjs film/sword-mocap.json); takes ~10 s, no render."
+  },
+  {
+   "id": "one-rig-not-two",
+   "said": "2026-11-30",
+   "promise": "The rendered character is posed by the engine's own skeleton from the canonical timeline, not by a second solver: hands stay on the grip and planted feet stay planted, exactly as in the engine.",
+   "why": "Rig.pose was an old port of engine/figure.js with no foot lock, stride, soft IK or two-hand grip, so the film had the left hand 37-43 cm off the handle and planted feet sliding 1.4-2.3 m.",
+   "check": "/opt/blender-dl/blender-4.5.16-linux-x64/blender -b -P blender/film_modular.py -- --film sword-mocap --check-motion",
+   "status": "kept",
+   "evidence": "Rig.drive() places empties and deform bones from the timeline's per-frame world bone transforms (one conversion, docs/TIMELINE-FORMAT.md 3); nothing is re-solved. Measured on the EVALUATED deform armature over all 192 frames of sword-mocap: bone error vs the engine 0.00 cm (before: feet 9-13 cm median, 44 max; left hand 35-41 median, 90 max). Left hand to grip, median: hero 42.7 -> 3.0 cm, foe 36.8 -> 1.8 cm (the engine's own numbers). Planted-foot slide over the film: hero 1.39 / 2.34 m -> 0.18 / 0.18 m, foe 1.80 / 1.69 -> 0.20 / 0.20 m. Still owed, and it is the ENGINE's: the left hand leaves the grip by up to 39 cm on a few frames of the widest cuts."
+  },
+  {
+   "id": "action-fills-the-frame",
+   "said": "2026-11-30",
+   "promise": "In the proof film (sword-mocap) every action shot frames its lead at 40% of the frame height or more, with the head in frame, and a film rendered without a set stands on a floor.",
+   "why": "The cast was 20-27% of the frame height against docs/STUDIO-STANDARD.md's 45-75%, in a black void with no ground.",
+   "check": "node tools/framing_check.mjs film/sword-mocap.json && grep -q \"sensor_fit = 'VERTICAL'\" blender/film_modular.py && grep -q 'film_stage.build' blender/film_modular.py",
+   "status": "kept",
+   "evidence": "Two causes. (1) Camera back: the timeline's focal length is for a 24 mm vertical back and Blender fitted the 36 mm side, so vertical films were 1.5x too wide: hero 27% -> 41%, foe 20% -> 30% with no change to the film. (2) Direction: the `frame` rig fits two fighters side by side across a 9-wide frame; sword-mocap now uses the compose solver, shot/reverse-shot from one side of the duel line: lead 56-59% (hero, then foe), the other fighter 39-42% beyond. Bone-based (tools/framing_check.mjs) and mesh-based (check_motion FRAMING) heights agree within 3 points. Owed: the other films are not re-directed; `node tools/framing_check.mjs --all` lists them once their timelines are built. tools/camera_check.mjs did not finish in 2 minutes on this machine and was not run."
+  },
+  {
+   "id": "character-look-v2",
+   "said": "2026-11-30",
+   "promise": "Mark comes back to a better-looking paper character in a real film frame: values that meet docs/LOOK-TARGET.md (1% luma under 10, median near 50, 95% above 195), the character large in the hero shot, a drawn sword in the hands, and before/after images that prove it.",
+   "why": "Mark, 30 Nov: 'By the time I come back, can you show me better character, better looking one, and everything?' The look target and WHY-IT-LOOKS-FLAT.md say the frames are flat and the character small.",
+   "check": "bash tools/look_promise.sh",
+   "status": "kept",
+   "evidence": "docs/CHARACTER-LOOK-V2.md, with before/after images. The check RENDERS and measures (tools/look_promise.sh, about 2 minutes): the ronin in four views through blender/check_look.py, read by tools/look_check.py --gate, and frame 110 of sword-mocap through the film path. Measured 30 Nov, before -> after: frame luma 1% / median / 95% = 2 / 3 / 50 -> 0 / 53 / 200 (target under 10, near 50, above 195); hem width over height 0.355 -> 0.448; faces 654 -> 1432; fold attribute pinned at 0 or 1 on 75.4% -> 0.3% of vertices; saturated red 0 -> 0.5% of the figure; the brightest pixels of the lit figure are in the head (the eye slits) 0.0 -> 1.0. The drawn sword is blender/character/katana.py in fists (hand_fist), one sword per fighter. Not met and said so in the doc: the 95% point on an over-the-shoulder frame (176), a 3-5x face count (2.2x), a rebuilt armoured-warrior."
   }
  ]
 }

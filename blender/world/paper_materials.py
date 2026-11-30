@@ -23,6 +23,7 @@ import bpy
 
 FACET_ATTR = 'facet_rand'
 FOLD_ATTR = 'fold_crease'      # baked curvature; see add_fold_attribute (Pointiness is Cycles-only)
+REST_ATTR = 'rest_pos'         # the vertex's position at BUILD time; the scanned paper is looked up on it
 
 
 # --------------------------------------------------------------------------- small node helpers
@@ -124,7 +125,8 @@ def fibre_height(T, scale=40.0, stretch=6.0, seed=0.0, rot=(0.0, 0.0, 0.0), radi
 def paper_material(name, color, *, translucency=0.35, rough=0.82, sheen=0.25, fibre_scale=40.0,
                    fibre_strength=0.12, facet_var=0.10, flat=True, tint=None, tint_z=(0.0, 1.0),
                    stripes=None, glow=None, haze=None, translucent_color=None, seed=None,
-                   fibre_rot=(0.0, 0.0, 0.0), fibre_radial=False, fold_dark=0.0, edge_wear=0.0):
+                   fibre_rot=(0.0, 0.0, 0.0), fibre_radial=False, fold_dark=0.0, edge_wear=0.0,
+                   scan=None):
     """Faceted washi paper.
 
     color            base RGB (linear, 0..1)
@@ -137,6 +139,9 @@ def paper_material(name, color, *, translucency=0.35, rough=0.82, sheen=0.25, fi
     stripes          (rgb, bands_per_metre, width 0..1): woven stripes along object Z (hakama, kimono)
     glow             (rgb, strength): emission from inside the paper (lantern glow; amber human, crimson demon)
     haze             (rgb, distance_m, strength): aerial perspective, fades to the haze colour with distance
+    scan             dict(tile, detail, bump): a SCANNED sheet of real paper (paper_scan(), CC0) laid over the
+                     procedural fibre by triplanar lookup on the part's rest position. tile = metres per repeat,
+                     detail = how far the scan's light/dark moves the tone, bump = its relief
     """
     m = new_material(name)
     T = _NT(m.node_tree)
@@ -177,6 +182,27 @@ def paper_material(name, color, *, translucency=0.35, rough=0.82, sheen=0.25, fi
     _fx = float(os.environ.get('PC_PAPER_FIBRE', '1.0'))
     speck = T.math('MULTIPLY_ADD', h, -0.10 * _fx, 1.0 + 0.04 * _fx)
     k = T.math('MULTIPLY', fv, speck)
+    # THE SCANNED SHEET. One real scan at one physical scale on every part, which is what the note
+    # above asked for and what no amount of noise tuning produced. It is read on the REST position
+    # (REST_ATTR, written by add_facet_attribute), not on Object coordinates: Object coordinates
+    # follow the armature, so on a sleeve the grain would swim across the cloth as the arm moved.
+    sc_h = None
+    imgs = paper_scan() if scan else None
+    if imgs:
+        ra = T.node('ShaderNodeAttribute')
+        ra.attribute_type = 'GEOMETRY'
+        ra.attribute_name = REST_ATTR
+        sv = T.node('ShaderNodeVectorMath', Vector=ra.outputs['Vector'])
+        sv.operation = 'SCALE'
+        sv.inputs['Scale'].default_value = 1.0 / float(scan.get('tile', 0.3))
+        so = T.node('ShaderNodeVectorMath', Vector=sv.outputs['Vector'])
+        so.operation = 'ADD'
+        so.inputs[1].default_value = (s * 3.1, s * 1.7, s * 2.3)        # every sheet a different patch
+        dv = T.node('ShaderNodeSeparateColor', Color=_ph_triplanar(T, imgs['disp'], so.outputs['Vector'], None)).outputs[0]
+        dm = _ph_stats(imgs['disp'], False)[0]
+        sc_h = T.math('SUBTRACT', dv, dm)                                # relief about zero
+        tone = T.math('MULTIPLY_ADD', sc_h, 2.0 * float(scan.get('detail', 0.5)), 1.0, clamp=True)
+        k = T.math('MULTIPLY', k, tone)
     if fold_dark or edge_wear:
         # 0.5 flat, below = a crease (the valley of a fold), above = a folded edge. Read from the
         # baked `fold_crease` attribute, NOT from Geometry > Pointiness: that output is Cycles only
@@ -199,6 +225,11 @@ def paper_material(name, color, *, translucency=0.35, rough=0.82, sheen=0.25, fi
     bump = T.node('ShaderNodeBump', Strength=min(1.0, fibre_strength * _fx), Distance=0.02, Height=h)
     if flat:
         T.link(geo.outputs['True Normal'], bump.inputs['Normal'])
+    if sc_h is not None:
+        # the scan's relief rides on top of the fibre bump, chained so both show
+        b2 = T.node('ShaderNodeBump', Strength=min(1.0, float(scan.get('bump', 0.5))), Distance=0.012, Height=sc_h)
+        T.link(bump.outputs['Normal'], b2.inputs['Normal'])
+        bump = b2
     rgh = T.math('MULTIPLY_ADD', h, 0.12, rough - 0.05, clamp=True)
 
     p = T.node('ShaderNodeBsdfPrincipled', **{'Base Color': base, 'Roughness': rgh, 'Normal': bump.outputs['Normal']})
@@ -247,6 +278,45 @@ FIBRE_DIRECTIONS = {            # grain direction, in the part's own object spac
 }
 
 
+_SCAN = {}
+
+
+def paper_scan():
+    """The scanned sheet every character paper shares: {'color', 'disp'} images, or None if the files
+    are not there (the material then falls back to the procedural fibre alone and says so once).
+    ambientCG Paper 001, CC0: assets/paper/CREDITS.md."""
+    if 'imgs' in _SCAN:
+        return _SCAN['imgs']
+    d = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '..', 'assets', 'paper')
+    col, dsp = os.path.join(d, 'Paper001_Color.jpg'), os.path.join(d, 'Paper001_Displacement.jpg')
+    if os.environ.get('PC_PAPER_SCAN', '1') == '0' or not (os.path.exists(col) and os.path.exists(dsp)):
+        print('  ! paper scan off or missing (assets/paper/); procedural fibre only')
+        _SCAN['imgs'] = None
+        return None
+    _SCAN['imgs'] = {'color': _ph_image(col, False), 'disp': _ph_image(dsp, True)}
+    return _SCAN['imgs']
+
+
+def _scan_for(spec):
+    """A sheet's scan settings: its own `scan` block, else the family default. `"scan": false` opts out
+    (the seam shadow is a dark slot, not a sheet)."""
+    sc = spec.get('scan', True)
+    if sc is False or spec.get('paper_type') == 'shadow-gap':
+        return None
+    base = dict(tile=0.30, detail=0.55, bump=0.6)
+    if isinstance(sc, dict):
+        base.update(sc)
+    return base
+
+
+def _stable_seed(name):
+    """hash() of a str changes every Python run (PYTHONHASHSEED), so the old `hash(nm) % 997` gave every
+    render a different fibre offset: two renders of the same recipe never matched pixel for pixel, which
+    makes a before/after measurement of anything else noisy. This is the same idea, deterministic."""
+    import zlib
+    return (zlib.crc32(name.encode()) % 997) / 997.0
+
+
 def washi_spec(key):
     """Load library/paper-materials/<key>.json (cached). Unknown keys fall back to `washi_natural`."""
     if key in _WASHI_SPECS:
@@ -276,7 +346,8 @@ def PC_Washi_Master(key, name=None, *, scale=1.0, glow=None, color=None, suffix=
     # The name carries everything that changes the material, so one lookup by name is the whole cache: a
     # stale Python reference to a freed datablock can never come back out of here.
     tag = (round(scale, 4), col, glow, shimi)
-    nm = name or ('PC_Washi_' + key + suffix + ('_%04x' % (abs(hash(tag)) % 0xffff) if tag != (1.0, tuple(spec['color']), None, None) else ''))
+    import zlib
+    nm = name or ('PC_Washi_' + key + suffix + ('_%04x' % (zlib.crc32(repr(tag).encode()) % 0xffff) if tag != (1.0, tuple(spec['color']), None, None) else ''))
     have = bpy.data.materials.get(nm)
     if have is not None:
         return have
@@ -295,8 +366,12 @@ def PC_Washi_Master(key, name=None, *, scale=1.0, glow=None, color=None, suffix=
         fold_dark=float(spec.get('fold_darkening', 0.25)),
         edge_wear=float(spec.get('edge_wear', 0.15)),
         glow=(tuple(glow[0]), float(glow[1]) * float(spec.get('inner_light', 1.0))) if glow else None,
-        translucent_color=tuple(spec['translucent_color']) if spec.get('translucent_color') else None,
-        seed=abs(hash(nm)) % 997 / 997.0, **kw)
+        # a re-coloured sheet transmits its OWN colour: the sheet's stock translucent colour is warm
+        # cream, and through it a slate robe came out tan
+        translucent_color=(None if color is not None else
+                           tuple(spec['translucent_color']) if spec.get('translucent_color') else None),
+        scan=_scan_for(spec),
+        seed=_stable_seed(nm), **kw)
     m['pc_washi'] = key
     m['pc_fibre_world'] = WASHI_FIBRE * dens
     m['pc_thickness'] = float(spec.get('thickness_mm', 0.4))
@@ -404,7 +479,10 @@ def metal_material(name, color=(0.6, 0.6, 0.62), rough=0.16, aniso=0.6):
 
 
 # --------------------------------------------------------------------------- mesh helpers
-def add_fold_attribute(obj_or_mesh, strength=6.0):
+FOLD_STRENGTH = float(os.environ.get('PC_FOLD_STRENGTH', '2.2'))
+
+
+def add_fold_attribute(obj_or_mesh, strength=FOLD_STRENGTH):
     """Bake curvature to a per-vertex attribute, because Geometry > Pointiness is CYCLES ONLY.
 
     This is why every fold in every film has been flat. The materials darkened each crease and wore
@@ -442,10 +520,13 @@ def add_fold_attribute(obj_or_mesh, strength=6.0):
         cnt[a] += 1
         acc[b] += (-d).dot(verts[b].normal)
         cnt[b] += 1
+    # A SOFT curve, not a clamp. At the old strength of 6.0 with a hard clamp, 745 of the ronin's 993
+    # vertices sat pinned at exactly 0 or 1 (measured 30 Nov): every vertex of a low-poly folded part
+    # IS a fold, so the attribute was a two-value mask and the gradient it exists to make was gone.
+    # tanh keeps a sharp fold strong and still tells a 20 degree crease from a 90 degree one.
     vals = []
     for i in range(n):
-        c = 0.5 - strength * (acc[i] / cnt[i]) if cnt[i] else 0.5
-        vals.append(0.0 if c < 0.0 else 1.0 if c > 1.0 else c)
+        vals.append(0.5 - 0.5 * math.tanh(strength * (acc[i] / cnt[i])) if cnt[i] else 0.5)
     at = me.attributes.get(FOLD_ATTR) or me.attributes.new(FOLD_ATTR, 'FLOAT', 'POINT')
     at.data.foreach_set('value', vals)
     return me
@@ -461,6 +542,11 @@ def add_facet_attribute(obj_or_mesh, seed=0):
     a = me.attributes.get(FACET_ATTR) or me.attributes.new(FACET_ATTR, 'FLOAT', 'FACE')
     a.data.foreach_set('value', [rnd.random() for _ in range(len(me.polygons))])
     add_fold_attribute(me)
+    # where each vertex is NOW, before any armature moves it: the scanned paper is looked up here
+    r = me.attributes.get(REST_ATTR) or me.attributes.new(REST_ATTR, 'FLOAT_VECTOR', 'POINT')
+    flat = [0.0] * (3 * len(me.vertices))
+    me.vertices.foreach_get('co', flat)
+    r.data.foreach_set('vector', flat)
     return me
 
 

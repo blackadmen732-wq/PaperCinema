@@ -23,6 +23,15 @@ All seven real cuts already exist: `kesa-giri`, `lunge-shomen`/`kiri-oroshi`, `s
 `kuroko-duel` 9/28. A film built from raw poses gets no benefit from any improvement to any move.
 Converting a fight to a move list is the highest-value animation work available.
 
+## One skeleton: the engine's
+
+The Blender film path does **not** solve poses. `tools/timeline.mjs` exports every bone's world
+transform per frame; `Rig.drive()` (`blender/character/modular_builder.py`) puts the 25-bone rig
+exactly there and `Rig.key()` keys empties **and** deform bones. Foot lock, soft IK and the two-hand
+grip therefore reach the render by construction. `Rig.pose()` is for stills and the validator only -
+never feed it a film frame, and never port an engine solver into Blender a second time.
+Vertical films: the camera back is 24 mm fitted **vertically** (`sensor_fit = 'VERTICAL'`).
+
 ## Capture
 
 ```bash
@@ -32,6 +41,7 @@ python3 tools/mocap_cmu.py assets/mocap/cmu/02_07.amc --out library/mocap/<name>
 
 Video → MediaPipe Pose (Apache-2.0, CPU, no GPU). CMU ASF/AMC → forward kinematics → the same solver.
 Both end at the same 46 channels, so a film never cares which.
+CMU has no face markers: the head comes from the head bone's ORIENTATION (its tip is the crown, not the nose).
 
 **Licences decide this, and most of the field is closed to commercial work.** SMPL and AMASS are
 non-commercial, so GVHMR, WHAM, 4D-Humans, MoMask and anything trained on HumanML3D are

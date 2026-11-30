@@ -1,0 +1,28 @@
+{
+  "label": "Vermilion washi, the pass underneath",
+  "paper_type": "washi-kozo",
+  "color": [
+    0.27,
+    0.02,
+    0.02
+  ],
+  "translucent_color": [
+    0.6,
+    0.08,
+    0.05
+  ],
+  "fibre_density": 1.0,
+  "fibre_direction": "lengthwise",
+  "fibre_strength": 0.17,
+  "roughness": 0.82,
+  "sheen": 0.26,
+  "thickness_mm": 0.45,
+  "fold_darkening": 0.4,
+  "edge_wear": 0.08,
+  "translucency": 0.08,
+  "inner_light": 0.2,
+  "facet_variation": 0.1,
+  "shimi": null,
+  "note": "The under-pass of the red sash: the same dye a step darker, so two wraps of one strip read as two.",
+  "id": "washi_red_deep"
+}
