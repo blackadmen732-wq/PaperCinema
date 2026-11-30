@@ -511,11 +511,11 @@ def mask_angular(ctx, P, rnd):
     # eye slits: a cut through the sheet, the lantern burning out of it
     for sgn in (1, -1):
         ctx.add(f'eye_{"L" if sgn > 0 else "R"}',
-                box(sgn * w * 0.44, ey + 0.012, ez, 0.064, 0.020, P['slit'],
+                box(sgn * w * 0.45, ey + 0.004, ez, 0.072, 0.022, P['slit'] * 1.35,
                     rot=(0, sgn * 0.26, sgn * -0.30)), [ctx.emit('eye', P.get('eye_glow', 26.0))], thickness=0.0)
         # the cut: a dark slot behind the slit, so the eye is a HOLE in the sheet, not a painted mark
         ctx.add(f'eye_slot_{"L" if sgn > 0 else "R"}',
-                box(sgn * w * 0.44, ey + 0.026, ez, 0.078, 0.030, P['slit'] * 2.4,
+                box(sgn * w * 0.45, ey + 0.022, ez, 0.086, 0.030, P['slit'] * 2.9,
                     rot=(0, sgn * 0.26, sgn * -0.30)), [ctx.mat('seam_shadow')], thickness=0.0)
         # a crease running from the eye slit down to the jaw, the way a folded mask is scored
         ctx.add(f'eye_crease_{"L" if sgn > 0 else "R"}',
@@ -918,7 +918,7 @@ def kimono_layered(ctx, P, rnd):
         # two big diagonal folds across each sheet, running WITH the lapel: the chest and the back yoke
         # were one flat plane each, which is what read as 'slabs' from behind
         tidy(bm)
-        crease_fold(bm, (sg * 0.62, 0.0, 1.0), 0.105, P.get('fold', 0.013), phase=0.15 if over else 0.4,
+        crease_fold(bm, (sg * 0.62, 0.0, 1.0), 0.078, P.get('fold', 0.013), phase=0.15 if over else 0.4,
                     jitter=0.5, rnd=rnd, pin=zpin(1.00, 1.10))
         ctx.add(f'kimono_{tag}', tidy(bm),
                 [ctx.mat(main if over else 'washi_bleached'), ctx.mat('washi_shade')],
@@ -1121,8 +1121,8 @@ def tamoto_wide(ctx, P, rnd):
         # toward the mouth and shut at the top where the bag disappears under the upper sleeve
         ztop = max(p[2] for p in top)
         pin = zpin(ztop - 0.01, ztop - 0.14)
-        crease_fold(bm, (sg * 0.50, 0.30, -1.0), 0.125 * reach, P['fold'], phase=0.0, jitter=0.7, rnd=rnd, pin=pin)
-        crease_fold(bm, (sg * -0.25, -0.75, -1.0), 0.170 * reach, P['fold'] * 0.75, phase=0.3, jitter=0.7,
+        crease_fold(bm, (sg * 0.50, 0.30, -1.0), 0.100 * reach, P['fold'], phase=0.0, jitter=0.7, rnd=rnd, pin=pin)
+        crease_fold(bm, (sg * -0.25, -0.75, -1.0), 0.135 * reach, P['fold'] * 0.75, phase=0.3, jitter=0.7,
                     rnd=rnd, pin=pin)
     # The OUTSIDE takes no light of its own any more (it carried glow=lit(0.10): the whole bag glowed
     # pink). The INSIDE is the lantern-lit lining, so the open mouth is where the warm light is.
@@ -1295,8 +1295,9 @@ def _leg_folds(bm, sg, P, rnd):
     if not P.get('fold', 0.0):
         return
     r2 = random.Random(1009 + (1 if sg > 0 else 2))          # its own stream: thigh and shin must agree
-    crease_fold(bm, (sg * 0.50, 0.22, 1.0), 0.20, P['fold'], phase=0.20, jitter=0.5, rnd=r2,
-                pin=zpin(LEG_TOP - 0.02, LEG_TOP - 0.20))
+    pin = zpin(LEG_TOP - 0.02, LEG_TOP - 0.20)
+    crease_fold(bm, (sg * 0.50, 0.22, 1.0), 0.155, P['fold'], phase=0.20, jitter=0.5, rnd=r2, pin=pin)
+    crease_fold(bm, (sg * -0.70, -0.30, 1.0), 0.26, P['fold'] * 0.8, phase=0.45, jitter=0.5, rnd=r2, pin=pin)
 
 
 @part('hakama_pleated', slot='thigh', socket=['hip.L', 'hip.R'], rigid=False, bones=['lthigh', 'lshin', 'hips'],

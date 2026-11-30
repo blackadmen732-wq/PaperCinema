@@ -40,8 +40,8 @@ def _nt(owner):
 
 
 # --------------------------------------------------------------------------- the stage (no set)
-def stage(scene, *, mist=MIST, horizon=2.6, sky=0.02, band=0.30, floor=(0.030, 0.033, 0.040),
-          key=2.4, key_color=(0.78, 0.86, 1.0), coll=None):
+def stage(scene, *, mist=MIST, horizon=1.15, sky=0.012, band=0.42, floor=(0.022, 0.024, 0.030),
+          key=2.6, key_color=(0.78, 0.86, 1.0), coll=None):
     """A place to stand when no set was given: a mist band at the horizon, darkness above it, a dark
     paper floor that fades into the mist, and one cool key (a moon) from high front-left.
 
@@ -60,12 +60,12 @@ def stage(scene, *, mist=MIST, horizon=2.6, sky=0.02, band=0.30, floor=(0.030, 0
     e = ramp.color_ramp.elements
     # z is the sine of the view elevation, remapped 0..1 below. Under the horizon: floor dark. At the
     # horizon: the mist. Above: falls away to night.
-    e[0].position, e[0].color = 0.46, (0, 0, 0, 1)
+    e[0].position, e[0].color = 0.47, (0.02, 0.02, 0.02, 1)
     e[1].position, e[1].color = 0.50, (1, 1, 1, 1)
-    hi = e.new(0.5 + band * 0.25)
-    hi.color = (0.42, 0.42, 0.42, 1)
-    top = e.new(0.5 + band * 0.5)
-    top.color = (sky / max(horizon, 1e-6),) * 3 + (1,)
+    # an exponential fall-off in five stops, so the mist has no top edge
+    for k, v in ((0.12, 0.60), (0.28, 0.30), (0.50, 0.12), (0.75, 0.045), (1.0, sky / max(horizon, 1e-6))):
+        el = e.new(0.5 + band * 0.5 * k)
+        el.color = (v, v, v, 1)
     mr = nt.nodes.new('ShaderNodeMapRange')
     mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = -1.0, 1.0
     nt.links.new(sep.outputs['Z'], mr.inputs['Value'])
@@ -90,14 +90,16 @@ def stage(scene, *, mist=MIST, horizon=2.6, sky=0.02, band=0.30, floor=(0.030, 0
     nt = _nt(m)
     pb = nt.nodes.new('ShaderNodeBsdfPrincipled')
     pb.inputs['Base Color'].default_value = (*floor, 1)
-    pb.inputs['Roughness'].default_value = 0.62
+    pb.inputs['Roughness'].default_value = 0.85
+    if 'Specular IOR Level' in pb.inputs:
+        pb.inputs['Specular IOR Level'].default_value = 0.12     # no mirror of the mist at grazing angles
     em = nt.nodes.new('ShaderNodeEmission')
     em.inputs['Color'].default_value = (*mist, 1)
     em.inputs['Strength'].default_value = horizon
     cd = nt.nodes.new('ShaderNodeCameraData')
     dr = nt.nodes.new('ShaderNodeMapRange')
     dr.interpolation_type = 'SMOOTHSTEP'
-    dr.inputs['From Min'].default_value, dr.inputs['From Max'].default_value = 5.0, 46.0
+    dr.inputs['From Min'].default_value, dr.inputs['From Max'].default_value = 9.0, 80.0
     nt.links.new(cd.outputs['View Distance'], dr.inputs['Value'])
     mx = nt.nodes.new('ShaderNodeMixShader')
     nt.links.new(dr.outputs['Result'], mx.inputs['Fac'])

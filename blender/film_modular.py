@@ -91,13 +91,28 @@ rigs = {}
 for a in TL['actors']:
     if a.get('hidden'):
         continue
-    rid = RECIPES.get(a.get('character'), arg('recipe', 'ronin-reference'))
+    # A character with its OWN recipe (library/character-recipes/<character>.json) uses it: that is
+    # where library/characters/<character>.json's colours and accessories now live. The table above is
+    # only the fallback for a name nobody has dressed yet.
+    rid = a.get('character') or ''
+    if not os.path.exists(os.path.join(REPO, 'library', 'character-recipes', rid + '.json')):
+        rid = RECIPES.get(a.get('character'), arg('recipe', 'ronin-reference'))
     path = os.path.join(REPO, 'library', 'character-recipes', rid + '.json')
     if not os.path.exists(path):
         path = os.path.join(REPO, 'library', 'character-recipes', 'ronin-reference.json')
     # load_recipe resolves `extends` / swap / add / drop; a bare json.load does not,
     # and the armoured warrior is defined as a diff against the ronin.
     recipe = MB.load_recipe(path)
+    if a.get('weapon') and not flag('no-sword'):
+        # The sword is in the hands, so it is not ALSO on the hip (every fighter carried two), and
+        # the hands that hold it are fists, not open sheets. See part_registry katana_sheathed / hand_fist.
+        import copy
+        recipe = copy.deepcopy(recipe)
+        for e in recipe['parts']:
+            if e['part'] == 'katana_sheathed':
+                e.setdefault('params', {})['drawn'] = True
+            elif e['part'] == 'hand_folded':
+                e['part'] = 'hand_fist'
     ch = MB.build(recipe, name='PC_' + a['id'])
     rigs[a['id']] = ch['rig']
     print(f"[film] {a['id']} -> {os.path.basename(path)}")
@@ -123,8 +138,13 @@ def _flat_mat(nm, rgba, rough, metal=0.0):
     return m
 
 
-def build_katana(name, blade_len=0.91, handle=0.33):
+def build_katana(name, blade_len=0.91, handle=0.33, demonic=False):
     """A folded-paper katana in the weapon frame: blade +x from the guard, edge -y, handle -x."""
+    if not flag('box-sword'):
+        # blender/character/katana.py: a ridge, a curve, a point and an edge of light. The three boxes
+        # below are kept behind --box-sword only so the old frames can be reproduced for a comparison.
+        import katana as _katana
+        return _katana.build(name, blade_len, handle, demonic=demonic)
     import bmesh as _bm
 
     def slab(cx, lx, ly, lz, mat):
@@ -164,7 +184,8 @@ if not flag('no-sword'):
             continue
         _w = _a.get('weapon') or {}
         swords[_a['id']] = build_katana('KATANA_' + _a['id'],
-                                        blade_len=_w.get('bladeLen', 0.91), handle=_w.get('handle', 0.33))
+                                        blade_len=_w.get('bladeLen', 0.91), handle=_w.get('handle', 0.33),
+                                        demonic=bool(_a.get('demonic')))
     print('[film] %d katana built from the timeline weapon frame' % len(swords))
 
 # ---------------------------------------------------------------- camera
@@ -282,8 +303,20 @@ if arg('set'):
             cl = o.constraints.new('COPY_LOCATION')
             cl.target = rig.J['root']
             cl.use_offset = True
+elif arg('light'):
+    MB.studio(sc, arg('light'))              # --light neutral | cinematic: the old studios, for inspecting
 else:
-    MB.studio(sc, arg('light', 'cinematic'))
+    # THE DEFAULT. Not a studio: a stage. blender/character/look.py - a mist horizon and a dark floor
+    # to stand against, one moon. Measured on frame 60 of sword-mocap, the old default was luma
+    # 1% 2 / median 3 / 95% 33: two dim figures in a black void (docs/CHARACTER-LOOK-V2.md).
+    import look as _look
+    _look.stage(sc)
+# Two rim lights on every actor, set or no set, always behind them from the camera.
+_DEMONIC = {a['id'] for a in TL['actors'] if a.get('demonic')}
+if not flag('no-rims'):
+    import look as _look
+    for aid, rig in rigs.items():
+        _look.rims(sc, rig, aid, cam, demonic=aid in _DEMONIC)
 setup_render(sc, engine=arg('engine'), quality=arg('quality', 'check'),
              samples=int(arg('samples')) if arg('samples') else None)
 
@@ -303,7 +336,12 @@ try:
         if os.path.exists(_sj):
             _lt = (json.load(open(_sj)).get('lighting') or {})
             _bloom, _vig = float(_lt.get('bloom', _bloom)), float(_lt.get('vignette', _vig))
-    _post(sc, _bloom, _vig)
+    if flag('old-post'):
+        _post(sc, _bloom, _vig)
+    else:
+        # bloom and vignette as before, plus what post() never had: a black point and a white point
+        import look as _look
+        _look.grade(sc, _bloom, _vig)
     print(f'[film] post: bloom {_bloom}, vignette {_vig}')
 except Exception as e:                      # a film without bloom is worse, not broken
     print(f'[film] post FX unavailable ({e}); rendering without them')

@@ -19,8 +19,8 @@
         "radius": 0.42,
         "rise": 0.27,
         "ribs": 24,
-        "brim_lift": 0.115,
-        "pitch": 15.0,
+        "brim_lift": 0.128,
+        "pitch": 13.0,
         "roll": -3.0
       }
     },
