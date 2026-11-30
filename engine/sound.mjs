@@ -153,6 +153,7 @@ if (opt('set')) {
   } catch { /* no ambience file */ }
 }
 const placed = [];
+const ff0 = (a) => { const r = spawnSync('ffmpeg', a, { encoding: 'utf8' }); if (r.status !== 0) throw new Error('sound: ffmpeg failed ' + (r.stderr ?? '')); };
 for (const cue of [...(film.sounds ?? []), ...autoCues, ...voiceCues, ...ambience]) {
   // "sfx" reuses another sound by its id (one file, many cues); defaults for length checks
   // "earshot": "<bank id>" renders a sound from the Earshot bank (MIT, github.com/Leonxlnx/earshot; 252 sounds,
@@ -189,6 +190,12 @@ if (DIPC) console.log(`  dipping beds and whooshes ${PRE_DIP} dB before ${hitTim
 const WHOOSH = /whoosh|swish|air-cut|shing/i;
 // PLACE + MIX
 const inputs = ['-i', video];
+if (!placed.length) {
+  // a film with no sound cue at all (a test, a silent study): the picture with a silent stereo track, not an empty mix
+  ff0(['-y', '-loglevel', 'error', '-i', video, '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '96k', '-shortest', out]);
+  console.log(`\nwrote ${out}: no sounds placed, a silent track`);
+  process.exit(0);
+}
 const filters = [];
 placed.forEach(({ cue, f }, i) => {
   if (cue.bed) inputs.push('-stream_loop', '-1');

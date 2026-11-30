@@ -93,6 +93,7 @@ const data = await page.evaluate(({ SUB }) => {
         // with an underscore is that kind of scratch value and is not a channel, so it is left out
         // rather than fed to a rounder that expects a number.
         F.cast[id].pose = Object.fromEntries(Object.entries(p).filter(([k]) => !k.startsWith('_')).map(([k, v]) => {
+          if (k === 'face' && (v === null || typeof v === 'string')) return [k, v];     // the expression mask: a NAME, stepped (library/face-expressions.json)
           if (typeof v !== 'number' || !Number.isFinite(v)) {
             throw new Error(`pose channel ${k} of ${id} at t=${t.toFixed(3)} is ${typeof v} ${JSON.stringify(v)}, not a finite number`);
           }
