@@ -2503,6 +2503,7 @@
    "fov": 34,
    "feel": "dolly",
    "pair": true,
+   "minY": 0.55,
    "tb": 0,
    "cut": false,
    "subjects": [
@@ -2524,6 +2525,7 @@
    "fov": 30,
    "feel": "locked",
    "pair": true,
+   "minY": 0.55,
    "tb": 2.25,
    "cut": true,
    "subjects": [
@@ -2533,11 +2535,11 @@
    "target": "hero",
    "az": -16,
    "elev": 1,
-   "aim": "head",
+   "aim": "eyes",
    "size": 2,
    "screen": [
     0.5,
-    0.5
+    0.46
    ],
    "note": "fight:duel camera: target's eyes"
   },
@@ -2546,6 +2548,7 @@
    "fov": 34,
    "feel": "dolly",
    "pair": true,
+   "minY": 0.55,
    "tb": 3.75,
    "cut": true,
    "subjects": [
@@ -2567,6 +2570,7 @@
    "fov": 32,
    "feel": "dolly",
    "pair": true,
+   "minY": 0.55,
    "tb": 4.6,
    "cut": true,
    "subjects": [
@@ -2588,6 +2592,7 @@
    "fov": 34,
    "feel": "handheld",
    "pair": true,
+   "minY": 0.55,
    "tb": 5.966,
    "cut": true,
    "subjects": [
@@ -2609,6 +2614,7 @@
    "fov": 34,
    "feel": "handheld",
    "pair": true,
+   "minY": 0.55,
    "tb": 7.19,
    "cut": true,
    "subjects": [
@@ -2630,6 +2636,7 @@
    "fov": 34,
    "feel": "handheld",
    "pair": true,
+   "minY": 0.55,
    "tb": 7.9,
    "cut": true,
    "subjects": [
@@ -2651,6 +2658,7 @@
    "fov": 34,
    "feel": "handheld",
    "pair": true,
+   "minY": 0.55,
    "tb": 9.007,
    "cut": true,
    "subjects": [
@@ -2672,6 +2680,7 @@
    "fov": 34,
    "feel": "handheld",
    "pair": true,
+   "minY": 0.55,
    "tb": 9.945,
    "cut": true,
    "subjects": [
@@ -2693,6 +2702,7 @@
    "fov": 34,
    "feel": "handheld",
    "pair": true,
+   "minY": 0.55,
    "tb": 10.655,
    "cut": true,
    "subjects": [
@@ -2714,6 +2724,7 @@
    "fov": 32,
    "feel": "dolly",
    "pair": true,
+   "minY": 0.55,
    "tb": 11.832,
    "cut": true,
    "subjects": [
@@ -2735,6 +2746,7 @@
    "fov": 34,
    "feel": "handheld",
    "pair": true,
+   "minY": 0.55,
    "tb": 13.311,
    "cut": true,
    "subjects": [
@@ -2756,6 +2768,7 @@
    "fov": 32,
    "feel": "dolly",
    "pair": true,
+   "minY": 0.55,
    "tb": 14.238,
    "cut": true,
    "subjects": [
@@ -2777,6 +2790,7 @@
    "fov": 34,
    "feel": "handheld",
    "pair": true,
+   "minY": 0.55,
    "tb": 15.093,
    "cut": true,
    "subjects": [
@@ -2798,6 +2812,7 @@
    "fov": 34,
    "feel": "dolly",
    "pair": true,
+   "minY": 0.55,
    "tb": 16.363,
    "cut": true,
    "subjects": [
@@ -2819,6 +2834,7 @@
    "fov": 32,
    "feel": "dolly",
    "pair": true,
+   "minY": 0.55,
    "tb": 17.413,
    "cut": true,
    "subjects": [
@@ -2840,6 +2856,7 @@
    "fov": 34,
    "feel": "handheld",
    "pair": true,
+   "minY": 0.55,
    "tb": 18.589,
    "cut": true,
    "subjects": [
@@ -2861,6 +2878,7 @@
    "fov": 34,
    "feel": "dolly",
    "pair": true,
+   "minY": 0.55,
    "tb": 20.459,
    "cut": true,
    "subjects": [
@@ -2883,6 +2901,7 @@
    "fov": 34,
    "feel": "dolly",
    "pair": true,
+   "minY": 0.55,
    "tb": 22.709,
    "cut": true,
    "subjects": [
@@ -2904,6 +2923,7 @@
    "fov": 30,
    "feel": "locked",
    "pair": true,
+   "minY": 0.55,
    "tb": 23.909,
    "cut": true,
    "subjects": [
@@ -2913,11 +2933,11 @@
    "target": "target",
    "az": 16,
    "elev": 1,
-   "aim": "head",
+   "aim": "eyes",
    "size": 2.2,
    "screen": [
     0.5,
-    0.5
+    0.46
    ],
    "note": "fight:duel camera: hero's eyes, the stillness"
   },
@@ -2926,6 +2946,7 @@
    "fov": 30,
    "feel": "locked",
    "pair": true,
+   "minY": 0.55,
    "tb": 24.659,
    "cut": true,
    "subjects": [
@@ -2935,11 +2956,11 @@
    "target": "hero",
    "az": -16,
    "elev": 1,
-   "aim": "head",
+   "aim": "eyes",
    "size": 2.2,
    "screen": [
     0.5,
-    0.5
+    0.46
    ],
    "note": "fight:duel camera: target's eyes"
   },
@@ -2948,6 +2969,7 @@
    "fov": 34,
    "feel": "locked",
    "pair": true,
+   "minY": 0.55,
    "tb": 25.509,
    "cut": true,
    "subjects": [
@@ -2970,6 +2992,7 @@
    "fov": 34,
    "feel": "torpedo",
    "pair": true,
+   "minY": 0.55,
    "tb": 26.039,
    "cut": true,
    "subjects": [
@@ -2992,6 +3015,7 @@
    "fov": 34,
    "feel": "locked",
    "pair": true,
+   "minY": 0.55,
    "tb": 26.999,
    "cut": true,
    "subjects": [
@@ -3014,6 +3038,7 @@
    "fov": 34,
    "feel": "crane",
    "pair": true,
+   "minY": 0.55,
    "tb": 28.379,
    "cut": true,
    "subjects": [
