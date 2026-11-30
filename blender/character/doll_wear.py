@@ -52,8 +52,9 @@ def blade(bm, base, direction, side, length, width, curl=0.0, belly=0.55):
     m = base + d * length * 0.45 + out * curl * 0.5
     m0, m1 = m - s * width * belly, m + s * width * belly
     tip = base + d * length + out * curl
-    vs = [bm.verts.new(p) for p in (b0, b1, m1, m0, tip)]
-    for f in ((0, 1, 2, 3), (3, 2, 4)):
+    t0, t1 = tip - s * width * 0.16, tip + s * width * 0.16          # a blunt tip (a folded point is never a pixel wide)
+    vs = [bm.verts.new(p) for p in (b0, b1, m1, m0, t1, t0)]
+    for f in ((0, 1, 2, 3), (3, 2, 4, 5)):
         try:
             bm.faces.new([vs[i] for i in f])
         except ValueError:
