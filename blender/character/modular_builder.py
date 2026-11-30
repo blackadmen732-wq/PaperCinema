@@ -571,7 +571,7 @@ def skin_skirt(ob, rig, waist=0.93, hem=0.52, half=0.40, centre=1.0):
     return ob
 
 
-def skin_divided(ob, rig, split_x=0.0, apron=0.93, legs=0.52, knee=0.40, knee_band=0.10, smooth=0, front=0.0):
+def skin_divided(ob, rig, split_x=0.0, apron=0.93, legs=0.52, knee=0.40, knee_band=0.10, smooth=0, front=float(os.environ.get('PC_HKF', '0'))):
     """A DIVIDED hakama (umanori: two wide trouser legs, 29 Nov, the chief: "a hakama is not one skirt").
 
     The mesh is cut at the body's middle and the two halves are DISCONNECTED (the seam vertices are split), so no
@@ -608,7 +608,8 @@ def skin_divided(ob, rig, split_x=0.0, apron=0.93, legs=0.52, knee=0.40, knee_ba
     names = ('hips', 'lthigh', 'rthigh', 'lshin', 'rshin')
     W = []
     for v in ob.data.vertices:
-        z = (M @ v.co).z + (front if (M @ v.co).y < -0.05 else 0.0)    # the front apron rides up with the thigh's swing
+        yy = (M @ v.co).y
+        z = (M @ v.co).z + front * sm((-yy - 0.02) / 0.12)    # the front apron rides up with the thigh's swing (smooth in depth: a step tore it)
         L = sm((apron - z) / (apron - legs))
         S = sm((knee - z) / knee_band) * L
         sd = side[v.index]
