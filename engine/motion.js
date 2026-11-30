@@ -17,7 +17,7 @@ import { buildWorld } from './world.js';
 import { expandMoves, loadClips } from './moves.js';
 import { makeKatana } from './props.js';
 import { loadCharacter } from './library.js';
-import { makeFigure, holdInHand, applyPose, makeMotion, resolveKeys, windowWeight, solveArm, gripHand, smooth } from './figure.js';
+import { makeFigure, holdInHand, applyPose, makeMotion, resolveKeys, windowWeight, solveArm, gripHand, smooth, solvedArms, HAND_STATES } from './figure.js';
 import { lockFeet } from './footlock.js';
 import { loadVoice } from './voice-env.js';
 import * as combat from './combat.js';
@@ -164,7 +164,8 @@ function poseAll(tb) {
   // second is half a frame at 24 fps: long enough to measure a real swing, short enough that the
   // sleeve reacts on the frame the arm moves rather than trailing a frame behind it.
   for (const c of Object.values(cast)) {
-    applyPose(c.fig, poseOf(c, tb), c.motion(Math.max(0, tb - CLOTH_DT)), CLOTH_DT);
+    c.posed = poseOf(c, tb);
+    applyPose(c.fig, c.posed, c.motion(Math.max(0, tb - CLOTH_DT)), CLOTH_DT);
     c.sword.quaternion.identity();
   }
   combat.clashAim(film.clashes, cast, tb);
@@ -175,6 +176,14 @@ function poseAll(tb) {
     if (w > 0) solveArm(c.fig, 'l', c.sword.localToWorld(_v.set(-0.27, -0.018, 0)).clone(), null, w);
     if (w > 0) gripHand(c.fig, 'l', c.sword, w);         // the left hand wraps the end of the handle
     c.fig.root.updateMatrixWorld(true);
+    // THE POSE AS POSED AND SOLVED, for every export to Blender (tools/timeline.mjs, tools/export_motion.mjs): the keyed
+    // pose with the solved arms (solvedArms) and the automatic hand states made explicit (-1 = automatic: the right
+    // hand grips the sword it holds, the left grips inside a two-hand window; Blender's hands took -1 as 'relaxed',
+    // so both hands stood open round the handle in the 29 Nov duel render)
+    const s = { ...c.posed, ...solvedArms(c.fig, c.posed) };
+    if (s.rhand === -1 && c.sword.visible !== false && !c.hidden) s.rhand = HAND_STATES.grip;
+    if (s.lhand === -1 && w >= 0.5) s.lhand = HAND_STATES.grip;
+    c.solved = s;
   }
 }
 

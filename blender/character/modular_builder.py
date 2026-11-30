@@ -259,7 +259,8 @@ class Rig:
         self.rot('rS', p['rsx'], p['rsy'], p['rsz']); self.rot('lS', p['lsx'], p['lsy'], p['lsz'])
         self.rot('rE', p['rex'], 0, 0); self.rot('lE', p['lex'], 0, 0)
         self.rot('rT', 0, p['rfy'], 0); self.rot('lT', 0, p['lfy'], 0)
-        self.rot('rH', p['rwx'], 0, p['rwz']); self.rot('lH', p['lwx'], 0, p['lwz'])
+        # rwy / lwy: the wrist twist a solver set in the engine (the left hand turned along the handle; figure.js solvedArms)
+        self.rot('rH', p['rwx'], p.get('rwy', 0.0), p['rwz']); self.rot('lH', p['lwx'], p.get('lwy', 0.0), p['lwz'])
         self.rot('hakama', p['swayx'], 0, p['sway'])
         for sd, sg in (('r', -1), ('l', 1)):                 # fingers: a state, a curl, or a per-finger curl (hands.json)
             if sd + 'F0a' in J:
