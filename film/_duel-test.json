@@ -1892,7 +1892,7 @@
      21.603
     ],
     [
-     23.403,
+     27.387,
      30.373
     ]
    ],
@@ -2119,7 +2119,7 @@
       21.603
      ],
      [
-      23.403,
+      27.387,
       30.373
      ]
     ]
@@ -2588,30 +2588,30 @@
    "rig": "compose",
    "fov": 34,
    "feel": "dolly",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 0,
    "cut": false,
    "subjects": [
     "hero",
     "target"
    ],
-   "az0": 222.742,
-   "az1": 238.742,
+   "az0": 235.127,
+   "az1": 251.127,
    "elev": 5,
-   "size": 0.4,
+   "size": 0.56,
    "screen": [
     0.5,
     0.56
    ],
-   "note": "fight:duel camera: wide face-off, side-on"
+   "note": "fight:duel camera: the face-off, both fighters, along the line"
   },
   {
    "rig": "compose",
    "fov": 30,
    "feel": "locked",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 2.45,
    "cut": true,
    "subjects": [
@@ -2621,11 +2621,11 @@
    "target": "hero",
    "az": -16,
    "elev": 1,
-   "aim": "head",
+   "aim": "eyes",
    "size": 2,
    "screen": [
     0.5,
-    0.5
+    0.46
    ],
    "note": "fight:duel camera: target's eyes"
   },
@@ -2633,18 +2633,18 @@
    "rig": "compose",
    "fov": 34,
    "feel": "dolly",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 4.25,
    "cut": true,
    "subjects": [
     "hero",
     "target"
    ],
-   "az0": -100.951,
-   "az1": -84.951,
+   "az0": -93.641,
+   "az1": -77.641,
    "elev": -4,
-   "size": 0.5,
+   "size": 0.62,
    "screen": [
     0.5,
     0.56
@@ -2655,8 +2655,8 @@
    "rig": "compose",
    "fov": 32,
    "feel": "dolly",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 5.1,
    "cut": true,
    "subjects": [
@@ -2677,8 +2677,8 @@
    "rig": "compose",
    "fov": 34,
    "feel": "handheld",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 6.466,
    "cut": true,
    "subjects": [
@@ -2699,8 +2699,8 @@
    "rig": "compose",
    "fov": 32,
    "feel": "dolly",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 7.393,
    "cut": true,
    "subjects": [
@@ -2721,8 +2721,8 @@
    "rig": "compose",
    "fov": 34,
    "feel": "handheld",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 8.49,
    "cut": true,
    "subjects": [
@@ -2743,8 +2743,8 @@
    "rig": "compose",
    "fov": 34,
    "feel": "handheld",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 10.084,
    "cut": true,
    "subjects": [
@@ -2765,8 +2765,8 @@
    "rig": "compose",
    "fov": 34,
    "feel": "handheld",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 10.794,
    "cut": true,
    "subjects": [
@@ -2787,8 +2787,8 @@
    "rig": "compose",
    "fov": 34,
    "feel": "handheld",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 11.901,
    "cut": true,
    "subjects": [
@@ -2809,8 +2809,8 @@
    "rig": "compose",
    "fov": 34,
    "feel": "handheld",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 12.839,
    "cut": true,
    "subjects": [
@@ -2831,8 +2831,8 @@
    "rig": "compose",
    "fov": 34,
    "feel": "handheld",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 13.549,
    "cut": true,
    "subjects": [
@@ -2853,8 +2853,8 @@
    "rig": "compose",
    "fov": 32,
    "feel": "dolly",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 14.726,
    "cut": true,
    "subjects": [
@@ -2875,8 +2875,8 @@
    "rig": "compose",
    "fov": 34,
    "feel": "handheld",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 16.205,
    "cut": true,
    "subjects": [
@@ -2897,8 +2897,8 @@
    "rig": "compose",
    "fov": 32,
    "feel": "dolly",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 17.132,
    "cut": true,
    "subjects": [
@@ -2919,8 +2919,8 @@
    "rig": "compose",
    "fov": 34,
    "feel": "handheld",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 17.987,
    "cut": true,
    "subjects": [
@@ -2941,18 +2941,18 @@
    "rig": "compose",
    "fov": 34,
    "feel": "dolly",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 19.257,
    "cut": true,
    "subjects": [
     "hero",
     "target"
    ],
-   "az0": -98.777,
-   "az1": -82.777,
+   "az0": -92.003,
+   "az1": -76.003,
    "elev": -4,
-   "size": 0.5,
+   "size": 0.62,
    "screen": [
     0.5,
     0.56
@@ -2963,8 +2963,8 @@
    "rig": "compose",
    "fov": 32,
    "feel": "dolly",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 20.307,
    "cut": true,
    "subjects": [
@@ -2985,8 +2985,8 @@
    "rig": "compose",
    "fov": 34,
    "feel": "handheld",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 21.483,
    "cut": true,
    "subjects": [
@@ -3007,8 +3007,8 @@
    "rig": "compose",
    "fov": 34,
    "feel": "dolly",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 23.353,
    "cut": true,
    "subjects": [
@@ -3030,18 +3030,18 @@
    "rig": "compose",
    "fov": 34,
    "feel": "dolly",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 25.603,
    "cut": true,
    "subjects": [
     "hero",
     "target"
    ],
-   "az0": -92.405,
-   "az1": -76.405,
+   "az0": -91.479,
+   "az1": -75.479,
    "elev": -4,
-   "size": 0.5,
+   "size": 0.62,
    "screen": [
     0.5,
     0.56
@@ -3050,55 +3050,79 @@
   },
   {
    "rig": "compose",
-   "fov": 34,
-   "feel": "dolly",
-   "guard": false,
+   "fov": 30,
+   "feel": "locked",
    "pair": true,
+   "minY": 0.55,
    "tb": 26.803,
    "cut": true,
    "subjects": [
-    "hero",
-    "target"
+    "hero"
    ],
-   "az0": -92.422,
-   "az1": -76.422,
-   "elev": -4,
-   "size": 0.5,
+   "basis": "target",
+   "target": "target",
+   "az": 16,
+   "elev": 1,
+   "aim": "eyes",
+   "size": 2.2,
    "screen": [
     0.5,
-    0.56
+    0.46
    ],
-   "note": "fight:duel camera: face-off again, lower and tighter"
+   "note": "fight:duel camera: hero's eyes, the stillness"
+  },
+  {
+   "rig": "compose",
+   "fov": 30,
+   "feel": "locked",
+   "pair": true,
+   "minY": 0.55,
+   "tb": 27.553,
+   "cut": true,
+   "subjects": [
+    "target"
+   ],
+   "basis": "target",
+   "target": "hero",
+   "az": -16,
+   "elev": 1,
+   "aim": "eyes",
+   "size": 2.2,
+   "screen": [
+    0.5,
+    0.46
+   ],
+   "note": "fight:duel camera: target's eyes"
   },
   {
    "rig": "compose",
    "fov": 34,
    "feel": "locked",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 28.403,
    "cut": true,
    "subjects": [
     "hero",
     "target"
    ],
-   "az0": -97.625,
-   "az1": -85.625,
+   "az0": -90.422,
+   "az1": -78.422,
    "elev": 2,
-   "size0": 0.4,
-   "size1": 0.48,
+   "size0": 0.5,
+   "size1": 0.6,
    "screen": [
     0.5,
     0.56
    ],
-   "note": "fight:duel camera: the stillness before the dash, a slow push"
+   "note": "fight:duel camera: the two of them and the gap, a slow push"
   },
   {
    "rig": "compose",
    "fov": 34,
    "feel": "torpedo",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 28.933,
    "cut": true,
    "subjects": [
@@ -3120,8 +3144,8 @@
    "rig": "compose",
    "fov": 34,
    "feel": "locked",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 29.893,
    "cut": true,
    "subjects": [
@@ -3143,8 +3167,8 @@
    "rig": "compose",
    "fov": 28,
    "feel": "locked",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 30.073,
    "cut": true,
    "subjects": [
@@ -3154,11 +3178,11 @@
    "target": "hero",
    "az": -20,
    "elev": 0,
-   "aim": "head",
+   "aim": "eyes",
    "size": 2.2,
    "screen": [
     0.5,
-    0.5
+    0.46
    ],
    "note": "fight:duel camera: target's face as the cut is realised"
   },
@@ -3166,8 +3190,8 @@
    "rig": "compose",
    "fov": 34,
    "feel": "crane",
-   "guard": false,
    "pair": true,
+   "minY": 0.55,
    "tb": 31.473,
    "cut": true,
    "subjects": [

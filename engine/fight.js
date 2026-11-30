@@ -395,6 +395,18 @@ function compileOne(film, F, { moves, fight, reach, clips }) {
     // the fighter's last hand-written key at the fight's start time is replaced by the fight's own first key
     const before = (p.keys ?? []).filter((k) => !(Math.abs(k.t - gen[0].t) < 0.004 && !(typeof k.note === 'string' && k.note.startsWith(TAG))));
     p.keys = [...before, ...gen].sort((u, v) => u.t - v.t);
+    // a key in a ONE-HANDED POSE (library/fight.json "poses": the sword hangs in one hand, e.g. stand-easy) frees the
+    // left hand from the key before it to the next key in another pose: a reset after a get-up kept stand-easy for
+    // 1.2 s inside a two-hand window, and the grip solver dragged the left hand across the belly to the low handle
+    // (the forearm 8-14 cm into the hips and thigh, anime duel, 30 Nov)
+    const oneP = (k) => (fight.poses?.[k.pose]?.hands ?? 2) === 1;
+    for (let i = 0; i < gen.length; i++) {
+      if (!oneP(gen[i])) continue;
+      let j = i;
+      while (j + 1 < gen.length && oneP(gen[j + 1])) j++;
+      S[s].one.push([i > 0 ? gen[i - 1].t : gen[i].t, j + 1 < gen.length ? gen[j + 1].t : tEnd]);
+      i = j;
+    }
     let wins = [[F.t, tEnd]];
     for (const [o0, o1] of S[s].one) {
       wins = wins.flatMap(([w0, w1]) => (o1 <= w0 || o0 >= w1 ? [[w0, w1]] : [[w0, o0 - 0.1], [o1 + 0.1, w1]]).filter(([u, v]) => v - u > 0.2));
