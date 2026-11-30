@@ -45,14 +45,21 @@ def main():
     ap.add_argument('--tol', type=float, default=0.03, help='key simplification (0 = every frame)')
     ap.add_argument('--vertical', action='store_true')
     ap.add_argument('--title')
+    ap.add_argument('--lockfeet', action='store_true', help='motion.lockFeet (the foot plan the films use)')
     args = ap.parse_args()
     cap = json.load(open(args.capture))
     keys = simplify(cap, args.tol or None)
-    cam = cap['camera']
-    cp, cl = np.array(cam['pos']), np.array(cam['look'])
-    d = cl - cp; d[1] = 0; d /= np.linalg.norm(d)
-    target = cp + 3.0 * d                                     # the hidden opponent: 3 m in front of the lens, on the ground
-    target[1] = 0.0
+    cam = cap.get('camera')
+    if cam is None:       # a motion-capture clip (CMU AMC/BVH, Mixamo, Quaternius...) has no phone: side camera, target ahead
+        args.camera = 'side'
+        k0 = keys[0]
+        cam = {'aspect': 16 / 9, 'hfov': 60.0}
+        target = np.array([k0['x'] + 3.0 * math.sin(k0['ry'] + math.pi), 0.0, k0['z'] + 3.0 * math.cos(k0['ry'] + math.pi)])
+    else:
+        cp, cl = np.array(cam['pos']), np.array(cam['look'])
+        d = cl - cp; d[1] = 0; d /= np.linalg.norm(d)
+        target = cp + 3.0 * d                                 # the hidden opponent: 3 m in front of the lens, on the ground
+        target[1] = 0.0
     out_keys = []
     for n, k in enumerate(keys):
         q = {kk: v for kk, v in k.items() if kk != 'pose'}
@@ -88,7 +95,7 @@ def main():
                 f'The capture starts at t = {args.lead}. No twoHand window: the captured left arm plays as filmed.',
         'page': 'engine/motion.html', 'fps': 24, 'width': W, 'height': H,
         'format': 'vertical' if args.vertical else 'horizontal', 'duration': dur, 'mode': 'dawn',
-        'motion': {'overlap': False},
+        'motion': {'overlap': False, 'lockFeet': True} if args.lockfeet else {'overlap': False},
         'cast': {'hero': {'character': args.character, 'face': 'eyes'}, 'target': {'character': 'musashi', 'hidden': True}},
         'effects': {'ground': False, 'afterimage': False, 'speedLines': False, 'glints': False, 'ribbon': {'minSpeed': 999, 'frames': 1}},
         'mocap': {'capture': args.capture, 'lead': args.lead, 'sourceStart': src.get('start') or 0},

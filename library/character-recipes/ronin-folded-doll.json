@@ -1,0 +1,4 @@
+{"id": "ronin-folded-doll", "extends": "ronin-reference.json", "drop": ["face", "neck", "hair", "hat"],
+ "add": [{"part": "doll_head", "params": {"variant": "standard"}}, {"part": "doll_hair", "params": {"style": "topknot-hair"}}],
+ "face": "face-oval",
+ "note": "TODAY'S part-built Ronin (folded kimono, sleeves, forearms, pleated hakama) with the doll head: the comparison for ronin-basebody."}

@@ -854,6 +854,11 @@ def build(recipe, *, pose='standing', location=(0, 0, 0), yaw=0.0, collection=No
         elif kind == 'skin' and set(bones) == {'hips', 'lthigh', 'rthigh'} and len(ob.data.vertices):
             skin_skirt(ob, rig.rig)                       # the hakama top: a skirt over two legs (28 Nov)
             ob.parent = rig.rig
+        elif kind == 'bound':                       # the part authored its own vertex groups (blender/character/base_body.py)
+            mod = ob.modifiers.new('skin', 'ARMATURE')
+            mod.object = rig.rig
+            ob.parent = rig.rig
+            ob['pc_bind'] = 'bound'
         elif kind in ('skin', 'hang') and len(ob.data.vertices):
             skin_object(ob, rig.rig, bones)
             ob.parent = rig.rig
